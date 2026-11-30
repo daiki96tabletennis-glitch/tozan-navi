@@ -12,17 +12,17 @@
    "url": "https://github.com/daiki96tabletennis-glitch/tozan-navi/actions/runs/43791809429"
   },
   {
-   "id": "restrict-2026-11-29-ee4a5f111b",
+   "id": "restrict-2026-11-30-484037f7a0",
    "kind": "restrict",
    "title": "規制・閉鎖の出典の見張り（毎日）",
-   "date": "2026-11-29",
+   "date": "2026-11-30",
    "needsAction": true,
-   "digest": "ee4a5f111b",
+   "digest": "484037f7a0",
    "sections": [
     {
      "heading": "",
      "lines": [
-      "見張っている出典：39件／知らせるもの：7件（今日見つけた：1件）／取得できず：1件"
+      "見張っている出典：39件／知らせるもの：7件（今日見つけた：0件）／取得できず：3件"
      ]
     },
     {
@@ -40,12 +40,14 @@
     {
      "heading": "出典ページを取得できなかった（URLの変更・リンク切れの可能性）",
      "lines": [
-      "草津白根山：https://www.jrbuskanto.co.jp/jwp/local_emergency/e_kusatsu（<urlopen error timed out>）"
+      "至仏山：https://oze-fnd.or.jp/archives/197701/（HTTP Error 403: Forbidden）",
+      "草津白根山：https://www.jrbuskanto.co.jp/jwp/local_emergency/e_kusatsu（<urlopen error timed out>）",
+      "日向山：https://www.pref.yamanashi.jp/rindoujyouhou/（<urlopen error timed out>）"
      ]
     }
    ],
    "next": "Claude のアプリで「◯◯山の規制の出典を確かめて」と、山の名前を添えて伝えてください。出典を読んで、解除・変更ならサイトを直します。",
-   "url": "https://github.com/daiki96tabletennis-glitch/tozan-navi/actions/runs/46219529511"
+   "url": "https://github.com/daiki96tabletennis-glitch/tozan-navi/actions/runs/46348645978"
   },
   {
    "id": "annual-2026-11-01-9e49cb8eba",
@@ -216,5 +218,5 @@
    "url": "https://github.com/daiki96tabletennis-glitch/tozan-navi/actions/runs/39520018231"
   }
  ],
- "updatedAt": "2026-11-29"
+ "updatedAt": "2026-11-30"
 }
