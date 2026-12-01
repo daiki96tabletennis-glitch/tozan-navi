@@ -34,12 +34,12 @@ def main():
             k = new.find('    <a href="/recommend/"')
             if k < 0:
                 raise SystemExit('登山タイプ診断のリンクが無い：' + m['id'])
-            main_ = 'サウナシュラン受賞サウナに寄れる山（%s）' % near[m['id']]
+            main_ = '登山とサウナ：サウナシュラン受賞サウナ（%s）' % near[m['id']]
             new = new[:k] + ('    <a href="%s" class="related-link-item">\n      <span class="related-link-main">%s%s</span>\n'
                              '      <span class="related-link-sub">%s</span>\n    </a>\n' % (HREF, ICON, main_, SUB)) + new[k:]
         if new != s:
             m['relatedLinksHtml'] = new
-            m['mountainUpdated'] = DAY
+            m['mountainUpdated'] = max(m.get('mountainUpdated') or '', DAY)
             changed.append(m['id'])
     json.dump(M, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
     print(' '.join(changed))

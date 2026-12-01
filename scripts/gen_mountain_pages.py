@@ -370,11 +370,90 @@ def og_image_url(mt):
     return "https://tozan-navi.com/ogp.png"
 
 
+# ---- 「◯◯山 温泉」「◯◯ 冬」の検索に答えるよくある質問（2026-11-26。運営者の指示「サウナ記事・温泉記事・冬絶景記事のSEO改善」）----
+# データから作るので、温泉（mountain_amenities.json・onsen_sauna.json）や冬の行き方（winter_specials.json）を直すと追従する
+_EXTRA_FAQ_DATA = None
+_GEAR_JA = {"no_crampons": "アイゼン不要", "light_crampons": "軽アイゼン等（チェーンスパイク・6本爪アイゼンなど）",
+            "winter_gear": "冬山装備（12本爪アイゼン・ピッケルなど）", "closed": "入山不可"}
+
+
+def _extra_faq_data():
+    global _EXTRA_FAQ_DATA
+    if _EXTRA_FAQ_DATA is None:
+        rd = lambda n: json.load(open(os.path.join(SITE_ROOT, "data", n), encoding="utf-8"))
+        plans = {p["id"]: p for p in rd("onsen_sauna.json").get("plans", [])}
+        views = {v["id"]: v for v in rd("winter_specials.json").get("views", {}).get("mountains", [])}
+        _EXTRA_FAQ_DATA = (rd("mountain_amenities.json")["mountains"], plans, views)
+    return _EXTRA_FAQ_DATA
+
+
+def _month_gear(mt, mo):
+    cal = mt.get("gearCalendar") or []
+    if len(cal) != 12:
+        return None
+    e = cal[mo - 1]
+    if isinstance(e, dict):
+        order = ["no_crampons", "light_crampons", "winter_gear", "closed"]
+        e = e["before"] if order.index(e["before"]) > order.index(e["after"]) else e["after"]
+    g = _GEAR_JA.get(e)
+    if g and mo in (mt.get("snowshoeMonths") or []):
+        g += "＋スノーシュー"
+    return g
+
+
+def extra_faq(mt):
+    amen, plans, views = _extra_faq_data()
+    out = []
+    name = mt["name"]
+    have = " ".join(x.get("question", "") for x in (mt.get("faq") or []))
+    a = amen.get(mt["id"]) or {}
+    o = a.get("onsen")
+    if o and "温泉" not in have:
+        q = f"{name}の下山後に寄れる温泉は？"
+        if o.get("checked"):
+            plan = plans.get(mt["id"]) or next((p for p in plans.values() if mt["id"] in (p.get("ids") or [])), None)
+            fac = next((f for f in (plan or {}).get("facilities", []) if f.get("name") == o["name"]), None)
+            parts = [f"下山後は「{o['name']}」に寄れます。"]
+            mv = (plan or {}).get("moveShort") or (plan or {}).get("move")
+            if mv:
+                parts.append(f"下山口からは{mv.rstrip('。')}。")
+            if fac and (fac.get("feeShort") or fac.get("fee")):
+                parts.append(f"料金は{fac.get('feeShort') or fac['fee']}。")
+            parts.append("料金・営業時間は変わることがあるので、行く前に公式サイトで確かめてください。記事「日帰り登山と温泉」でも紹介しています。")
+            out.append({"question": q, "answer": "".join(parts)})
+        else:
+            out.append({"question": q, "answer": f"近くに「{o['name']}」があります（登山口・駐車場の近くの温泉・サウナの目安）。"
+                                                 "営業日・料金・日帰り入浴ができるかは、施設の公式情報で確かめてください。"})
+    v = views.get(mt["id"])
+    if v and "冬" not in have.replace("冬山", ""):
+        # 同じ装備が続く月はまとめる（12〜2月は軽アイゼン等、など）
+        groups = []
+        for mo in (12, 1, 2):
+            g = _month_gear(mt, mo)
+            if not g:
+                continue
+            if groups and groups[-1][1] == g:
+                groups[-1][0].append(mo)
+            else:
+                groups.append([[mo], g])
+        gears = [(f"{ms[0]}月" if len(ms) == 1 else f"{ms[0]}〜{ms[-1]}月") + f"は{g}" for ms, g in groups]
+        ans = v.get("winterAccess", "").replace("ここでは確かめていない", "確かめられていません").rstrip("。") + "。"
+        if gears:
+            ans += "装備の目安は、" + "、".join(gears) + "。"
+        ans += f"冬の見どころは{v.get('what', '')}（記事「樹氷・霧氷が見られる山6選」で紹介）。天気と道の状況は出発前に確かめてください。"
+        out.append({"question": f"{name}は冬に行ける？冬の行き方と装備は？", "answer": ans})
+    return out
+
+
+def faq_items(mt):
+    return (mt.get("faq") or []) + extra_faq(mt)
+
+
 def render_jsonld(mt):
     mid = mt["id"]
     name = mt["name"]
     url = f"https://tozan-navi.com/mountains/{mid}/"
-    faq = mt.get("faq") or []
+    faq = faq_items(mt)
     faq_obj = {
         "@context": "https://schema.org",
         "@type": "FAQPage",
@@ -1159,7 +1238,7 @@ def amenities_block(mt):
         else:
             credit = "（施設の位置 © OpenStreetMap contributors）" if o.get("osm") else ""
             lines.append(f"下山後に寄れそうな温泉の目安です。営業日・料金は施設の公式情報で確かめてください{credit}")
-        parts.append(f'<details class="ym-amenity"><summary {sum_st}>下山後の温泉</summary>'
+        parts.append(f'<details class="ym-amenity"><summary {sum_st}>{name}の下山後の日帰り温泉</summary>'
                      f'<p style="margin:0 0 10px;font-size:13px;line-height:1.8;color:#4a4238">{"<br>".join(lines)}</p></details>')
     return f'<div class="card" id="sec-amenities"><h2>{name}の山小屋・温泉</h2>{"".join(parts)}</div>'
 
@@ -1954,7 +2033,7 @@ def packing_link(mt):
 
 
 def render_faq(mt):
-    faq = mt.get("faq") or []
+    faq = faq_items(mt)
     if not faq:
         return ""
     items = "".join(

@@ -690,7 +690,7 @@ def diamond(M, SC, W):
         ' <div class="caution"><span style="color:var(--amber)">%s</span><span><b>日付と時刻は計算の目安です。</b>前後2〜3日の幅を見て計画し、当日の天気（富士山が見えるか）を確かめてください。</span></div>' % _k_icon('triangle-alert'),
         ' <div class="legend"><span><i style="background:var(--green)"></i>おすすめ・次にすること</span><span><i style="background:var(--blue)"></i>日付・時刻</span><span><i style="background:var(--amber)"></i>注意</span><span><i style="background:#c9c3b8"></i>補足</span></div>',
         '</div>',
-        '<section id="goals"><span class="label">%s選び方</span><h2>見たい時間帯と季節で選べば、迷わない</h2><p class="sec-sub">山名を押すと、その山の説明へ移ります。</p><div class="goals">%s</div></section>' % (_k_icon('signpost'), goals_html),
+        '<section id="goals"><span class="label">%s選び方</span><h2>見たい時間帯と季節で選べば、迷わない</h2><p class="sec-sub">山名を押すと、その山の説明へ移ります。</p><div class="goals">%s</div><p class="also-line" style="margin:14px 0 0;font-size:13px;line-height:1.9;color:var(--sub)">冬の山歩きと一緒に：<a href="/articles/winter-views/" style="color:#3a5828;font-weight:700">樹氷・霧氷が見られる山</a>・<a href="/articles/hiking-onsen-sauna/" style="color:#3a5828;font-weight:700">日帰り登山と温泉</a>・<a href="/articles/saunachelin-hiking/" style="color:#3a5828;font-weight:700">登山とサウナ</a></p></section>' % (_k_icon('signpost'), goals_html),
         '<section id="about"><span class="label">%s基本</span><h2>ダイヤモンド富士とは：太陽が富士山頂に重なる瞬間</h2>' % _k_icon('sun')
         + '<div class="prose"><p>富士山の山頂に太陽が重なり、ダイヤモンドのように輝いて見える景色のことです。'
         '太陽が富士山の真上に来るのは、見る場所ごとに決まった日だけで、多くの場所では1年に2回（冬至のころの1回だけの場所もあります）。</p>'
@@ -883,9 +883,10 @@ def views(M, SC, W):
     photos = 'hero_winter_views.jpg?v=20261115'   # 運営者の絵に差し替えた日
     names = '・'.join(M[it['id']]['name'] for it in V['mountains'])
     # 「関東近郊」だと東北の蔵王山・西吾妻山と合わないので「関東発」（2026-11-15。外部の監査の指摘）
-    title = '冬の絶景が見られる山%d選【関東発】樹氷・霧氷・雪原｜雪山初心者向けロープウェイの山・冬の行き方も' % len(cards)
+    # 2026-11-26：「霧氷 関東」「樹氷 関東」「雪山 初心者 関東」の検索に合わせて樹氷・霧氷を前に。前の題名「冬の絶景が見られる山6選【関東発】樹氷・霧氷・雪原｜雪山初心者向けロープウェイの山・冬の行き方も」
+    title = '樹氷・霧氷が見られる山%d選【関東発】冬の絶景と雪山初心者向けの山｜行き方・装備' % len(cards)
     desc = '関東から行ける樹氷・霧氷・雪原・凍った湖など、冬にしか見られない絶景の山%d選（%s）。樹氷を見るだけ・雪山入門・冬山の経験者向けに分け、冬のロープウェイ・ゴンドラ・バスの運行、冬の装備（チェーンスパイク・アイゼン）、蔵王の樹氷の見頃と行き方を載せました。' % (len(cards), names)
-    return page('winter-views', title, desc, '冬の絶景が見られる山%d選【関東発】<br>樹氷・霧氷・雪原と冬の行き方' % len(cards), '冬の特集',
+    return page('winter-views', title, desc, '樹氷・霧氷が見られる山%d選【関東発】<br>冬の絶景と行き方・装備' % len(cards), '冬の特集',
                 ['冬季', '📍 関東発', '樹氷・霧氷'], body, faq, '冬にしか見られない絶景の山', photos)
 
 

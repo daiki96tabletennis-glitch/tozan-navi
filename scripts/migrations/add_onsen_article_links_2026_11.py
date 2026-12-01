@@ -11,10 +11,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 import ym_icons  # noqa: E402
 
-DAY = '2026-11-15'
+DAY = '2026-11-26'  # 2026-11-26 にリンクの文を記事の新しい題名に合わせた
 HREF = '/articles/hiking-onsen-sauna/'
-MAIN = '登山のあとの温泉・サウナが最高な山12選'
-SUB = '下山後に寄れる温泉・サウナの料金・最終受付・行き方'
+MAIN = '日帰り登山と温泉【関東】下山後に寄れる温泉がある山'
+SUB = '下山後に寄れる日帰り温泉の料金・最終受付・行き方'
 ICON = ym_icons.svg('waves', size='14', cls='ym-ic', style='vertical-align:-2px;margin-right:3px')
 
 
@@ -36,7 +36,7 @@ def main():
                              '      <span class="related-link-sub">%s</span>\n    </a>\n' % (HREF, ICON, MAIN, SUB)) + new[k:]
         if new != s:
             m['relatedLinksHtml'] = new
-            m['mountainUpdated'] = DAY
+            m['mountainUpdated'] = max(m.get('mountainUpdated') or '', DAY)
             changed.append(m['id'])
     json.dump(M, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
     print(' '.join(changed))

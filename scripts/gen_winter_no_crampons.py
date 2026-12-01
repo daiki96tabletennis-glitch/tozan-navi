@@ -474,6 +474,7 @@ def main(out=PAGE, standalone=False):
  <h2>目的から選べば、迷わない</h2>
  <p class="sec-sub">山名を押すと、その山の説明へ移ります。</p>
  <div class="goals">{goals_html}</div>
+ <p class="also-line" style="margin:14px 0 0;font-size:13px;line-height:1.9;color:var(--sub)">冬の山歩きと一緒に：<a href="/articles/winter-views/" style="color:#3a5828;font-weight:700">樹氷・霧氷が見られる山</a>・<a href="/articles/hiking-onsen-sauna/" style="color:#3a5828;font-weight:700">日帰り登山と温泉</a>・<a href="/articles/saunachelin-hiking/" style="color:#3a5828;font-weight:700">登山とサウナ</a></p>
 </section>
 
 <section id="mountains">

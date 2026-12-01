@@ -112,7 +112,7 @@ def build():
         '<li>登山のあとは汗で水分が足りなくなりがちです。水分をとり、体調が落ち着いてからサウナに入りましょう</li></ul></div>' % esc(D['chelinSource']),
         '<h2>あわせて読みたい</h2>',
         '<div class="tips-card" style="padding:16px 20px"><ul style="margin:0 0 0 18px;line-height:1.9">'
-        '<li><a href="/articles/hiking-onsen-sauna/" style="color:#4a6038;font-weight:700">登山のあとの温泉・サウナが最高な山12選</a></li>'
+        '<li><a href="/articles/hiking-onsen-sauna/" style="color:#4a6038;font-weight:700">日帰り登山と温泉【関東】下山後に寄れる温泉がある山12選</a></li>'
         '<li><a href="/search/train-daytrip/" style="color:#4a6038;font-weight:700">電車で行ける日帰り登山20選</a></li></ul></div>',
         '<p style="font-size:12.5px;color:#777;margin-top:14px">※施設の情報は2026年11月16日に確かめたものです。地図：地理院タイル。</p>',
     ])
@@ -128,10 +128,11 @@ def build():
          'CYCL（2024年受賞）は、富士山と山中湖を望む湖畔のサウナです。石割山の登山口から車で約15分です（目安）。'),
     ]
     W.UPDATED = UPDATED
-    title = 'サウナシュラン受賞サウナに寄れる山%d選｜登山口から車30分以内・日帰りOK【地図つき】' % nm
+    # 2026-11-26：「登山 サウナ 関東」「山 サウナ 関東」の検索に合わせて「登山とサウナ」を前に。前の題名「サウナシュラン受賞サウナに寄れる山14選｜登山口から車30分以内・日帰りOK【地図つき】」
+    title = '登山とサウナ｜サウナシュラン受賞サウナに寄れる山%d選【関東・長野】日帰り・地図つき' % nm
     page = W.page(SLUG, title,
-                  'サウナシュランに選ばれたことのあるサウナのうち、登山口から車で30分ほどで行けて日帰りで使える%d施設と、近くの%d山を地図で紹介。受賞年・日帰り利用・車の時間の目安つき。' % (len(D['saunas']), nm),
-                  'サウナシュラン受賞サウナに<br>寄れる山%d選' % nm, 'サウナ', ['地図つき', '日帰り'], body, faq, 'サウナシュラン受賞サウナに寄れる山', BANNER)
+                  '登山のあとにサウナへ。サウナシュランに選ばれたサウナのうち、登山口から車で30分ほどで行けて日帰りで使える%d施設と、近くの%d山を地図で紹介（神奈川・山梨・千葉・埼玉・長野）。受賞年・車の時間の目安つき。' % (len(D['saunas']), nm),
+                  '登山とサウナ<br>サウナシュラン受賞サウナに寄れる山%d選' % nm, 'サウナ', ['地図つき', '日帰り'], body, faq, 'サウナシュラン受賞サウナに寄れる山', BANNER)
     page = page.replace('</head>', CSS_EXTRA + '\n</head>', 1)
     page = page.replace('<script src="/assets/js/card-photo-credits.js?v=20261124" defer></script>',
                         '<script src="/assets/js/sauna-map.js?v=20261116" defer></script>', 1)

@@ -23,7 +23,7 @@ ICON = ('<svg width="14" height="14" viewBox="0 0 24 24" style="vertical-align:-
 ARTICLES = [
     ('/articles/hatsuhinode-hiking/', '初日の出登山 関東｜山頂の日の出の時刻', '元日の始発で間に合うか・初詣ができる神社つき'),
     ('/articles/diamond-fuji/', 'ダイヤモンド富士が見える場所・山と時間', '2026-2027年のカレンダー。山頂から見られる日付と時刻を計算'),
-    ('/articles/winter-views/', '冬の絶景が見られる山（樹氷・霧氷・雪原）', '関東発。樹氷を見るだけ・雪山入門の山と、冬のロープウェイ・バスの運行'),
+    ('/articles/winter-views/', '樹氷・霧氷が見られる山（関東発・冬の絶景）', '関東発。樹氷を見るだけ・雪山入門の山と、冬のロープウェイ・バスの運行'),
 ]
 
 
@@ -58,7 +58,7 @@ def main():
                 new = new[:k] + item(href, main_, sub) + new[k:]
         if new != s:
             m['relatedLinksHtml'] = new
-            m['mountainUpdated'] = DAY
+            m['mountainUpdated'] = max(m.get('mountainUpdated') or '', DAY)
             changed.append(m['name'])
     json.dump(M, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
     print('足した山 %d：%s' % (len(changed), '・'.join(changed)))
