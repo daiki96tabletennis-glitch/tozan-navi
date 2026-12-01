@@ -52,7 +52,7 @@
 <div class="top"><a class="back" href="/">‹ 戻る</a><select id="sel" aria-label="山を選ぶ"></select><div id="hud"></div></div>
 <button id="fwd">前へ<br>進む</button>
 <div id="vis"></div><div id="cap"><div><h2></h2><p></p><div class="bar"></div><div class="btn"></div></div></div><div class="pan"><div class="row"><button id="b-tour" class="hot">▶ この山の予告編</button><button id="b-free" data-m="free">空から自由に</button><button id="b-orbit" data-m="orbit">山を一周</button><button id="b-top" data-m="top">山頂に立つ</button><button id="b-land" data-m="land">降り立つ</button><button id="b-wide">関東を見下ろす</button></div>
-<div class="row"><button data-t="05:20">日の出</button><button data-t="08:00">朝</button><button data-t="11:00">昼</button><button data-t="17:50">夕方</button><button id="b-tree" aria-pressed="true">木</button><button id="b-name" aria-pressed="true">山の名前</button></div></div>
+<div class="row"><button data-t="05:20">日の出</button><button data-t="06:40">朝</button><button data-t="11:00">昼</button><button data-t="17:50">夕方</button><button id="b-tree" aria-pressed="true">木</button><button id="b-name" aria-pressed="true">山の名前</button></div></div>
 <div id="in"><header><a href="/"><svg width="24" height="24" viewBox="0 0 36 36"><polygon points="18,4 34,30 2,30" fill="#405830"/><polygon points="18,10 30,30 6,30" fill="#789858"/><polygon points="10,30 17,17 24,30" fill="#2c4020"/></svg><span style="font-family:Georgia,serif;font-size:20px;font-weight:700;color:#fff;line-height:1">Yamatch</span></a></header>
 <main><h1>山を3Dで見る<small>β版</small></h1>
 <p>どんな山を登るのか、山頂から何が見えるのか。行く前に、空から、山頂から、のぞいてみてください。</p>
@@ -173,6 +173,8 @@
       var i, j, k, h, la, mn = 1e9, mx = -1e9, pos = [];
       for (j = 0; j < P; j++) { la = south + (j - 1) * dLat; var v = mvT(la); for (i = 0; i < P; i++) { hs[j * P + i] = flat ? 0 : f((west + (i - 1) * dLon + Math.PI) / (2 * Math.PI), v); } }
       for (j = 0; j < N; j++) { for (i = 0; i < N; i++) { h = hs[(j + 1) * P + i + 1]; if (h < mn) { mn = h; } if (h > mx) { mx = h; } } }
+      if (flat) { mn = -100; mx = 4000; } // 平らな大きなタイルも山の高さまで持つことにする（0〜1mのままだと、中の山が「画面の外」と判定されて抜ける）
+      else { var pd = Math.max(8, 308000 / Math.pow(2, L)); mn -= pd; mx += pd; } // 高さの幅にゆとり（粗い地形の幅で、細かい地形が画面の外と判定されて読まれず、地面が抜けるのを防ぐ）
       if (mx - mn < 1) { mx = mn + 1; }
       var Rm = 6371000, mz = dLat * Rm;
       for (j = 0; j < N; j++) {
@@ -205,7 +207,7 @@
       var pos = [], i; for (i = 0; i < r.pos.length; i += 3) { pos.push(C.Cartesian3.fromRadians(r.pos[i], r.pos[i + 1], r.pos[i + 2])); }
       var mn = r.mn, mx = r.mx, bs = C.BoundingSphere.fromPoints(pos); bs.radius *= 1.15; bs.radius += (mx - mn) * 0.3; var sk = err0 / Math.pow(2, L) * 4;
       return new C.QuantizedMeshTerrainData({ quantizedVertices: r.qv, encodedNormals: r.nor, indices: idx, minimumHeight: mn, maximumHeight: mx, boundingSphere: bs, orientedBoundingBox: L > 4 ? C.OrientedBoundingBox.fromRectangle(rc, mn - 5, mx + 5, WGS) : undefined,
-        horizonOcclusionPoint: L > 5 ? occ.computeHorizonCullingPointPossiblyUnderEllipsoid(bs.center, pos, mn) || C.Cartesian3.multiplyByScalar(bs.center, 2, new C.Cartesian3()) : C.Cartesian3.multiplyByScalar(C.Cartesian3.normalize(bs.center, new C.Cartesian3()), 5, new C.Cartesian3()),
+        horizonOcclusionPoint: L > 6 ? occ.computeHorizonCullingPointPossiblyUnderEllipsoid(bs.center, pos, mn) || C.Cartesian3.multiplyByScalar(bs.center, 2, new C.Cartesian3()) : C.Cartesian3.multiplyByScalar(C.Cartesian3.normalize(bs.center, new C.Cartesian3()), 5, new C.Cartesian3()),
         westIndices: W, southIndices: S, eastIndices: E, northIndices: Nn, westSkirtHeight: sk, southSkirtHeight: sk, eastSkirtHeight: sk, northSkirtHeight: sk, childTileMask: 15 });
     });
   }
@@ -224,14 +226,47 @@
     for (i = 0; i < 65536; i++) { var v = 128 + t[i] * 95; d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = v; d.data[i * 4 + 3] = 255; }
     x.putImageData(d, 0, 0); return c;
   })();
+  /* 写真のつなぎ目・雪の時期をならす：60mごとの平均の色を、標高に合う夏の山の色へ寄せる（細かい模様はそのまま）。平らな所（街・湖）と低い所は弱める */
+  function soft(d, k) { return Math.tanh(d / k) * k; }
+  var fld = lru(420, function (key) {
+    var p = key.split('/'), X = +p[0], Y = +p[1], sx = X & 15, sy = Y & 15;
+    return Promise.all([big('14/' + X + '/' + Y), dem('dem_png/10/' + (X >> 4) + '/' + (Y >> 4))]).then(function (a) {
+      if (!a[0] || !a[1]) { return null; }
+      var c = canvas(64), g = c.getContext('2d', { willReadFrequently: true }), c2 = canvas(32), g2 = c2.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = g2.imageSmoothingQuality = 'high'; g.drawImage(a[0], 0, 0, 64, 64); g2.drawImage(c, 0, 0, 32, 32);
+      var VN = window.MTS.filter(function (m) { return m.vo; }).map(function (m) { return [(m.lo + 180) / 360 * 16384, mv(m.la * rad) * 16384, 40075016 * Math.cos(m.la * rad) / 16384, m.fm]; }).filter(function (q) { return Math.hypot(q[0] - X - 0.5, q[1] - Y - 0.5) < 4; });
+      var d = g2.getImageData(0, 0, 32, 32).data, o = new Float32Array(3072), H = a[1], i, j, k, h = function (x, y) { x = Math.max(0, Math.min(254.99, x)); y = Math.max(0, Math.min(254.99, y)); var ix = x | 0, iy = y | 0, fx = x - ix, fy = y - iy, v = (H[iy * 256 + ix] || 0) * (1 - fx) * (1 - fy) + (H[iy * 256 + ix + 1] || 0) * fx * (1 - fy) + (H[iy * 256 + 256 + ix] || 0) * (1 - fx) * fy + (H[iy * 256 + 257 + ix] || 0) * fx * fy; return v; };
+      for (j = 0; j < 32; j++) { for (i = 0; i < 32; i++) {
+        k = j * 32 + i; var x = (sx + (i + 0.5) / 32) * 16 - 0.5, y = (sy + (j + 0.5) / 32) * 16 - 0.5, e = h(x, y), sl = Math.hypot(h(x + 1, y) - h(x - 1, y), h(x, y + 1) - h(x, y - 1)) / 248;
+        var w = Math.max(0, Math.min(1, (e - 250) / 250)) * Math.max(sl < 0.012 ? 0 : 0.45 + 0.55 * Math.min(1, sl / 0.2), Math.max(0, Math.min(1, (e - 1050) / 250))), al = Math.max(0, Math.min(1, (e - 2150) / 450 + Math.max(0, Math.min(0.5, (sl - 0.8) * 1.2)) * Math.max(0, Math.min(1, (e - 1700) / 500)))); al = al * al * (3 - 2 * al);
+        var vn = 0, vc7 = 0, wf = Math.max(0, Math.min(1, (d[k * 4] / Math.max(1, d[k * 4 + 1]) - 0.93) / 0.09)); VN.forEach(function (q) { var dd = Math.hypot(q[0] - X - (i + 0.5) / 32, q[1] - Y - (j + 0.5) / 32) * q[2]; vn = Math.max(vn, Math.max(0, Math.min(1, (4200 - dd) / 1500))); if (q[3]) { vc7 = Math.max(vc7, Math.max(0, Math.min(1, (1500 - dd) / 900))); } }); vn *= Math.max(0, Math.min(1, (e - 900) / 400)) * wf; // 火山の地肌の色は残す（青緑にかぶった写真は残さない）
+       
+        var T = [96 + 44 * al, 106 + 29 * al, 74 + 46 * al]; vc7 *= 0.8 * (1 - al); T = [T[0] + (146 - T[0]) * vc7, T[1] + (138 - T[1]) * vc7, T[2] + (114 - T[2]) * vc7]; var M = [Math.max(12, d[k * 4]), Math.max(12, d[k * 4 + 1]), Math.max(12, d[k * 4 + 2])], lt = 0.3 * T[0] + 0.59 * T[1] + 0.11 * T[2], lm = 0.3 * M[0] + 0.59 * M[1] + 0.11 * M[2], dl = Math.log(lm / lt), sn = Math.max(0, Math.min(1, (lm - 150) / 45)), L2 = soft(dl, 0.24 + 0.06 * al), q;
+        for (q = 0; q < 3; q++) { var dc = Math.log(M[q] / lm) - Math.log(T[q] / lt); o[k * 3 + q] = (Math.log(T[q]) + L2 + soft(dc, (0.12 + 0.1 * al) * (1 - 0.7 * sn)) - Math.log(M[q])) * w * (1 - vn * (0.75 - 0.35 * vc7) * (1 - sn)); }
+      } }
+      return o;
+    }).catch(function () { return null; });
+  });
+  function gridAt(o, x, y, q) { // 端は傾きをのばす
+    var ix = Math.max(0, Math.min(30, Math.floor(x))), iy = Math.max(0, Math.min(30, Math.floor(y))), fx = x - ix, fy = y - iy, a = o[(iy * 32 + ix) * 3 + q], b = o[(iy * 32 + ix + 1) * 3 + q], c = o[(iy * 32 + 32 + ix) * 3 + q], d = o[(iy * 32 + 33 + ix) * 3 + q]; return (a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + d * fx) * fy;
+  }
+  function evenPart(c, px, py, size, o, u0, v0, du) { // c の (px,py) から size 画素に、z14 の格子（u0,v0 から du 幅）の補正をかける
+    if (!o) { return; } var x = c.getContext('2d', { willReadFrequently: true }), im = x.getImageData(px, py, size, size), d = im.data, i, j, q, B = 8, n = size / B, gx, gy, G = [];
+    for (gy = 0; gy <= n; gy++) { for (gx = 0; gx <= n; gx++) { var a = [0, 0, 0]; for (q = 0; q < 3; q++) { a[q] = Math.exp(Math.max(-1.6, Math.min(1.1, gridAt(o, (u0 + gx / n * du) * 32 - 0.5, (v0 + gy / n * du) * 32 - 0.5, q)))); } G.push(a); } }
+    for (j = 0; j < size; j++) { gy = (j / B) | 0; var fy = (j + 0.5) / B - gy; for (i = 0; i < size; i++) { gx = (i / B) | 0; var fx = (i + 0.5) / B - gx, A = G[gy * (n + 1) + gx], D = G[gy * (n + 1) + gx + 1], E = G[(gy + 1) * (n + 1) + gx], F = G[(gy + 1) * (n + 1) + gx + 1], k = (j * size + i) * 4; for (q = 0; q < 3; q++) { d[k + q] = d[k + q] * ((A[q] * (1 - fx) + D[q] * fx) * (1 - fy) + (E[q] * (1 - fx) + F[q] * fx) * fy); } } }
+    x.putImageData(im, px, py);
+  }
+  function even(c, L, x, y) { // L>=14 の写真
+    var k = L - 14, n = Math.pow(2, k), X = Math.floor(x / n), Y = Math.floor(y / n); return fld(X + '/' + Y).then(function (o) { evenPart(c, 0, 0, 256, o, x / n - X, y / n - Y, 1 / n); return c; });
+  }
   function tone(c, lv) {
     var x = c.getContext('2d'), im = x.getImageData(0, 0, c.width, c.height), d = im.data, i, r, g, b, l, far = lv <= 8, mid = lv > 8 && lv < 13;
     for (i = 0; i < d.length; i += 4) {
       r = d[i]; g = d[i + 1]; b = d[i + 2]; l = 0.3 * r + 0.59 * g + 0.11 * b;
+      if (lv <= 12) { var wc = Math.max(0, Math.min(1, (l - 165) / 50)) * Math.max(0, 1 - (Math.max(r, g, b) - Math.min(r, g, b)) / 70); r += (104 - r) * wc; g += (112 - g) * wc; b += (86 - b) * wc; if (lv >= 9) { r = Math.max(r, g * 0.72); b = Math.min(b, Math.max(g * 0.80, r * 0.95)); } } // 雲・雪の白、衛星写真の青緑かぶり
       if (far) { r = Math.pow(r / 255, 0.72) * 235; g = Math.pow(g / 255, 0.74) * 225; b = Math.pow(b / 255, 0.76) * 225; l = 0.3 * r + 0.59 * g + 0.11 * b; r = l + (r - l) * 0.75; g = l + (g - l) * 0.75; b = l + (b - l) * 0.75; }
       else if (mid) { r = l + (r - l) * 0.62 + 8; g = l + (g - l) * 0.62 + 2; b = l + (b - l) * 0.62 - 2; }
       else { // 航空写真：白飛びを抑え、青かぶりを減らし、影を起こす
-        var sh = l < 75 ? (75 - l) / 75 : 0; r += sh * 26; g += sh * 25; b = b * (1 - sh * 0.45) + sh * 12; l = 0.3 * r + 0.59 * g + 0.11 * b; var k = l < 70 ? 1.08 : l > 175 ? 1 - (l - 175) / 80 * 0.13 : 1;
+        if (l < 150 && g > r * 1.12 && b > r * 1.05 && b > g * 0.82) { r += (g * 0.82 - r) * 0.7; b += (g * 0.74 - b) * 0.7; } var sh = l < 75 ? (75 - l) / 75 : 0; r += sh * 26; g += sh * 25; b = b * (1 - sh * 0.45) + sh * 12; l = 0.3 * r + 0.59 * g + 0.11 * b; var k = l < 70 ? 1.08 : l > 175 ? 1 - (l - 175) / 80 * 0.13 : 1;
         r *= k; g *= k; b *= k;
         var cy = Math.min(g, b) - r, wt = Math.max(0, Math.min(1, (cy - 26) / 16)) * Math.max(0, Math.min(1, (l - 62) / 30)); // wt＝火口湖などの水らしさ（強い青緑で明るい）
         if (cy > 0) { r += cy * 0.55 * (1 - wt); b -= cy * 0.4 * (1 - wt); }          // 青緑のかぶり
@@ -253,17 +288,18 @@
       var s = Math.pow(2, L - 18), px = Math.floor(x / s), py = Math.floor(y / s), w = 256 / s;
       job = big('18/' + px + '/' + py).then(function (b) {
         if (!b) { throw new Error('photo'); }
-        g.imageSmoothingQuality = 'high'; g.drawImage(b, (x % s) * w, (y % s) * w, w, w, 0, 0, 256, 256); tone(c, 18);
+        g.imageSmoothingQuality = 'high'; g.drawImage(b, (x % s) * w, (y % s) * w, w, w, 0, 0, 256, 256); return even(c, L, x, y); }).then(function () { tone(c, 18);
         g.globalCompositeOperation = 'overlay'; g.globalAlpha = L === 19 ? 0.55 : 0.8; g.drawImage(noise, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; return c;
       });
     } else if (L === 13) { // 13以下は衛星写真で色が違うので、13は14の航空写真から作る
-      job = Promise.all([0, 1, 2, 3].map(function (i) { return img(14, x * 2 + (i & 1), y * 2 + (i >> 1)).catch(function () { return null; }); })).then(function (a) {
+      job = Promise.all([0, 1, 2, 3].map(function (i) { return Promise.all([big('14/' + (x * 2 + (i & 1)) + '/' + (y * 2 + (i >> 1))), fld((x * 2 + (i & 1)) + '/' + (y * 2 + (i >> 1)))]); })).then(function (b2) {
+        var a = b2.map(function (q) { return q[0]; });
         if (!a.some(Boolean)) { return img(13, x, y).then(function (b) { g.drawImage(b, 0, 0); return tone(c, 12); }); }
-        a.forEach(function (b, i) { if (b) { g.drawImage(b, (i & 1) * 128, (i >> 1) * 128, 128, 128); } }); return tone(c, 14);
+        a.forEach(function (b, i) { if (b) { g.drawImage(b, (i & 1) * 128, (i >> 1) * 128, 128, 128); evenPart(c, (i & 1) * 128, (i >> 1) * 128, 128, b2[i][1], 0, 0, 1); } }); return tone(c, 14);
       });
     } else if (L >= 7 && L <= 12) {
       job = big((L - 1) + '/' + (x >> 1) + '/' + (y >> 1)).then(function (b) { if (!b) { throw new Error('photo'); } g.imageSmoothingQuality = 'high'; g.drawImage(b, (x & 1) * 128, (y & 1) * 128, 128, 128, 0, 0, 256, 256); return tone(c, L === 9 ? 8 : L); });
-    } else { job = img(L, x, y).then(function (b) { g.drawImage(b, 0, 0); return tone(c, L); }); }
+    } else { job = img(L, x, y).then(function (b) { g.drawImage(b, 0, 0); return L >= 14 ? even(c, L, x, y) : c; }).then(function () { return tone(c, L); }); }
     return job.then(function (r) { pbusy--; return r; }, function (e) { pbusy--; throw e; });
   };
   var viewer = new C.Viewer('v', { terrainProvider: terrain, baseLayer: new C.ImageryLayer(prov), animation: false, timeline: false, baseLayerPicker: false, geocoder: false, homeButton: false, sceneModePicker: false, navigationHelpButton: false, fullscreenButton: false, infoBox: false, selectionIndicator: false, msaaSamples: small ? 2 : 4, requestRenderMode: true, maximumRenderTimeChange: Infinity });
@@ -301,7 +337,7 @@
     'float nr=1.-smoothstep(70.,420.,dist);if(nr>.01){float a=ym_n(p/1.9),b=ym_n((p+Lt*.5)/1.9),c=ym_n(p/.62),e=ym_n((p+Lt*.2)/.62);float d2=1.-smoothstep(.18,.5,px);sh+=nr*((a-b)*.8+(a-.5)*.18+d2*((c-e)*.8+(c-.5)*.3));if(dist<45.){float g0=ym_n(p/vec3(.16)),g9=ym_n(p/vec3(.16)+Lt*.5),g8=ym_n(p/.055);sh+=(1.-smoothstep(16.,45.,dist))*((g0-g9)*.75+(g0-.5)*.35+(g8-.5)*.4*(1.-smoothstep(5.,14.,dist)));}',
     'vec3 g1=mix(vec3(.22,.23,.11),vec3(.33,.36,.16),ym_n(p/6.));vec3 g2=mix(vec3(.30,.29,.25),vec3(.44,.42,.37),ym_n(p/4.));vec3 gg=mix(g1,mix(g1*1.25,g2,.5),smoothstep(tl-50.,tl+250.,h));gg=mix(gg,g2,rock*.7);float k=nr*hill*.62;tint=mix(tint,gg,k/(k+ta+1e-3));ta=max(ta,k);}',
     // 岩が積み重なる山頂：岩のかたまり（1〜3m）で地面をうめる
-    'if(rk>1.){float rd=length(wp0);float e0=ym_n(p/11.)*.65+ym_n(p/3.7)*.35;float kr=1.-smoothstep(.80,1.06,rd/rk+(e0-.5)*.40);if(kr>.01){float s0=ym_c(p/2.1+ym_n(p/1.3)*.5),s1=ym_c((p+Lt*.5)/2.1+ym_n((p+Lt*.5)/1.3)*.5),t0=ym_c(p/.85),t1=ym_c((p+Lt*.2)/.85);float nd=1.-smoothstep(.25,1.4,px),nd2=1.-smoothstep(.1,.5,px);sh=mix(sh,(s1-s0)*.75*nd+(t1-t0)*.5*nd2-smoothstep(.55,.8,s0)*.34*nd-smoothstep(.6,.8,t0)*.2*nd2+(ym_n(p/6.)-.5)*.22,kr);vec3 gr=mix(vec3(.38,.372,.35),vec3(.60,.59,.56),ym_n(floor(p/2.1)+.3)*.5+ym_n(p/5.)*.5);gr=mix(gr,vec3(.33,.35,.27),smoothstep(.55,.8,ym_n(p/7.+3.))*.35);tint=mix(tint,gr,kr);ta=mix(ta,.86,kr);}}',
+    'if(rk>1.){float rd=length(wp0);float e0=ym_n(p/11.)*.65+ym_n(p/3.7)*.35;float kr=1.-smoothstep(.80,1.06,rd/rk+(e0-.5)*.40);if(kr>.01){vec3 q0=p+vec3(ym_n(p/1.7),ym_n(p/1.7+9.),ym_n(p/1.7+21.))*1.3;float nd=1.-smoothstep(.3,1.6,px),nd2=1.-smoothstep(.1,.5,px);float a0=ym_n(q0/1.5)*.5+ym_n(q0/.7)*.3+ym_n(q0/.31)*.2*nd2,a1=ym_n((q0+Lt*.4)/1.5)*.5+ym_n((q0+Lt*.4)/.7)*.3+ym_n((q0+Lt*.15)/.31)*.2*nd2;sh=mix(sh,(a0-a1)*1.5*nd-(1.-smoothstep(.30,.46,a0))*.36*nd+(ym_n(p/9.)-.5)*.2,kr);vec3 gr=mix(vec3(.36,.355,.34),vec3(.60,.59,.565),ym_n(p/.9+2.)*.45+ym_n(p/5.)*.55);gr=mix(gr,vec3(.30,.33,.22),smoothstep(.60,.82,ym_n(p/6.+3.)*.7+ym_n(p/1.6)*.3)*.6);tint=mix(tint,gr,kr);ta=mix(ta,.86,kr);}}',
     'float a=clamp(abs(sh),0.,.66);vec3 sc=sh>0.?vec3(.98,.97,.86):vec3(.03,.05,.05);float sa=sh>0.?a*.42:a;',
     'o.diffuse=mix(tint,sc,sa/(sa+ta*(1.-sa)+1e-4));o.alpha=clamp(sa+ta*(1.-sa),0.,.9);o.diffuse*=1.;return o;}'].join('\n') } });
   gl.atmosphereLightIntensity = 8; gl.atmosphereSaturationShift = -0.1;
@@ -355,7 +391,7 @@
   }
   function cellTrees(cx, cy, near) {
     var Z = 17, n = Math.pow(2, Z), u0 = cx / n, v0 = cy / n, u1 = (cx + 1) / n, v1 = (cy + 1) / n;
-    var photos = big('17/' + cx + '/' + cy).then(function (b) { return [b]; });
+    var photos = big('17/' + cx + '/' + cy).then(function (b) { if (!b) { return [b]; } var c9 = canvas(256); c9.getContext('2d', { willReadFrequently: true }).drawImage(b, 0, 0); return even(c9, 17, cx, cy).then(function () { return [c9]; }); });
     return Promise.all([photos, sampler(MAXL, u0, v0, u1, v1), vegNear((u0 + u1) / 2, (v0 + v1) / 2)]).then(function (r) {
       var veg = r[2];
       if (!r[0].every(Boolean)) { return null; }
@@ -392,6 +428,7 @@
         if (sl > 1.5) { return; }
         // 岩：岩の特徴がある山で、写真が灰色〜白っぽく、急か森林限界より上の所
         if (rockOn && l > 78 && l < 235 && green < 9 && rockList.length < (near ? 520 : 170) && rnd() < (near ? 0.75 : 0.3) && n2(u * 2.2e6 + 5, v * 2.2e6) > 0.52 && (sl > 0.55 || (h > 2350 && sdv > 5) || (sl > 0.3 && sdv > 11)) && l > m - 4) {
+          if (blocks.some(function (q3) { return q3[3] && Math.abs(q3[0] - u) < q3[2] * 2.4 && Math.abs(q3[1] - v) < q3[2] * 2.4; })) { return; }
           var big2 = Math.pow(rnd(), 5), gsc = 0.7 + rnd() * 0.28, gm = (R + Gc + Bc) / 3; rockList.push([u * 2 * Math.PI - Math.PI, Math.atan(Math.sinh(Math.PI * (1 - 2 * v))), h, 0.25 + rnd() * rnd() * 1.1 + big2 * 3.2 + (near ? 0 : 0.5), rnd() * 6.28, Math.floor(rnd() * 7), Math.min(255, (gm * 0.6 + R * 0.4 + 18) * gsc), Math.min(255, (gm * 0.6 + Gc * 0.4 + 16) * gsc), Math.min(255, (gm * 0.6 + Bc * 0.4 + 10) * gsc), 0.75 + rnd() * 0.6]); return;
         }
         var lat8 = Math.atan(Math.sinh(Math.PI * (1 - 2 * v))), jx = (n2(u * 2.4e6, v * 2.4e6) - 0.5) * 34 / 111320 + (rnd() - 0.5) * 16 / 111320, jy = (n2(u * 2.4e6 + 50, v * 2.4e6) - 0.5) * 34 / 111320 + (rnd() - 0.5) * 16 / 111320, vk = veg ? veg.at(lat8 / rad + jy, u * 360 - 180 + jx) : 0, sp = SP[vk];
@@ -421,7 +458,7 @@
       // 群れから離れた1本は立てない（高山の低い茂みは除く）
       var GC = 24, cnt8 = {}, ky = function (w) { return Math.floor((w[0] - u0) / (u1 - u0) * GC) + '_' + Math.floor((w[1] - v0) / (v1 - v0) * GC); };
       list.forEach(function (w) { var k = ky(w); cnt8[k] = (cnt8[k] || 0) + 1; });
-      list = list.filter(function (w) { if (w[3] < 2.2) { return true; } var a = Math.floor((w[0] - u0) / (u1 - u0) * GC), b = Math.floor((w[1] - v0) / (v1 - v0) * GC), n8 = 0, p, q, edge = a < 1 || b < 1 || a >= GC - 1 || b >= GC - 1; for (p = -1; p <= 1; p++) { for (q = -1; q <= 1; q++) { n8 += cnt8[(a + p) + '_' + (b + q)] || 0; } } return n8 >= (edge ? 4 : 7) * (near ? 1 : 0.5); });
+      list = list.filter(function (w) { if (w[3] < 2.2) { return true; } var a = Math.floor((w[0] - u0) / (u1 - u0) * GC), b = Math.floor((w[1] - v0) / (v1 - v0) * GC), n8 = 0, p, q, edge = a < 1 || b < 1 || a >= GC - 1 || b >= GC - 1; for (p = -1; p <= 1; p++) { for (q = -1; q <= 1; q++) { n8 += cnt8[(a + p) + '_' + (b + q)] || 0; } } return n8 >= (edge ? 7 : 13) * (near ? 1 : 0.55); });
       var seats = []; for (i = 0; i < list.length; i += Math.max(1, Math.floor(list.length / 14))) { seats.push([list[i][0] * 2 * Math.PI - Math.PI, Math.atan(Math.sinh(Math.PI * (1 - 2 * list[i][1]))), list[i][2]]); }
       function seat(o) { o.seats = seats; o.born = performance.now(); return o; }
       var rp = rockPrim(rockList, near ? 0 : 1);
@@ -528,14 +565,14 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
       };
       var line = function (g, kind) {
         var i, j, acc = 0, run = 0; for (i = 1; i < g.length && nS < MAXS; i++) { var a = g[i - 1], b = g[i], dx = (b[1] - a[1]) * 111320 * k0, dy = (b[0] - a[0]) * 111320, L6 = Math.hypot(dx, dy); if (L6 < 0.5) { continue; } var n = Math.max(1, Math.ceil(L6 / 14)); for (j = 0; j < n && nS < MAXS; j++) { var t0 = j / n, t1 = (j + 1) / n, la0 = a[0] + (b[0] - a[0]) * t0, lo0 = a[1] + (b[1] - a[1]) * t0, la1 = a[0] + (b[0] - a[0]) * t1, lo1 = a[1] + (b[1] - a[1]) * t1, h0 = H(la0, lo0), h1 = H(la1, lo1), l = L6 / n, sl = (h1 - h0) / l, ex = -dy / L6 * 0.9 / 111320 / k0, ey = dx / L6 * 0.9 / 111320, lift = Math.max(-0.1, Math.min(0.7, Math.max(H(la0 + ex * 0 + ey, lo0 + ex) - h0, H(la0 - ey, lo0 - ex) - h0))), up = sl >= 0, as = Math.abs(sl);
-          bl.push([la0, lo0]); if (kind === 'w' && (as < 0.24 || as > 0.95)) { run = 0; continue; } if (as < 0.06) { continue; } run += l; var tread = kind === 's' ? Math.max(0.3, Math.min(0.5, 0.17 / Math.max(as, 0.2))) : Math.max(0.42, Math.min(0.8, 0.2 / as)), cnt = Math.max(1, Math.round(l / tread)), q, az = Math.atan2(up ? dx : -dx, up ? dy : -dy), w = kind === 's' ? 1.25 : 0.72; for (q = 0; q < cnt && nS < MAXS; q++) { var t = (q + 0.5) / cnt, h = h0 + (h1 - h0) * t, v9 = 0.82 + rn() * 0.32, c9 = kind === 's' || m.id === 'ishiwariyama' ? [128 * v9, 125 * v9, 118 * v9] : m.id === 'oyama' ? [136 * v9, 131 * v9, 122 * v9] : [138 * v9, 112 * v9, 82 * v9]; box(la0 + (la1 - la0) * t, lo0 + (lo1 - lo0) * t, h + 0.14 + lift + rn() * 0.03, az + (kind === 's' ? 0 : (rn() - 0.5) * 0.12), w * (0.92 + rn() * 0.16), l / cnt * 0.5 + 0.02, c9); nS++; }
+          [0, 0.34, 0.67].forEach(function (z9) { bl.push([la0 + (la1 - la0) * z9, lo0 + (lo1 - lo0) * z9]); }); if (kind === 'w' && (as < 0.24 || as > 0.95)) { run = 0; continue; } if (as < 0.06) { continue; } run += l; var tread = kind === 's' ? Math.max(0.3, Math.min(0.5, 0.17 / Math.max(as, 0.2))) : Math.max(0.42, Math.min(0.8, 0.2 / as)), cnt = Math.max(1, Math.round(l / tread)), q, az = Math.atan2(up ? dx : -dx, up ? dy : -dy), w = kind === 's' ? 1.25 : 0.72; for (q = 0; q < cnt && nS < MAXS; q++) { var t = (q + 0.5) / cnt, h = h0 + (h1 - h0) * t, v9 = 0.82 + rn() * 0.32, c9 = kind === 's' || m.id === 'ishiwariyama' ? [128 * v9, 125 * v9, 118 * v9] : m.id === 'oyama' ? [136 * v9, 131 * v9, 122 * v9] : [138 * v9, 112 * v9, 82 * v9]; box(la0 + (la1 - la0) * t, lo0 + (lo1 - lo0) * t, h + 0.14 + lift + rn() * 0.03, az + (kind === 's' ? 0 : (rn() - 0.5) * 0.12), w * (0.92 + rn() * 0.16), l / cnt * 0.5 + 0.02, c9); nS++; }
           if (!best || run > best.run) { best = { run: run, la: la0, lo: lo0, az: az, kind: kind }; } } }
       };
       if (S0) { (S0.s || []).sort(function (a, b) { return Math.hypot(a[0][0] - m.la, a[0][1] - m.lo) - Math.hypot(b[0][0] - m.la, b[0][1] - m.lo); }).forEach(function (g) { line(g, 's'); }); var bs9 = best; best = null; (S0.w || []).forEach(function (g) { line(g, 'w'); }); best = best && (!bs9 || best.run > bs9.run * 0.7) ? best : bs9; }
       stepAt = best; if (I8.length) { mine.add(polyPrim(P, Nn8, S8, K8, I8)); }
-      bl.forEach(function (b) { blocks.push([(b[1] + 180) / 360, mv(b[0] * rad), 3.4 / 40075016 / k0]); }); if (bl.length) { cells.forEach(function (v, k) { if (v && v !== 'load') { if (v.destroy) { trees.remove(v); } cells.delete(k); } }); }
+      bl.forEach(function (b) { blocks.push([(b[1] + 180) / 360, mv(b[0] * rad), 3.4 / 40075016 / k0, 1]); }); if (bl.length) { cells.forEach(function (v, k) { if (v && v !== 'load') { if (v.destroy) { trees.remove(v); } cells.delete(k); } }); }
       if (m.rt) { // 岩が積み重なる山頂
-        var rk = [], n7 = Math.min(small ? 1800 : 4200, Math.round(m.rt * m.rt * 0.9)), col = g0[1] || [128, 124, 118], gm = Math.min(146, (col[0] + col[1] + col[2]) / 3), i; for (i = 0; i < n7 * 3 && rk.length < n7; i++) { var d = Math.pow(rn(), 0.66) * m.rt, a7 = rn() * 6.283, x = Math.cos(a7) * d, y = Math.sin(a7) * d; if (d < 2.5 || n2(x / 9 + 50, y / 9) * 0.6 + n2(x / 3, y / 3 + 20) * 0.4 < 0.24 + 0.34 * Math.pow(d / m.rt, 3)) { continue; } var la5 = m.la + y / 111320, lo5 = m.lo + x / (111320 * k0), sz = 0.35 + Math.pow(rn(), 2.2) * 1.25, vv = 0.78 + rn() * 0.4; rk.push([lo5 * rad, la5 * rad, H(la5, lo5) - sz * 0.18, sz, rn() * 6.28, Math.floor(rn() * 7), Math.min(225, (gm * 0.75 + 34) * vv), Math.min(222, (gm * 0.75 + 32) * vv), Math.min(214, (gm * 0.75 + 27) * vv), 0.6 + rn() * 0.5]); } var rp = rockPrim(rk, 1); if (rp) { mine.add(rp); }
+        var rk = [], n7 = Math.min(small ? 3600 : 8600, Math.round(m.rt * m.rt * 1.2)), col = g0[1] || [128, 124, 118], gm = Math.min(146, (col[0] + col[1] + col[2]) / 3), i; for (i = 0; i < n7 * 2 && rk.length < n7; i++) { var d = Math.pow(rn(), 0.95) * m.rt, a7 = rn() * 6.283, x = Math.cos(a7) * d, y = Math.sin(a7) * d; if (d < 2.5 || n2(x / 9 + 50, y / 9) * 0.6 + n2(x / 3, y / 3 + 20) * 0.4 < 0.24 + 0.34 * Math.pow(d / m.rt, 3)) { continue; } var la5 = m.la + y / 111320, lo5 = m.lo + x / (111320 * k0), sz = 0.42 + Math.pow(rn(), 2.4) * 1.5, vv = 0.72 + rn() * 0.42; rk.push([lo5 * rad, la5 * rad, H(la5, lo5) - sz * 0.3, sz, rn() * 6.28, Math.floor(rn() * 7), Math.min(225, (gm * 0.75 + 34) * vv), Math.min(222, (gm * 0.75 + 32) * vv), Math.min(214, (gm * 0.75 + 27) * vv), 0.6 + rn() * 0.5]); } var rp = rockPrim(rk, 1); if (rp) { mine.add(rp); }
       }
       if (wd) { // 木に囲まれた山頂：まわりを立体の木でふさぐ（本数・形はイメージ）
         var tp8 = coverTemplates(), L8 = [], vg = g0[2], k8; for (k8 = 0; k8 < 900 && L8.length < (small ? 46 : 84); k8++) { var d8 = 8.5 + Math.sqrt(rn()) * 30, a8 = rn() * 6.283, x8 = Math.cos(a8) * d8, y8 = Math.sin(a8) * d8; if (L8.some(function (q) { return Math.hypot(q[8] - x8, q[9] - y8) < 1.5 + rn() * 1.6; })) { continue; } var la8 = m.la + y8 / 111320, lo8 = m.lo + x8 / (111320 * k0), tk8 = TREEK[vg ? vg.at(la8, lo8) : 0] || (m.e > 1600 ? ['fir', 'mom'] : ['beech', 'oak']), id8 = CT.tree(tk8[Math.floor(rn() * tk8.length)]); L8.push([lo8 * rad, la8 * rad, H(la8, lo8) - 0.1, id8[L8.length % 2], 0.6 + Math.pow(rn(), 0.8) * 0.6, rn() * 6.283, (rn() - 0.5) * 0.05, 0.85 + rn() * 0.28, x8, y8]); }
@@ -746,18 +783,19 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
     covAt = [la, lo]; var tok = covTok = {}, u = (lo + 180) / 360, v = mv(la * rad), w = 40 / 40075016 / Math.cos(la * rad);
     Promise.all([sampler(MAXL, u - w, v - w, u + w, v + w), vegNear(u, v), roofColor(la, lo, 14)]).then(function (g) {
       if (tok !== covTok) { return; }
-      var f = g[0], veg = g[1], tp = coverTemplates(), L = [], rk = [], i, rn = rng(1 + (Math.floor((la * 1e5) % 9973) * 31 + Math.floor((lo * 1e5) % 9973)) % 90001), k0 = Math.cos(la * rad), col = (g[2] || [90, 94, 66]).map(function (x) { return x * 0.88; }), rt9 = sel && sel.rt && Math.hypot((la - sel.la) * 111320, (lo - sel.lo) * 111320 * k0) < sel.rt * 0.8, vc = rt9 ? 14 : veg ? veg.at(la, lo) : 0, gx0 = lo * 111320 * k0, gy0 = la * 111320;
+      var f = g[0], veg = g[1], tp = coverTemplates(), L = [], rk = [], i, rn = rng(1 + (Math.floor((la * 1e5) % 9973) * 31 + Math.floor((lo * 1e5) % 9973)) % 90001), k0 = Math.cos(la * rad), col = (g[2] || [90, 94, 66]).map(function (x) { return x * 0.88; }), stB = blocks.filter(function (b) { return b[3]; }), rt9 = sel && sel.rt && Math.hypot((la - sel.la) * 111320, (lo - sel.lo) * 111320 * k0) < sel.rt * 0.8, vc = rt9 ? 14 : veg ? veg.at(la, lo) : 0, gx0 = lo * 111320 * k0, gy0 = la * 111320;
       var put = function (x, y) { var la2 = la + y / 111320, lo2 = lo + x / (111320 * k0), h = f((lo2 + 180) / 360, mv(la2 * rad)), g9 = gl.getHeight(C.Cartographic.fromDegrees(lo2, la2)); if (g9 !== undefined && Math.abs(g9 - h) < 12) { h = g9; } return [lo2 * rad, la2 * rad, h + 0.05 + (n2((gx0 + x) * 1.3, (gy0 + y) * 1.3) - 0.4) * 0.08]; };
       for (i = 0; i < (rt9 ? 420 : small ? 2600 : 5200); i++) {
         var d = Math.pow(rn(), 0.62) * 24, a = rn() * 6.283, x = Math.cos(a) * d, y = Math.sin(a) * d, la3 = la + y / 111320, lo3 = lo + x / (111320 * k0), c = veg ? veg.at(la3, lo3) : 7, mx = MIXC[c] || MIXC[7], wx = gx0 + x, wy = gy0 + y, pick = n2(wx / 2.2 + 11, wy / 2.2) * 0.62 + rn() * 0.38, acc = 0, q, m = null, tot = 0;
         mx.forEach(function (z) { tot += z[1]; }); if (n2(wx / 1.1, wy / 1.1 + 33) * 0.7 + n2(wx / 5, wy / 5 + 9) * 0.3 < 0.62 - 0.5 * Math.min(1, tot)) { continue; }
         for (q = 0; q < mx.length; q++) { acc += mx[q][1] / Math.max(0.6, tot); if (pick < acc) { m = mx[q]; break; } } if (!m) { continue; }
-        var nm = m[0]; if (nm === 'log' && rn() > 0.3) { continue; } if (d > 8 && (nm === 'fern' || nm === 'sasa' || nm === 'grass')) { nm += 'F'; } if (d > 13 && (nm === 'litter' || nm === 'litterC' || nm === 'moss') && rn() < 0.6) { continue; }
+        if (stB.some(function (b) { var bu = (lo3 + 180) / 360 - b[0], bv = mv(la3 * rad) - b[1]; return Math.hypot(bu, bv) < 2.9 / 40075016 / k0; })) { continue; } var nm = m[0]; if (nm === 'log' && rn() > 0.3) { continue; } if (d > 8 && (nm === 'fern' || nm === 'sasa' || nm === 'grass')) { nm += 'F'; } if (d > 13 && (nm === 'litter' || nm === 'litterC' || nm === 'moss') && rn() < 0.6) { continue; }
         var t = tp[nm], p9 = put(x, y); L.push([p9[0], p9[1], p9[2] - 0.01, t[Math.floor(rn() * t.length)], m[2] * (0.65 + rn() * 0.7), rn() * 6.283, nm === 'log' ? 0 : (rn() - 0.5) * 0.24, 0.8 + n2(wx / 3, wy / 3) * 0.35]);
       }
       // 近くの木：まとまりをつくって立てる（立つ所のまわりは道のぶん空ける）
       var nt = 0; for (i = 0; i < 260 && nt < (small ? 14 : 24); i++) { var d7 = 4.6 + Math.sqrt(rn()) * 21, a7 = rn() * 6.283, x7 = Math.cos(a7) * d7, y7 = Math.sin(a7) * d7, la7 = la + y7 / 111320, lo7 = lo + x7 / (111320 * k0), c7 = veg ? veg.at(la7, lo7) : 0, tk7 = TREEK[c7]; if (!tk7 || n2((gx0 + x7) / 5, (gy0 + y7) / 5 + 40) * 0.6 + n2((gx0 + x7) / 1.7, (gy0 + y7) / 1.7) * 0.4 < 0.46) { continue; } if (rt9) { continue; } if (selClear(la7, lo7)) { continue; } var ids = CT.tree(tk7[Math.floor(rn() * tk7.length)]), p7 = put(x7, y7), s7 = 0.55 + Math.pow(rn(), 0.8) * 0.6; L.push([p7[0], p7[1], p7[2] - 0.1, ids[nt % 2], s7, rn() * 6.283, (rn() - 0.5) * 0.05, 0.85 + rn() * 0.28]); nt++; }
       var rc = vc === 14 ? 900 : vc === 13 || vc === 11 ? 260 : vc === 16 ? 160 : 60; for (i = 0; i < rc; i++) { var d2 = Math.sqrt(rn()) * 22, a2 = rn() * 6.283, p2 = put(Math.cos(a2) * d2, Math.sin(a2) * d2), gg = 112 + rn() * 56, ms = (vc === 4 || vc === 16 || vc === 1) && rn() < 0.6, sz = 0.03 + Math.pow(rn(), 5) * 0.5; rk.push([p2[0], p2[1], p2[2] - sz * 0.1, sz, rn() * 6, Math.floor(rn() * 7), ms ? 92 : gg, ms ? 106 : gg * 0.97, ms ? 58 : gg * 0.91, 0.5 + rn() * 0.5]); }
+      if (rt9) { col = [114, 112, 106]; for (i = 0; i < (small ? 260 : 520); i++) { var d6 = 1.6 + Math.sqrt(rn()) * 19, a6 = rn() * 6.283, p6 = put(Math.cos(a6) * d6, Math.sin(a6) * d6), s6 = 0.16 + Math.pow(rn(), 2) * 0.75, g6 = 98 + rn() * 52; rk.push([p6[0], p6[1], p6[2] - s6 * 0.3, s6, rn() * 6, Math.floor(rn() * 7), g6, g6 * 0.985, g6 * 0.94, 0.55 + rn() * 0.5]); } }
       var n9 = new C.PrimitiveCollection(); n9.add(groundPrim(function (x, y) { return put(x, y)[2]; }, put, 24, col, vc === 14 ? 230 : vc === 13 || vc === 11 ? 90 : vc === 12 || vc === 17 || vc === 18 || !vc ? 10 : 40)); var P9 = plantPrim(L, tp.t); if (P9) { n9.add(P9); } var r9 = rockPrim(rk, 1); if (r9) { n9.add(r9); }
       if (cov) { sc.primitives.remove(cov); } cov = sc.primitives.add(n9);
     });
@@ -931,7 +969,7 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
   $('b-name').onclick = function () { var on = this.getAttribute('aria-pressed') !== 'true'; this.setAttribute('aria-pressed', String(on)); showLabels(mode === 'top' ? seenFrom(sel) : null); };
   function time(t) { viewer.clock.currentTime = C.JulianDate.fromIso8601('2026-08-20T' + t + ':00+09:00'); Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-t') === t)); }); }
   Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (b) { b.onclick = function () { time(b.getAttribute('data-t')); }; });
-  time('08:00');
+  time('06:40');
   var zoom = 1, zt = 1, FOV = viewer.camera.frustum.fov;
   // 寄れる限界：本物らしさが保てる所まで
   function zoomMax() { var k = T && T.l[T.i] ? T.l[T.i].k : ''; return mode === 'orbit' ? 2.2 : mode === 'tour' ? (k === 'top' || k === 'dawn' ? 4 : k === 'flower' || k === 'wood' ? 1.15 : k === 'build' ? 1.25 : 1.6) : 5; }
@@ -1038,7 +1076,7 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
   function scenes(m, g) {
     var g9pit = function (sp) { return g && g.pit && Math.hypot((g.pit.la - sp[1]) * 111320, (g.pit.lo - sp[2]) * 111320 * Math.cos(m.la * rad)) < 900; };
     var out = [], used = {}, pick = function (tags) { var f = feat(m, tags).filter(function (x) { return !used[x[1]]; })[0]; if (f) { used[f[1]] = 1; } return f; }, sf = seenFrom(m), f;
-    out.push({ k: 'far', s: 9, t: m.n + '　' + (Number(m.e) || '').toLocaleString() + 'm', x: m.d1, tm: '08:00' });
+    out.push({ k: 'far', s: 9, t: m.n + '　' + (Number(m.e) || '').toLocaleString() + 'm', x: m.d1, tm: '06:40' });
     out.push({ k: 'climb', s: 12, t: 'こんな山を登る', x: m.r ? '「' + m.r[0] + '」は歩く時間 ' + m.r[1] + '、登り ' + String(m.r[2]).replace('+', '') + '。難易度は' + m.g + '。' : '難易度は' + m.g + '。', tm: '09:00' });
     if (g && g.veg && m.p) {
       var ch = [], run = null, cnt6 = 0, q5, tot5 = 60;
@@ -1087,7 +1125,7 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
     var bt = c.querySelector('.btn'); bt.innerHTML = '';
     [['次へ', function () { if (T) { T.t = T.l[T.i].s; } }], ['閉じる', function () { endTour(); }]].forEach(function (a) { var x = document.createElement('button'); x.textContent = a[0]; x.onclick = a[1]; bt.appendChild(x); });
   }
-  function endTour() { showSea(sel, false); viewer.camera.frustum.near = 0.5; if (spotLab) { viewer.entities.remove(spotLab); spotLab = null; } tour.tk = null; T = null; steam(); clearBed(); T = null; document.body.className = ''; $('cap').style.display = 'none'; time('08:00'); go('free'); }
+  function endTour() { showSea(sel, false); viewer.camera.frustum.near = 0.5; if (spotLab) { viewer.entities.remove(spotLab); spotLab = null; } tour.tk = null; T = null; steam(); clearBed(); T = null; document.body.className = ''; $('cap').style.display = 'none'; time('06:40'); go('free'); }
   var loaded = {};
   // 山ごとのデータ（植生・水・建物・見える山）は、その山を開くときに読む
   function ready(m, fn) { if (window.M3D_BASE === undefined || loaded[m.id]) { fn(); return; } loaded[m.id] = 1; fetch(window.M3D_BASE + m.id + '.json').then(function (r) { return r.json(); }).then(function (j) { if (j.v) { window.VEG[m.id] = j.v; } if (j.w) { window.WAT[m.id] = j.w; } if (j.p) { window.PLC[m.id] = j.p; } if (j.s) { window.SPOT[m.id] = j.s; } if (j.f) { window.FAM[m.id] = j.f; } if (j.st) { window.STP[m.id] = j.st; } if (j.vis) { window.VIS[m.id] = j.vis; } fn(); }, function () { fn(); }); }
@@ -1149,7 +1187,7 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
       var M = T.mead || T.g.meadow, wd = shrub(z.raw || ''), pz = wd ? [7, 1.6, 1.15] : PSIZE[species(z.raw || '', M.h)[0]] || [1, 0.45, 0.2]; hd = (M.az === undefined ? T.back : M.az) - 0.4 + s * 0.8 + look.h; r = pz[0] * (2.1 - s * 1.1) / zoom; la = M.la - Math.cos(hd) * r / 111320; lo = M.lo - Math.sin(hd) * r / (111320 * ck); var hm = gh(M.la, M.lo, M.h) + 0.06; h = Math.max(gh(la, lo, M.h) + 0.06 + pz[1] * 0.75, hm + pz[1] * (1.75 - s * 0.75)); T.cam = h; view(la, lo, h, hd, -Math.atan((h - hm - pz[2]) / r) * 0.92 + 0.05); }
     else if (z.k === 'wood' && T.g) { var Wd = T.g.wood; r = (26 - s * 44); la = Wd.la - Math.cos(Wd.up + 1.4) * r / 111320; lo = Wd.lo - Math.sin(Wd.up + 1.4) * r / (111320 * ck); h = gh(la, lo, Wd.h) + 1.7 + (zoom < 1 ? (1 / zoom - 1) * 25 : 0); T.cam = h; view(la, lo, h, Wd.up + 0.5 + s * 0.5 + look.h, -0.06); }
     else if (z.k === 'steps') { var q9 = stepAt; if (q9) { hd = q9.az - 0.18 + s * 0.36 + look.h; r = (17 - s * 9) / Math.min(1.2, zoom); la = q9.la - Math.cos(hd) * r / 111320; lo = q9.lo - Math.sin(hd) * r / (111320 * ck); var qg = gh(q9.la, q9.lo, e); h = Math.max(gh(la, lo, qg) + 2.2, qg - r * 0.12); T.cam = h; view(la, lo, h, hd, -0.02 + (qg + 1 - h) / r * 0.5); } else { hd = T.back + s * 1.2 + look.h; r = 900; off(hd, r); h = e + 380; view(la, lo, h, hd, -0.35); } }
-    else if (z.k === 'spot') { var sz = z.place, sg = gh(sz[1], sz[2], e); hd = (z.hd === undefined ? T.back : z.hd) - 0.45 + s * 0.9 + look.h; r = z.R * (1.4 - s * 0.45) / zoom; la = sz[1] - Math.cos(hd) * r / 111320; lo = sz[2] - Math.sin(hd) * r / (111320 * ck); h = Math.max(gh(la, lo, sg) + (z.R < 200 ? 14 : 45), sg + r * (z.el === undefined ? 0.4 : z.el)); view(la, lo, h, hd, -Math.atan((h - sg) / r) * 0.95); }
+    else if (z.k === 'spot') { var sz = z.place; if (!z.sgp) { z.sgp = 1; (function (z0) { var su = (sz[2] + 180) / 360, sv = mv(sz[1] * rad), sw = 60 / 40075016; sampler(15, su - sw, sv - sw, su + sw, sv + sw).then(function (f) { z0.sg = f(su, sv); }, function () {}); })(z); } var sg = z.sg !== undefined ? z.sg : Math.max(gh(sz[1], sz[2], e), e * 0.5); hd = (z.hd === undefined ? T.back : z.hd) - 0.45 + s * 0.9 + look.h; r = z.R * (1.4 - s * 0.45) / zoom; la = sz[1] - Math.cos(hd) * r / 111320; lo = sz[2] - Math.sin(hd) * r / (111320 * ck); h = Math.max(gh(la, lo, sg) + (z.R < 200 ? 14 : 45), sg + r * (z.el === undefined ? 0.4 : z.el)); view(la, lo, h, hd, -Math.atan((h - sg) / r) * 0.95); }
     else if (z.k === 'water') { var wz = z.at, wr = wz.fall ? 48 : wz.w * 1.5 + 30; hd = (wz.fall && wz.fall[4] !== undefined ? wz.fall[4] : T.back) - 0.45 + s * 0.9 + look.h; r = wr * (1.35 - s * 0.45) / zoom; la = wz.la - Math.cos(hd) * r / 111320; lo = wz.lo - Math.sin(hd) * r / (111320 * ck); var wg = gh(wz.la, wz.lo, e); h = Math.max(gh(la, lo, wg) + (wz.fall ? 4 : 14), wg + (wz.fall ? 2 : 8 + r * 0.22)); view(la, lo, h, hd, -Math.atan((h - wg - (wz.fall ? 3 : 0)) / r) * 0.9); }
     else if (z.k === 'build') { var bz = z.at; hd = T.back + 0.5 + s * 1.6 + look.h; r = (bz.w * 1.7 + 24) * (1.5 - s * 0.6) / zoom; la = bz.la - Math.cos(hd) * r / 111320; lo = bz.lo - Math.sin(hd) * r / (111320 * ck); var bg9 = gh(bz.la, bz.lo, e); h = Math.max(gh(la, lo, bg9) + 5, bg9 + 6 + r * 0.22); view(la, lo, h, hd, -Math.atan((h - bg9 - 3) / r)); }
     else if (z.k === 'close' || z.k === 'rock' || z.k === 'flat' || z.k === 'ridge' || z.k === 'flower' || z.k === 'wood') { hd = T.back + 1.2 + T.i * 1.3 + s * 0.8 + look.h; r = (520 + rel * 0.35) / zoom; off(hd, r); h = Math.max(e + 60, gh(la, lo, 0) + 45); view(la, lo, h, hd, -Math.atan((h - e + 30) / r)); }
