@@ -46,7 +46,7 @@ CSS = '''
 #in p{margin:0 0 14px;font-size:14px;line-height:1.85}
 #in label{display:block;font-size:13px;font-weight:700;margin:0 0 4px}#in select{width:100%;font:inherit;font-size:16px;font-weight:700;min-height:50px;padding:6px 12px;border:1px solid #b9c2a8;border-radius:12px;background:#fff;color:#2c331f}
 #go{display:block;width:100%;margin:14px 0 8px;min-height:54px;border:0;border-radius:27px;background:#4e6535;color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
-#go:disabled{opacity:.6}#in .net{font-size:12.5px;color:#5a6148;text-align:center;margin:0 0 20px}
+#go2{display:block;width:100%;margin:0 0 8px;min-height:50px;border:2px solid #4e6535;border-radius:25px;background:#fff;color:#4e6535;font:inherit;font-size:16px;font-weight:700;cursor:pointer}#go:disabled,#go2:disabled{opacity:.6}#in .net{font-size:12.5px;color:#5a6148;text-align:center;margin:0 0 20px}
 #in .box{background:#fff;border:1px solid #e0dbd4;border-radius:14px;padding:14px 16px;font-size:13px;line-height:1.8}#in .box ul{margin:0;padding-left:1.2em}#in .box a{color:#4e6535}
 '''
 
@@ -67,7 +67,7 @@ INTRO = '''<div id="in"><header><a href="/"><svg width="24" height="24" viewBox=
 <main><h1>山を3Dで見る<small>β版</small></h1>
 <p>どんな山を登るのか、山頂から何が見えるのか。行く前に、空から、山頂から、のぞいてみてください。</p>
 <label for="insel">山を選ぶ</label><select id="insel"></select>
-<button id="go">3Dで見る</button><p class="net">1つの山で15〜20MBほど通信します（Wi-Fi がおすすめ）</p>
+<button id="go">3Dで見る</button><button id="go2">いろんな山を次々に見る</button><p class="net">1つの山で15〜20MBほど通信します（Wi-Fi がおすすめ）</p>
 <div class="box">__NOTE__</div><div class="box" style="margin-top:12px"><h2>出典</h2>__SRC__</div></main></div>
 <button id="src" aria-label="出典を見る"><span>出典</span></button><div id="srcp" role="dialog" aria-label="出典"><div><h2>出典</h2>__SRC__<button>閉じる</button></div></div>'''
 
@@ -77,14 +77,15 @@ BOOT = '''<script>
   window.MTS.forEach(function (m) { var o = document.createElement('option'); o.value = m.id; o.textContent = m.n + (m.e ? '　' + m.e + 'm' : ''); s.appendChild(o); });
   s.value = q.get('m') && window.MTS.some(function (m) { return m.id === q.get('m'); }) ? q.get('m') : 'tsubakurodake';
   function ev(n, id) { if (window.gtag) { gtag('event', n, { mountain_id: id }); } }
-  var b = $('go');
+  var b = $('go'), b2 = $('go2');
+  b2.onclick = function () { window.M3D_REEL = 1; b.onclick(); b2.disabled = true; };
   b.onclick = function () {
     var t = document.createElement('canvas'); if (!t.getContext('webgl2')) { alert('お使いの端末・ブラウザでは3Dを表示できません。ブラウザを新しくして開き直してください。'); return; }
-    b.disabled = true; b.textContent = '準備しています…'; ev('m3d_start', s.value);
+    b.disabled = true; b.textContent = '準備しています…'; ev(window.M3D_REEL ? 'm3d_start_reel' : 'm3d_start', s.value);
     var u = new URL(location.href); u.searchParams.set('m', s.value); history.replaceState(null, '', u);
     var c = document.createElement('script'); c.src = 'https://cdn.jsdelivr.net/npm/cesium@1.147.0/Build/Cesium/Cesium.js';
     c.onload = function () { $('in').style.display = 'none'; $('src').style.display = 'block'; var a = document.createElement('script'); a.textContent = $('app').textContent; document.body.appendChild(a); };
-    c.onerror = function () { b.disabled = false; b.textContent = '3Dで見る'; alert('3Dの部品を読み込めませんでした。通信を確かめて、もう一度押してください。'); };
+    c.onerror = function () { b.disabled = false; b2.disabled = false; window.M3D_REEL = 0; b.textContent = '3Dで見る'; alert('3Dの部品を読み込めませんでした。通信を確かめて、もう一度押してください。'); };
     document.head.appendChild(c);
   };
   $('b-tour').addEventListener('click', function () { ev('m3d_tour', $('sel').value); });
