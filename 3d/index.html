@@ -27,7 +27,7 @@
 #hud{font-size:13px;margin-top:6px;line-height:1.5}
 .pan{position:fixed;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));max-width:640px;margin:0 auto;background:rgba(240,237,229,.94);border-radius:16px;padding:8px 10px;z-index:6}
 .row{display:flex;gap:6px;overflow-x:auto}.row+.row{margin-top:6px}.row button{flex:1 0 auto;font:inherit;font-size:13px;font-weight:700;min-height:44px;padding:4px 10px;border:1px solid #4e6535;border-radius:22px;background:#fff;color:#4e6535;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}.row button[aria-pressed=true]{background:#4e6535;color:#fff}
-.row .hot{background:#b3402a;color:#fff;border-color:#b3402a}#cap{pointer-events:none;position:fixed;left:0;right:0;bottom:0;z-index:7;display:none;color:#fff;padding:70px 20px max(26px,env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(10,18,10,.82) 45%);text-shadow:0 1px 4px rgba(0,0,0,.8)}#cap>div{max-width:680px;margin:0 auto}#cap h2{margin:0 0 6px;font-size:22px;line-height:1.4}#cap p{margin:0;font-size:15px;line-height:1.75}#cap .bar{display:flex;gap:4px;margin-top:14px}#cap .bar i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}#cap .bar i b{display:block;height:100%;width:0;background:#fff}#cap .btn{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}#cap button,#cap a{font:inherit;font-size:14px;font-weight:700;min-height:44px;padding:8px 16px;border-radius:22px;border:1px solid #fff;background:rgba(0,0,0,.25);color:#fff;text-decoration:none;cursor:pointer}#cap .btn *{pointer-events:auto;text-shadow:none}#cap a.go{background:#fff;color:#3a4f28}body.tour .pan,body.tour #fwd,body.tour .top select,body.tour #vis{display:none!important}#vis{position:fixed;left:0;right:0;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 116px);z-index:5;display:none;gap:6px;overflow-x:auto;padding:0 12px 4px}#vis button{flex:none;font:inherit;font-size:12px;font-weight:700;min-height:44px;padding:4px 12px;border-radius:22px;border:0;background:rgba(20,30,20,.72);color:#fff;cursor:pointer;line-height:1.3}#vis small{display:block;font-weight:400;font-size:10px}#fwd{position:fixed;right:16px;bottom:190px;z-index:6;display:none;width:76px;height:76px;border-radius:50%;border:2px solid #fff;background:rgba(78,101,53,.85);color:#fff;font:700 14px 'Zen Kaku Gothic New',sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
+.row .hot{background:#b3402a;color:#fff;border-color:#b3402a}#cap{pointer-events:none;position:fixed;left:0;right:0;bottom:0;z-index:7;display:none;color:#fff;padding:70px 20px max(26px,env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(10,18,10,.82) 45%);text-shadow:0 1px 4px rgba(0,0,0,.8)}#cap>div{max-width:680px;margin:0 auto}#cap h2{margin:0 0 6px;font-size:22px;line-height:1.4}body.tour #cap{background:linear-gradient(transparent,rgba(0,0,0,.5) 62%);padding-top:90px}body.tour #cap h2{font-family:'Noto Serif JP','Hiragino Mincho ProN','Yu Mincho',serif;font-weight:600;font-size:24px;letter-spacing:.06em}body.tour #cap p{font-size:14px;opacity:.92}body.tour #cap .bar{position:fixed;top:max(10px,env(safe-area-inset-top));left:14px;right:70px;margin:0}body.tour #cap .btn button{min-height:40px;border-color:rgba(255,255,255,.55);background:rgba(0,0,0,.18);font-weight:500}#cap.in h2{animation:capin .9s ease both}#cap.in p{animation:capin 1.1s .3s ease both}@keyframes capin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}#cap button.nx,body.tour #cap .btn button.nx{background:#fff;color:#3a4f28;border-color:#fff;font-weight:700}#cap p{margin:0;font-size:15px;line-height:1.75}#cap .bar{display:flex;gap:4px;margin-top:14px}#cap .bar i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}#cap .bar i b{display:block;height:100%;width:0;background:#fff}#cap .btn{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}#cap button,#cap a{font:inherit;font-size:14px;font-weight:700;min-height:44px;padding:8px 16px;border-radius:22px;border:1px solid #fff;background:rgba(0,0,0,.25);color:#fff;text-decoration:none;cursor:pointer}#cap .btn *{pointer-events:auto;text-shadow:none}#cap a.go{background:#fff;color:#3a4f28}body.tour .pan,body.tour #fwd,body.tour .top select,body.tour #vis{display:none!important}#vis{position:fixed;left:0;right:0;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 116px);z-index:5;display:none;gap:6px;overflow-x:auto;padding:0 12px 4px}#vis button{flex:none;font:inherit;font-size:12px;font-weight:700;min-height:44px;padding:4px 12px;border-radius:22px;border:0;background:rgba(20,30,20,.72);color:#fff;cursor:pointer;line-height:1.3}#vis small{display:block;font-weight:400;font-size:10px}#fwd{position:fixed;right:16px;bottom:190px;z-index:6;display:none;width:76px;height:76px;border-radius:50%;border:2px solid #fff;background:rgba(78,101,53,.85);color:#fff;font:700 14px 'Zen Kaku Gothic New',sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
 #msg{position:fixed;inset:0;z-index:9;background:#4e6535;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;line-height:1.8}
 .cesium-viewer-bottom{top:0;right:0;left:auto!important;bottom:auto!important;z-index:7}.cesium-widget-credits{position:fixed!important;top:max(4px,env(safe-area-inset-top));right:6px;left:auto!important;bottom:auto!important;font-size:10px!important;text-align:right;max-width:40%;background:rgba(0,0,0,.35);padding:1px 5px;border-radius:4px}.cesium-credit-logoContainer{display:none!important}
 
@@ -348,8 +348,8 @@
   viewer.clock.shouldAnimate = false;
   viewer.cesiumWidget.screenSpaceEventHandler.removeInputAction(C.ScreenSpaceEventType.LEFT_DOUBLE_CLICK);
   sc.screenSpaceCameraController.minimumZoomDistance = FLOOR;
-  var fin = new C.PostProcessStage({ uniforms: { N: small ? 8 : 12, hz: new C.Cartesian4(0.7, 0.8, 0.9, 0), gr: new C.Cartesian4(1, 1, 1, 1) }, fragmentShader: [
-    'uniform sampler2D colorTexture;uniform sampler2D depthTexture;uniform float N;uniform vec4 hz;uniform vec4 gr;in vec2 v_textureCoordinates;',
+  var fin = new C.PostProcessStage({ uniforms: { N: small ? 8 : 12, hz: new C.Cartesian4(0.7, 0.8, 0.9, 0), gr: new C.Cartesian4(1, 1, 1, 1), cv: new C.Cartesian4(0.12, 0.3, 0.3, 0) }, fragmentShader: [
+    'uniform sampler2D colorTexture;uniform sampler2D depthTexture;uniform float N;uniform vec4 hz;uniform vec4 gr;uniform vec4 cv;in vec2 v_textureCoordinates;',
     'vec3 eye(vec2 uv,float d){vec4 e=czm_windowToEyeCoordinates(vec4(uv*czm_viewport.zw,d,1.));return e.xyz/e.w;}',
     'void main(){vec2 uv=v_textureCoordinates;vec4 c=texture(colorTexture,uv);float d=czm_readDepth(depthTexture,uv);',
     'if(d<1.){vec3 p=eye(uv,d);float z=length(p);if(z<9000.){vec2 t=1./czm_viewport.zw;',
@@ -358,16 +358,16 @@
     'float rw=z<40.?mix(.18,3.,smoothstep(2.,40.,z)):mix(3.,110.,smoothstep(40.,4000.,z));float rp=clamp(rw/z*czm_viewport.w*.9,5.,90.);float rn=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832;float oc=0.;',
     'for(float i=0.;i<12.;i++){if(i>=N)break;float a=i*2.39996+rn,q=sqrt((i+.5)/N);vec2 u2=uv+vec2(cos(a),sin(a))*q*rp*t;float d2=czm_readDepth(depthTexture,u2);if(d2>=1.)continue;vec3 v=eye(u2,d2)-p;float l=length(v)+1e-3;oc+=max(0.,dot(n,v)/l-.12)/(1.+(l*l)/(rw*rw*2.5));}',
     'float ao=clamp(1.-oc/N*1.35,.45,1.);ao=mix(ao,1.,smoothstep(5000.,9000.,z));ao=mix(1.,ao,smoothstep(4.,16.,z));c.rgb*=mix(vec3(ao),vec3(1.),.12+.25*smoothstep(.75,1.,dot(c.rgb,vec3(.333))));}}',
-    'if(d<1.){float zz=length(eye(uv,d));c.rgb*=gr.rgb;c.rgb=mix(c.rgb,hz.rgb,(1.-exp(-zz*hz.w))*.86);}','vec3 x=c.rgb*mix(1.,gr.w,.6);float l=dot(x,vec3(.3,.59,.11));x=mix(x,x*x*(3.-2.*x),.22);x=mix(vec3(l),x,.96);out_FragColor=vec4(x,1.);}'].join('\n') });
+    'if(d<1.){float zz=length(eye(uv,d));c.rgb*=gr.rgb;c.rgb=mix(c.rgb,hz.rgb,(1.-exp(-zz*hz.w))*.86);}','if(d>=1.){c.rgb=mix(c.rgb,c.rgb*vec3(.70,.83,1.06),smoothstep(.3,1.,uv.y)*cv.y);}vec3 x=c.rgb*mix(1.,gr.w,.6);float l=dot(x,vec3(.3,.59,.11));x=mix(x,x*x*(3.-2.*x),.22+.14*cv.z);x=mix(vec3(l),x,.96+.06*cv.z);float l2=dot(x,vec3(.3,.59,.11));x=mix(x,x*vec3(.95,1.,1.07),(1.-smoothstep(0.,.42,l2))*cv.z);x=mix(x,x*vec3(1.05,1.01,.93),smoothstep(.5,1.,l2)*cv.z*.8);vec2 vg=(uv-.5)*vec2(1.,.82);x*=1.-cv.x*pow(clamp(length(vg)*1.32,0.,1.),2.4);out_FragColor=vec4(x,1.);}'].join('\n') });
   sc.postProcessStages.add(fin); sc.postProcessStages.fxaa.enabled = true;
   // 時刻の光：朝は低い光と白いかすみ、昼は強い光と澄んだ空気、夕方は赤い光
-  var LK = [[-0.1, [0.60, 0.62, 0.80], 0.9, 0.5, [0.30, 0.34, 0.46], 2.2e-5, [0.86, 0.90, 1.06], 0.92], [0.03, [1, 0.66, 0.42], 1.5, 0.34, [0.80, 0.62, 0.56], 3.4e-5, [1.04, 0.95, 0.90], 0.97], [0.16, [1, 0.84, 0.62], 1.8, 0.30, [0.84, 0.80, 0.74], 3.8e-5, [1.04, 0.99, 0.91], 1.0], [0.34, [1, 0.93, 0.80], 1.95, 0.33, [0.80, 0.84, 0.86], 2.6e-5, [1.03, 1.0, 0.95], 1.03], [0.62, [1, 0.99, 0.95], 2.1, 0.42, [0.66, 0.77, 0.90], 1.1e-5, [1.0, 1.0, 1.0], 1.08], [0.95, [1, 1, 0.98], 2.2, 0.50, [0.62, 0.75, 0.92], 0.7e-5, [1.0, 1.0, 1.01], 1.12]], lkOld = 9;
+  var LK = [[-0.1, [0.60, 0.62, 0.80], 0.9, 0.5, [0.30, 0.34, 0.46], 2.2e-5, [0.86, 0.90, 1.06], 0.92], [0.03, [1, 0.66, 0.42], 1.5, 0.34, [0.80, 0.62, 0.56], 3.4e-5, [1.04, 0.95, 0.90], 0.97], [0.16, [1, 0.84, 0.62], 1.8, 0.30, [0.84, 0.80, 0.74], 3.8e-5, [1.04, 0.99, 0.91], 1.0], [0.34, [1, 0.93, 0.80], 1.95, 0.33, [0.72, 0.80, 0.90], 2.6e-5, [1.03, 1.0, 0.95], 1.03], [0.62, [1, 0.99, 0.95], 2.1, 0.42, [0.66, 0.77, 0.90], 1.1e-5, [1.0, 1.0, 1.0], 1.08], [0.95, [1, 1, 0.98], 2.2, 0.50, [0.62, 0.75, 0.92], 0.7e-5, [1.0, 1.0, 1.01], 1.12]], lkOld = 9;
   sc.light = new C.SunLight({ intensity: 2 });
   sc.preRender.addEventListener(function () {
     var us = sc.context.uniformState.sunDirectionWC, n = C.Cartesian3.normalize(viewer.camera.positionWC, new C.Cartesian3()), se = C.Cartesian3.dot(us, n), k = 0, i, t, a, b; if (Math.abs(se - lkOld) < 0.002) { return; } lkOld = se;
     while (k < LK.length - 2 && se > LK[k + 1][0]) { k++; } a = LK[k]; b = LK[k + 1]; t = Math.max(0, Math.min(1, (se - a[0]) / (b[0] - a[0]))); var L = function (x, y) { return x + (y - x) * t; }, pm = C.Cartesian3.dot(us, C.Cartesian3.cross(C.Cartesian3.UNIT_Z, n, new C.Cartesian3())) < 0 ? Math.max(0, 1 - Math.abs(se - 0.1) / 0.2) : 0; // pm＝夕方らしさ
     sc.light.color = new C.Color(1, L(a[1][1], b[1][1]) * (1 - 0.10 * pm), L(a[1][2], b[1][2]) * (1 - 0.18 * pm)); gl.lambertDiffuseMultiplier = L(a[2], b[2]); gl.vertexShadowDarkness = L(a[3], b[3]);
-    fin.uniforms.hz = new C.Cartesian4(L(a[4][0], b[4][0]) * (1 + 0.12 * pm), L(a[4][1], b[4][1]) * (1 - 0.10 * pm), L(a[4][2], b[4][2]) * (1 - 0.18 * pm), L(a[5], b[5])); fin.uniforms.gr = new C.Cartesian4(L(a[6][0], b[6][0]), L(a[6][1], b[6][1]), L(a[6][2], b[6][2]), L(a[7], b[7]));
+    fin.uniforms.hz = new C.Cartesian4(L(a[4][0], b[4][0]) * (1 + 0.12 * pm), L(a[4][1], b[4][1]) * (1 - 0.10 * pm), L(a[4][2], b[4][2]) * (1 - 0.18 * pm), L(a[5], b[5])); fin.uniforms.gr = new C.Cartesian4(L(a[6][0], b[6][0]), L(a[6][1], b[6][1]), L(a[6][2], b[6][2]), L(a[7], b[7])); var cin = mode === 'tour'; fin.uniforms.cv = new C.Cartesian4(cin ? 0.34 : 0.12, Math.max(0, Math.min(1, (se - 0.02) / 0.3)) * (cin ? 0.6 : 0.35), cin ? 0.65 : 0.3, 0);
   });
   /* ================= 木：写真の色・地形から置く（位置は目安） ================= */
   var trees = new C.PrimitiveCollection(), cells = new Map(), treeOn = true, queue = [], working = 0, treeHold = 0, seatN = 0;
@@ -1055,18 +1055,26 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
   function time(t) { viewer.clock.currentTime = C.JulianDate.fromIso8601('2026-08-20T' + t + ':00+09:00'); Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-t') === t)); }); }
   Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (b) { b.onclick = function () { time(b.getAttribute('data-t')); }; });
   time('06:40');
+  function sunAt(la, lo, hm) { var n = 232, dc = 23.44 * Math.sin(2 * Math.PI * (284 + n) / 365) * rad, p = hm.split(':'), mn = Number(p[0]) * 60 + Number(p[1]) + (lo - 135) * 4 - 3.5, H = (mn / 60 - 12) * 15 * rad, f = la * rad, el = Math.asin(Math.sin(f) * Math.sin(dc) + Math.cos(f) * Math.cos(dc) * Math.cos(H)), az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(f) - Math.tan(dc) * Math.cos(f)) + Math.PI; return [az, el]; }
+  function bestTime(hd, m) { // 斜め後ろから横の光（正面から当たる平らな光と、こちら向きの斜面が日陰になる逆光を避ける）
+    var b = null; ['06:40', '07:20', '08:00', '08:40', '15:20', '16:00', '16:40'].forEach(function (t) { var q = sunAt(m.la, m.lo, t), d = q[0] - hd, sc9 = Math.abs(Math.sin(d)) - 0.35 * Math.cos(d) - Math.abs(q[1] / rad - 28) / 40; if (!b || sc9 > b[0]) { b = [sc9, t]; } }); return b[1]; }
+  var LIT = { far: 1, climb: 1, ridge: 1, rock: 1, flat: 1, crater: 1, spot: 1, close: 1, build: 1 }, FOVK = { far: 0.6, climb: 0.82, spot: 0.86, crater: 0.86, rock: 0.9, ridge: 1.05 };
+  var xf = document.createElement('canvas'); xf.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;opacity:0'; document.body.appendChild(xf); var xfA = 0;
+  function xfade(black) { // 場面のつなぎ：前の画をゆっくり溶かす
+    var cvs = viewer.canvas; xf.width = cvs.width; xf.height = cvs.height; var x = xf.getContext('2d'); if (black) { x.fillStyle = '#000'; x.fillRect(0, 0, xf.width, xf.height); } else { try { viewer.render(); x.drawImage(cvs, 0, 0); } catch (e) { x.fillStyle = '#000'; x.fillRect(0, 0, xf.width, xf.height); } } xfA = 1; xf.style.opacity = '1';
+  }
   var zoom = 1, zt = 1, FOV = viewer.camera.frustum.fov;
   // 寄れる限界：本物らしさが保てる所まで
   function zoomMax() { var k = T && T.l[T.i] ? T.l[T.i].k : ''; return mode === 'orbit' ? 2.2 : mode === 'tour' ? (k === 'top' || k === 'dawn' ? 4 : k === 'flower' || k === 'wood' ? 1.15 : k === 'build' ? 1.25 : 1.6) : 5; }
   function zoomBy(k) { zt = Math.max(mode === 'tour' || mode === 'orbit' ? 0.4 : 0.12, Math.min(zoomMax(), zt * k)); }
   function zoomStep(dt) {
     zoom *= Math.pow(zt / zoom, 1 - Math.exp(-dt * 12));
-    var tele = mode === 'top' || mode === 'land' || (mode === 'tour' && T && (T.l[T.i].k === 'top' || T.l[T.i].k === 'dawn')), f = tele && zoom > 1 ? 2 * Math.atan(Math.tan(FOV / 2) / zoom) : FOV;
+    var tele = mode === 'top' || mode === 'land' || (mode === 'tour' && T && (T.l[T.i].k === 'top' || T.l[T.i].k === 'dawn')), kk = mode === 'tour' && T && T.l[T.i] ? FOVK[T.l[T.i].k] || 1 : 1, F0 = 2 * Math.atan(Math.tan(FOV / 2) * kk), f = tele && zoom > 1 ? 2 * Math.atan(Math.tan(F0 / 2) / zoom) : F0;
     if (Math.abs(viewer.camera.frustum.fov - f) > 0.0001) { viewer.camera.frustum.fov = f; }
   }
   function zoomReset() { zt = zoom = 1; }
   function step(dt) {
-    zoomStep(dt); if (mode === 'free') { freeZoom(dt); }
+    zoomStep(dt); if (mode === 'free') { freeZoom(dt); } if (xfA > 0 && (!T || T.t > 0.05)) { xfA = Math.max(0, xfA - dt / 0.9); xf.style.opacity = String(xfA); }
     steamStep(dt); if (T || fwd || turn !== null || mode === 'orbit' || Math.abs(zt - zoom) > 0.002) { sc.requestRender(); }
     if (T) { tourStep(dt); return; }
     if (mode === 'orbit') {
@@ -1228,12 +1236,12 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
     return out;
   }
   function card(sc2, i, n) {
-    var c = $('cap'); c.querySelector('h2').textContent = sc2.t; c.querySelector('p').textContent = sc2.x || '';
+    var c = $('cap'); c.classList.remove('in'); void c.offsetWidth; c.classList.add('in'); c.querySelector('h2').textContent = sc2.t; c.querySelector('p').textContent = sc2.x || '';
     var b = c.querySelector('.bar'); b.innerHTML = ''; for (var q = 0; q < n; q++) { var e = document.createElement('i'), z = document.createElement('b'); z.style.width = q < i ? '100%' : '0'; e.appendChild(z); b.appendChild(e); }
     var bt = c.querySelector('.btn'); bt.innerHTML = '';
     [['次へ', function () { if (T) { T.t = T.l[T.i].s; } }], ['閉じる', function () { endTour(); }]].forEach(function (a) { var x = document.createElement('button'); x.textContent = a[0]; x.onclick = a[1]; bt.appendChild(x); });
   }
-  function endTour() { showSea(sel, false); viewer.camera.frustum.near = 0.5; if (spotLab) { viewer.entities.remove(spotLab); spotLab = null; } tour.tk = null; T = null; steam(); clearBed(); T = null; document.body.className = ''; $('cap').style.display = 'none'; time('06:40'); go('free'); }
+  function endTour() { xfA = 0; xf.style.opacity = '0'; showSea(sel, false); viewer.camera.frustum.near = 0.5; if (spotLab) { viewer.entities.remove(spotLab); spotLab = null; } tour.tk = null; T = null; steam(); clearBed(); T = null; document.body.className = ''; $('cap').style.display = 'none'; time('06:40'); go('free'); }
   var loaded = {};
   // 山ごとのデータ（植生・水・建物・見える山）は、その山を開くときに読む
   function ready(m, fn) { if (window.M3D_BASE === undefined || loaded[m.id]) { fn(); return; } loaded[m.id] = 1; fetch(window.M3D_BASE + m.id + '.json').then(function (r) { return r.json(); }).then(function (j) { if (j.v) { window.VEG[m.id] = j.v; } if (j.w) { window.WAT[m.id] = j.w; } if (j.p) { window.PLC[m.id] = j.p; } if (j.s) { window.SPOT[m.id] = j.s; } if (j.f) { window.FAM[m.id] = j.f; } if (j.st) { window.STP[m.id] = j.st; } if (j.vis) { window.VIS[m.id] = j.vis; } fn(); }, function () { fn(); }); }
@@ -1242,16 +1250,24 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
     c.querySelector('h2').textContent = m.st === 'restricted' ? m.n + 'は、いま規制中です' : m.n + '、行ってみたくなりましたか？'; steam(); if (m.tr) { w.push('電車・バスで ' + hm(m.tr)); } if (m.dr) { w.push('車で ' + hm(m.dr)); }
     c.querySelector('p').textContent = '新宿から ' + w.join('、') + '。登りやすい時期の目安は ' + (m.se || '山ページで確認') + '。'; if (m.st === 'restricted') { c.querySelector('p').textContent = '登れる範囲が限られています。再開の時期や立入規制の範囲は、山ページの案内と自治体の発表を確かめてください。'; } else if (m.st) { c.querySelector('p').textContent += ' 規制や注意が出ています。行く前に山ページで確かめてください。'; } c.querySelector('.bar').innerHTML = ''; bt.innerHTML = '';
     var a = document.createElement('a'); a.className = 'go'; a.href = 'https://tozan-navi.com/mountains/' + m.id + '/'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '行き方・装備・コースを見る'; bt.appendChild(a);
+    var fv = document.createElement('button'), isF = function () { try { return (JSON.parse(localStorage.getItem('ym_favorites') || '[]') || []).indexOf(m.id) >= 0; } catch (e) { return false; } }, lab = function () { fv.textContent = isF() ? '♥ 行きたい山に追加済み' : '♡ 行きたい山に追加'; fv.setAttribute('aria-pressed', String(isF())); };
+    fv.onclick = function () { var l9; try { l9 = JSON.parse(localStorage.getItem('ym_favorites') || '[]') || []; } catch (e) { l9 = []; } var i9 = l9.indexOf(m.id); if (i9 >= 0) { l9.splice(i9, 1); } else { l9.push(m.id); } try { localStorage.setItem('ym_favorites', JSON.stringify(l9)); } catch (e) { l9 = l9; } lab(); if (window.gtag && i9 < 0) { window.gtag('event', 'm3d_fav', { mountain_id: m.id }); } }; lab(); bt.appendChild(fv);
+    var nx = nextMt(m); if (nx) { var nb = document.createElement('button'); nb.className = 'nx'; nb.textContent = '次の山へ：' + nx.n + ' ▶'; nb.onclick = function () { if (window.gtag) { window.gtag('event', 'm3d_next', { mountain_id: nx.id }); } endTour(); sel = nx; $('sel').value = nx.id; try { history.replaceState(null, '', location.pathname + '?m=' + nx.id); } catch (e) { sel = nx; } tour(); }; bt.appendChild(nb); }
     [['山頂に立ってみる', function () { endTour(); go('top'); }], ['もう一度', function () { tour(); }], ['閉じる', endTour]].forEach(function (z) { var x = document.createElement('button'); x.textContent = z[0]; x.onclick = z[1]; bt.appendChild(x); });
+  }
+  var seenT = {};
+  function nextMt(m) { // 近くの、まだ見ていない山（規制中は除く）
+    var ck = Math.cos(m.la * rad), c = window.MTS.filter(function (q) { return q.id !== m.id && !seenT[q.id] && q.st !== 'restricted'; }).map(function (q) { return [Math.hypot(q.la - m.la, (q.lo - m.lo) * ck), q]; }).sort(function (a, b) { return a[0] - b[0]; });
+    return c.length ? c[Math.min(c.length - 1, Math.floor(Math.random() * 3))][1] : null;
   }
   function tour() { ready(sel, tour2); }
   function tour2() {
     viewer.camera.cancelFlight(); showLabels(null); chips(null); landing = false; mode = 'tour'; press(); hud(''); document.body.className = 'tour'; $('cap').style.display = 'block';
     var tk = tour.tk = {}; T = null; mode = 'tour'; sc.screenSpaceCameraController.enableCollisionDetection = false; card({ t: sel.n, x: '' }, -1, 1);
-    peak(sel); Promise.race([survey(sel), new Promise(function (ok) { setTimeout(function () { ok(null); }, 6000); })]).catch(function () { return null; }).then(function (g) { if (tour.tk !== tk || mode !== 'tour') { return; } buildTown(sel); buildWater(sel); buildSteps(sel); buildClouds(sel); setBare(sel, g ? g.green : null); fineZ = (window.FAM[sel.id] || []).filter(function (q) { return q[7]; }).map(function (q) { return [q[2] * rad, q[3] * rad, 260 / 6371000]; }); T = { l: scenes(sel, g), i: -1, t: 0, g: g }; steam(); next(); });
+    peak(sel); Promise.race([survey(sel), new Promise(function (ok) { setTimeout(function () { ok(null); }, 6000); })]).catch(function () { return null; }).then(function (g) { if (tour.tk !== tk || mode !== 'tour') { return; } buildTown(sel); buildWater(sel); buildSteps(sel); buildClouds(sel); setBare(sel, g ? g.green : null); fineZ = (window.FAM[sel.id] || []).filter(function (q) { return q[7]; }).map(function (q) { return [q[2] * rad, q[3] * rad, 260 / 6371000]; }); T = { l: scenes(sel, g), i: -1, t: 0, g: g }; seenT[sel.id] = 1; steam(); next(); });
   }
   function next() {
-    T.i++; T.t = 0; look = { h: 0, p: 0 }; zoomReset(); if (T.i >= T.l.length) { finish(); return; }
+    xfade(T.i < 0); T.i++; T.t = 0; T.lit = 0; T.lv = null; look = { h: 0, p: 0 }; zoomReset(); if (T.i >= T.l.length) { finish(); return; }
     var z = T.l[T.i]; time(z.tm); T.base = viewer.clock.currentTime.clone(); card(z, T.i, T.l.length); showLabels(z.k === 'top' || z.k === 'dawn' ? seenFrom(sel) : []);
     var sf = seenFrom(sel), p = sel.p || [sel.la - 0.03, sel.lo];
     T.back = Math.atan2((sel.lo - p[1]) * Math.cos(sel.la * rad), sel.la - p[0]); T.h0 = sf.length ? sf[0].az * rad : 0; if (z.k === 'top') { var hit8 = sf.filter(function (v) { return String(z.x + z.t).indexOf(v.m.n.replace(/（.*/, '')) >= 0; })[0]; if (hit8) { T.h0 = hit8.az * rad; } } T.cam = null; here = { h: null }; clearBed(); showSea(sel, z.k === 'dawn' && (Number(sel.e) || 0) > 1500); plant.tok = null; if (spotLab) { viewer.entities.remove(spotLab); spotLab = null; }
@@ -1266,15 +1282,19 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
   function view(la, lo, h, hd, pt) {
     var nr9 = T.l[T.i].k === 'flower' ? 0.03 : 0.5; if (viewer.camera.frustum.near !== nr9) { viewer.camera.frustum.near = nr9; }
     if (!T.cam) { T.cam = h; } T.cam += (h - T.cam) * (Math.abs(zoom - 1) > 0.02 || pts.size ? 0.3 : 0.06); if (T.cam < h - 60) { T.cam = h - 60; }
-    viewer.camera.setView({ destination: C.Cartesian3.fromDegrees(lo, la, T.cam), orientation: { heading: hd, pitch: pt + look.p, roll: 0 } });
+    var now = performance.now(), k9 = T.l[T.i].k, air = k9 !== 'top' && k9 !== 'dawn' && k9 !== 'flower'; if (T.lv) { var dh = Math.atan2(Math.sin(hd - T.lv[0]), Math.cos(hd - T.lv[0])), dtt = (now - T.lv[1]) / 1000; if (dtt > 0.001 && dtt < 0.25) { T.roll = (T.roll || 0) + ((air ? Math.max(-0.05, Math.min(0.05, -dh / dtt * 0.14)) : 0) - (T.roll || 0)) * 0.05; } } else { T.roll = 0; } T.lv = [hd, now];
+    var fl = air ? 1 : 0.3; viewer.camera.setView({ destination: C.Cartesian3.fromDegrees(lo, la, T.cam), orientation: { heading: hd + Math.sin(now * 0.00053) * 0.004 * fl, pitch: pt + look.p + Math.sin(now * 0.00071 + 1) * 0.004 * fl, roll: T.roll || 0 } });
   }
   function tourStep(dt) {
     var z = T.l[T.i], e = Number(sel.e) || 1500, q, r, h, la, lo, hd, ck = Math.cos(sel.la * rad), off = function (hd2, r2) { la = sel.la - Math.cos(hd2) * r2 / 111320; lo = sel.lo - Math.sin(hd2) * r2 / (111320 * ck); };
     if (pts.size) { T.wait = 0; } else if (gl.tilesLoaded || T.t > 0.4 || (T.wait = (T.wait || 0) + dt) > (z.k === 'wood' || z.k === 'flower' || z.k === 'build' ? 7 : 3)) { T.t += dt; T.wait = 0; }
-    q = Math.min(1, T.t / z.s); var s = q * q * (3 - 2 * q);
+    q = Math.min(1, T.t / z.s); var s = 0.45 * q + 0.55 * q * q * (3 - 2 * q);
     var el = $('cap').querySelectorAll('.bar b')[T.i]; if (el) { el.style.width = q * 100 + '%'; }
     var rel = Math.max(250, e - gh((sel.p || [sel.la - 0.03, sel.lo])[0], (sel.p || [sel.la, sel.lo])[1], e * 0.6));
-    if (z.k === 'far') { r = (rel * 5.5 + 2500) * (1 - s * 0.45) / zoom; hd = T.back - 0.7 + s * 0.5 + look.h; off(hd, r); h = Math.max(e + rel * 0.45, gh(la, lo, 0) + 80); view(la, lo, h, hd, -Math.atan((h - e + rel * 0.25) / r) * 0.85); }
+    if (z.k === 'far') { // 低く飛んで近づき、手前の尾根の向こうから山頂が現れる（望遠）
+      var R0 = (rel * 5.5 + 2500) * 1.45; r = R0 * (1 - s * 0.32) / zoom; hd = T.back - 0.42 + s * 0.3 + look.h; off(hd, r); var g0 = gh(la, lo, e - rel), hq = e + rel * 0.12, fk, ahead = g0 + 45;
+      for (fk = 0.1; fk < 0.92; fk += 0.1) { var la7 = la + (sel.la - la) * fk, lo7 = lo + (sel.lo - lo) * fk, t7 = gh(la7, lo7, 0); hq = Math.max(hq, (t7 + 15 - e * fk) / (1 - fk)); if (fk < 0.25) { ahead = Math.max(ahead, t7 + 35); } }
+      h = Math.max(ahead, Math.max(g0 + 60, e - rel * 0.55) + (hq - Math.max(g0 + 60, e - rel * 0.55)) * Math.min(1, s * 1.25)); var fr9 = viewer.camera.frustum, vf = fr9.aspectRatio <= 1 ? fr9.fov : 2 * Math.atan(Math.tan(fr9.fov / 2) / fr9.aspectRatio); view(la, lo, h, hd, Math.atan((e - h) / r) - vf * 0.16); }
     else if (z.k === 'climb') { // 登山口の側から、山頂へ向かって登っていく
       var D = sel.p ? Math.hypot((sel.p[0] - sel.la) * 111320, (sel.p[1] - sel.lo) * 111320 * ck) : 3000; r = Math.max(350, Math.min(D, 7000) * (1 - s * 0.9)) / zoom; hd = T.back + look.h; off(hd, r); h = gh(la, lo, e - rel * (1 - s)) + 170 - s * 60; view(la, lo, h, hd, Math.max(-0.35, Math.min(0.5, Math.atan((e - h) / (r + 40)) - 0.10))); }
     else if (z.k === 'rock' && T.g) { // 岩場：谷側から見上げ、ゆっくり回りながら寄る
@@ -1301,6 +1321,7 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
     else if (z.k === 'close' || z.k === 'rock' || z.k === 'flat' || z.k === 'ridge' || z.k === 'flower' || z.k === 'wood') { hd = T.back + 1.2 + T.i * 1.3 + s * 0.8 + look.h; r = (520 + rel * 0.35) / zoom; off(hd, r); h = Math.max(e + 60, gh(la, lo, 0) + 45); view(la, lo, h, hd, -Math.atan((h - e + 30) / r)); }
     else if (z.k === 'top') { var tp5 = sel.tp || [sel.la, sel.lo]; h = gh(tp5[0], tp5[1], e) + (sel.ov ? 2.6 : 6); T.cam = h; hd = T.h0 - 0.35 + s * Math.PI * 2 + look.h; view(tp5[0], tp5[1], h, hd, -0.02); }
     else if (z.k === 'dawn') { viewer.clock.currentTime = C.JulianDate.addMinutes(T.base, s * 35, new C.JulianDate()); var tp6 = sel.tp || [sel.la, sel.lo]; h = gh(tp6[0], tp6[1], e) + 9; T.cam = h; view(tp6[0], tp6[1], h, 80 * rad - 0.35 + s * 0.7 + look.h, 0.0); }
+    if (!T.lit && LIT[z.k] && T.lv) { T.lit = 1; time(bestTime(viewer.camera.heading, sel)); T.base = viewer.clock.currentTime.clone(); }
     if (T.t >= z.s) { next(); }
   }
   $('b-tour').onclick = tour;
