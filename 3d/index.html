@@ -142,7 +142,7 @@
     for (r = R / 3; r <= R + 0.1; r += R / 3) { for (a = 0; a < 8; a++) { h = this.px(gx + Math.round(r * Math.cos(a * Math.PI / 4)), gy + Math.round(r * Math.sin(a * Math.PI / 4))); all++; if (h === h) { ok++; } } }
     var w = Math.max(0, Math.min(1, (ok / all - 0.55) / 0.4)); return w * w * (3 - 2 * w);
   };
-  function chain(L) { return L >= 18 ? [['dem_png', 14], ['dem5a_png', 15], ['dem1a_png', 17]] : L >= 16 ? [['dem_png', 14], ['dem5a_png', 15]] : [['dem_png', L < 14 ? Math.max(6, (L - 2) & ~1) : Math.min(14, L - 2)]]; } // 65点に対して64画素ぶん（ちょうどの縮尺）
+  function chain(L) { return L >= 18 ? [['dem_png', 14], ['dem5a_png', 15], ['dem1a_png', 17]] : L >= 17 ? [['dem_png', 14], ['dem5a_png', 15]] : [['dem_png', L < 14 ? Math.max(6, (L - 2) & ~1) : Math.min(14, L - 2)]]; } // 65点に対して64画素ぶん（ちょうどの縮尺）
   function sampler(L, u0, v0, u1, v1) {
     var fineL = function (z) { return L - z >= 2; };
     var ss = chain(L).map(function (k) { return new Src(k[0], k[1]); });
@@ -313,7 +313,7 @@
   // 名所の岩のまわり（半径260m）だけ、1m間隔の標高まで細かくする
   function fineIn(r) { if (!fineZ) { return false; } for (var k = 0; k < fineZ.length; k++) { var z = fineZ[k]; if (z[0] > r.south - z[2] && z[0] < r.north + z[2] && z[1] > r.west - z[2] * 1.25 && z[1] < r.east + z[2] * 1.25) { return true; } } return false; }
   viewer.useBrowserRecommendedResolution = false; viewer.resolutionScale = Math.min(1, (small ? 1.5 : 1.6) / (window.devicePixelRatio || 1));
-  gl.maximumScreenSpaceError = small ? 2.6 : 2; gl.depthTestAgainstTerrain = true; gl.baseColor = C.Color.fromCssColorString('#4d5a43'); gl.tileCacheSize = 260; gl.loadingDescendantLimit = 24; gl._surface._loadQueueTimeSlice = 10; gl.preloadSiblings = false; gl.preloadAncestors = false;
+  var SSE0 = small ? 2.6 : 2, FARK = 1.6; gl.maximumScreenSpaceError = SSE0; gl.depthTestAgainstTerrain = true; gl.baseColor = C.Color.fromCssColorString('#4d5a43'); gl.tileCacheSize = 260; gl.loadingDescendantLimit = 24; gl._surface._loadQueueTimeSlice = 10; gl.preloadSiblings = false; gl.preloadAncestors = false;
   gl.enableLighting = true; gl.dynamicAtmosphereLighting = true; gl.dynamicAtmosphereLightingFromSun = true; gl.lambertDiffuseMultiplier = 1.75; gl.vertexShadowDarkness = 0.35; gl.lightingFadeOutDistance = 4e7; gl.lightingFadeInDistance = 5e7; gl.nightFadeOutDistance = 4e7; gl.nightFadeInDistance = 5e7;
   gl.material = new C.Material({ fabric: { type: 'YmGround', uniforms: { detail: small ? 0.0 : 1.0, spot: new C.Cartesian4(0, 0, 0, 2420), rk: 0.0 }, source: [
     'float ym_h(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}',
@@ -351,14 +351,15 @@
   var fin = new C.PostProcessStage({ uniforms: { N: small ? 8 : 12, hz: new C.Cartesian4(0.7, 0.8, 0.9, 0), gr: new C.Cartesian4(1, 1, 1, 1), cv: new C.Cartesian4(0.12, 0.3, 0.3, 0) }, fragmentShader: [
     'uniform sampler2D colorTexture;uniform sampler2D depthTexture;uniform float N;uniform vec4 hz;uniform vec4 gr;uniform vec4 cv;in vec2 v_textureCoordinates;',
     'vec3 eye(vec2 uv,float d){vec4 e=czm_windowToEyeCoordinates(vec4(uv*czm_viewport.zw,d,1.));return e.xyz/e.w;}',
-    'void main(){vec2 uv=v_textureCoordinates;vec4 c=texture(colorTexture,uv);float d=czm_readDepth(depthTexture,uv);',
-    'if(d<1.){vec3 p=eye(uv,d);float z=length(p);if(z<9000.){vec2 t=1./czm_viewport.zw;',
+    'void main(){vec2 uv=v_textureCoordinates;vec4 c=texture(colorTexture,uv);float d=czm_readDepth(depthTexture,uv);float zz=d<1.?length(eye(uv,d)):1e9;bool sky=zz>3e6;',
+    'if(!sky){vec3 p=eye(uv,d);float z=length(p);if(z<9000.){vec2 t=1./czm_viewport.zw;',
     'vec3 px1=eye(uv+vec2(t.x,0.),czm_readDepth(depthTexture,uv+vec2(t.x,0.)))-p,px2=p-eye(uv-vec2(t.x,0.),czm_readDepth(depthTexture,uv-vec2(t.x,0.)));vec3 py1=eye(uv+vec2(0.,t.y),czm_readDepth(depthTexture,uv+vec2(0.,t.y)))-p,py2=p-eye(uv-vec2(0.,t.y),czm_readDepth(depthTexture,uv-vec2(0.,t.y)));',
     'vec3 n=normalize(cross(abs(px1.z)<abs(px2.z)?px1:px2,abs(py1.z)<abs(py2.z)?py1:py2));',
     'float rw=z<40.?mix(.18,3.,smoothstep(2.,40.,z)):mix(3.,110.,smoothstep(40.,4000.,z));float rp=clamp(rw/z*czm_viewport.w*.9,5.,90.);float rn=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832;float oc=0.;',
     'for(float i=0.;i<12.;i++){if(i>=N)break;float a=i*2.39996+rn,q=sqrt((i+.5)/N);vec2 u2=uv+vec2(cos(a),sin(a))*q*rp*t;float d2=czm_readDepth(depthTexture,u2);if(d2>=1.)continue;vec3 v=eye(u2,d2)-p;float l=length(v)+1e-3;oc+=max(0.,dot(n,v)/l-.12)/(1.+(l*l)/(rw*rw*2.5));}',
     'float ao=clamp(1.-oc/N*1.35,.45,1.);ao=mix(ao,1.,smoothstep(5000.,9000.,z));ao=mix(1.,ao,smoothstep(4.,16.,z));c.rgb*=mix(vec3(ao),vec3(1.),.12+.25*smoothstep(.75,1.,dot(c.rgb,vec3(.333))));}}',
-    'if(d<1.){float zz=length(eye(uv,d));c.rgb*=gr.rgb;c.rgb=mix(c.rgb,hz.rgb,(1.-exp(-zz*hz.w))*.86);}','if(d>=1.){c.rgb=mix(c.rgb,c.rgb*vec3(.70,.83,1.06),smoothstep(.3,1.,uv.y)*cv.y);}vec3 x=c.rgb*mix(1.,gr.w,.6);float l=dot(x,vec3(.3,.59,.11));x=mix(x,x*x*(3.-2.*x),.22+.14*cv.z);x=mix(vec3(l),x,.96+.06*cv.z);float l2=dot(x,vec3(.3,.59,.11));x=mix(x,x*vec3(.95,1.,1.07),(1.-smoothstep(0.,.42,l2))*cv.z);x=mix(x,x*vec3(1.05,1.01,.93),smoothstep(.5,1.,l2)*cv.z*.8);vec2 vg=(uv-.5)*vec2(1.,.82);x*=1.-cv.x*pow(clamp(length(vg)*1.32,0.,1.),2.4);out_FragColor=vec4(x,1.);}'].join('\n') });
+    'if(!sky){c.rgb*=gr.rgb;c.rgb=mix(c.rgb,hz.rgb,(1.-exp(-zz*hz.w))*.86);}','if(sky){c.rgb=mix(c.rgb,c.rgb*vec3(.70,.83,1.06),smoothstep(.3,1.,uv.y)*cv.y);}vec3 x=c.rgb*mix(1.,gr.w,.6);float l=dot(x,vec3(.3,.59,.11));x=mix(x,x*x*(3.-2.*x),.22+.14*cv.z);x=mix(vec3(l),x,.96+.06*cv.z);float l2=dot(x,vec3(.3,.59,.11));x=mix(x,x*vec3(.95,1.,1.07),(1.-smoothstep(0.,.42,l2))*cv.z);x=mix(x,x*vec3(1.05,1.01,.93),smoothstep(.5,1.,l2)*cv.z*.8);vec2 vg=(uv-.5)*vec2(1.,.82);x*=1.-cv.x*pow(clamp(length(vg)*1.32,0.,1.),2.4);out_FragColor=vec4(x,1.);}'].join('\n') });
+  // 空の球（半径9,000km）が奥行きの記録に残るコマがあり、空を遠い地面と取り違えて1コマごとに色が変わっていた（2026-12-02）。空かどうかは距離で見分ける
   sc.postProcessStages.add(fin); sc.postProcessStages.fxaa.enabled = true;
   // 時刻の光：朝は低い光と白いかすみ、昼は強い光と澄んだ空気、夕方は赤い光
   var LK = [[-0.1, [0.60, 0.62, 0.80], 0.9, 0.5, [0.30, 0.34, 0.46], 2.2e-5, [0.86, 0.90, 1.06], 0.92], [0.03, [1, 0.66, 0.42], 1.5, 0.34, [0.80, 0.62, 0.56], 3.4e-5, [1.04, 0.95, 0.90], 0.97], [0.16, [1, 0.84, 0.62], 1.8, 0.30, [0.84, 0.80, 0.74], 3.8e-5, [1.04, 0.99, 0.91], 1.0], [0.34, [1, 0.93, 0.80], 1.95, 0.33, [0.72, 0.80, 0.90], 2.6e-5, [1.03, 1.0, 0.95], 1.03], [0.62, [1, 0.99, 0.95], 2.1, 0.42, [0.66, 0.77, 0.90], 1.1e-5, [1.0, 1.0, 1.0], 1.08], [0.95, [1, 1, 0.98], 2.2, 0.50, [0.62, 0.75, 0.92], 0.7e-5, [1.0, 1.0, 1.01], 1.12]], lkOld = 9;
@@ -610,8 +611,11 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
   var wat = null, watOf = '', watLab = [];
   function buildWater(m) {
     if (watOf === m.id) { return; } watOf = m.id; if (wat) { sc.primitives.remove(wat); } watLab.forEach(function (e) { viewer.entities.remove(e); }); watLab = []; wat = sc.primitives.add(new C.PrimitiveCollection()); var mine = wat, W7 = window.WAT[m.id]; if (!W7) { return; }
-    var k0 = Math.cos(m.la * rad), gr = 2400 / 40075016 / k0, u = (m.lo + 180) / 360, v = mv(m.la * rad);
-    sampler(16, u - gr, v - gr, u + gr, v + gr).then(function (f) {
+    var k0 = Math.cos(m.la * rad), gr = 2400 / 40075016 / k0, u = (m.lo + 180) / 360, v = mv(m.la * rad), bb = [1, 1, 0, 0], mg = 80 / 40075016 / k0;
+    // 標高は水のある所だけ読む（山頂から±2.4kmをまるごと5m間隔で読むと、1山で1〜2MBになる）
+    (function walk(a) { if (!Array.isArray(a)) { return; } if (a.length === 2 && typeof a[0] === 'number' && typeof a[1] === 'number' && a[0] > 20 && a[0] < 50) { var pu = (a[1] + 180) / 360, pv = mv(a[0] * rad); bb[0] = Math.min(bb[0], pu); bb[1] = Math.min(bb[1], pv); bb[2] = Math.max(bb[2], pu); bb[3] = Math.max(bb[3], pv); return; } a.forEach(walk); })([W7.l, W7.s, W7.f]);
+    bb = [Math.max(u - gr, bb[0] - mg), Math.max(v - gr, bb[1] - mg), Math.min(u + gr, bb[2] + mg), Math.min(v + gr, bb[3] + mg)]; if (bb[0] >= bb[2] || bb[1] >= bb[3]) { return; }
+    sampler(16, bb[0], bb[1], bb[2], bb[3]).then(function (f) {
       if (mine !== wat) { return; }
       var H = function (la, lo) { return f((lo + 180) / 360, mv(la * rad)); }, up = C.Cartesian3.normalize(C.Cartesian3.fromDegrees(m.lo, m.la), new C.Cartesian3()), lkc = {};
       W7.l.forEach(function (L8) { // 湖・池：水面は外周の低いほうの高さ
@@ -925,7 +929,7 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
   }
   function treeUpdate() {
     var cam = viewer.camera.positionCartographic, g = gl.getHeight(cam), ag = cam.height - (g || 0);
-    trees.show = treeOn && ag < 700 && !(T && T.l[T.i] && T.l[T.i].k === 'flower'); // お花畑の場面では木を出さない
+    trees.show = treeOn && ag < 700 && !(T && T.l[T.i] && (T.l[T.i].k === 'flower' || T.l[T.i].k === 'far')); // お花畑の場面では木を出さない。遠景（望遠で遠くの山を見る）は手前の木が映らないので読まない
     if (!trees.show || cam.longitude === undefined) { return; }
     if (!gl.tilesLoaded && cells.size > 3 && busy > 3 && performance.now() - (treeHold || (treeHold = performance.now())) < 6000) { return; } if (gl.tilesLoaded) { treeHold = 0; } // 地面の読み込みを先に
     var n = Math.pow(2, 17), dir = viewer.camera.heading, ahead = Math.min(420, 90 + ag * 0.6), la = cam.latitude + Math.cos(dir) * ahead / 6371000, lo = cam.longitude + Math.sin(dir) * ahead / (6371000 * Math.cos(cam.latitude));
@@ -967,12 +971,12 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
     + 'vec3 g=mix(vec3(1.,.96,.88),vec3(1.,.62,.30),warm);float cp=max(cs,0.);c+=g*(pow(cp,6.)*.07+pow(cp,40.)*.16+pow(cp,400.)*.35)*smoothstep(-.10,.06,se);c+=vec3(1.,.95,.85)*smoothstep(.99988,.99996,cs)*3.*smoothstep(-.03,.0,se);return c;}';
   var DFS = 'in vec3 v_r;in vec3 v_n;' + SKYF
     + 'void main(){vec3 d=normalize(v_r),up=normalize(czm_viewerPositionWC),sun=czm_sunDirectionWC;float warm,day;vec3 c=skyCol(d,up,sun,warm,day);float mu=dot(d,up),se=dot(sun,up),cs=max(dot(d,sun),0.),eye=czm_eyeHeight;float hi=smoothstep(14000.,60000.,eye);'
-    + 'vec3 E=normalize(cross(vec3(0.,0.,1.),up)),N=cross(up,E);vec2 sd=normalize(vec2(dot(sun,E),dot(sun,N))+1e-5);float R0=6371000.+eye;'
+    + 'vec3 E=normalize(cross(vec3(0.,0.,1.),up)),N=cross(up,E);vec2 sd=normalize(vec2(dot(sun,E),dot(sun,N))+1e-5);float R0=6371000.+eye;float pa=length(fwidth(d));'
     + 'if(mu>.004&&hi<1.){'
     // すじ雲（高い雲）
-    + 'float H2=9500.-eye;float t2=H2*(2.*R0+H2)/(R0*mu+sqrt(R0*R0*mu*mu+H2*(2.*R0+H2)));vec2 q2=vec2(dot(d,E),dot(d,N))*t2/1000.;vec2 w2=vec2(q2.x*.80+q2.y*.60,-q2.x*.60+q2.y*.80);float ci=fb(w2*vec2(.035,.12)+vec2(fb(w2*.05,2)*1.6,0.)+4.,4);float cv=fb(q2*.018+9.,3);float ca=smoothstep(.50,.80,ci)*smoothstep(.40,.66,cv)*.62*exp(-t2/150000.);vec3 cc=mix(vec3(.30,.34,.44),mix(vec3(1.,1.,1.),vec3(1.,.66,.46),warm),day);c=mix(c,cc+vec3(1.,.7,.4)*pow(cs,12.)*.25*warm,ca);'
+    + 'float H2=9500.-eye;float t2=H2*(2.*R0+H2)/(R0*mu+sqrt(R0*R0*mu*mu+H2*(2.*R0+H2)));vec2 q2=vec2(dot(d,E),dot(d,N))*t2/1000.;vec2 w2=vec2(q2.x*.80+q2.y*.60,-q2.x*.60+q2.y*.80);float ci=fb(w2*vec2(.035,.12)+vec2(fb(w2*.05,2)*1.6,0.)+4.,4);float cv=fb(q2*.018+9.,3);float ca=smoothstep(.50,.80,ci)*smoothstep(.40,.66,cv)*.62*exp(-t2/150000.)*smoothstep(3.,1.2,t2*pa/max(mu,.015)/1000.);vec3 cc=mix(vec3(.30,.34,.44),mix(vec3(1.,1.,1.),vec3(1.,.66,.46),warm),day);c=mix(c,cc+vec3(1.,.7,.4)*pow(cs,12.)*.25*warm,ca);'
     // わた雲：底が平らでこんもりした立体。視線にそって中を進み、濃さと日の当たり方を足していく
-    + 'float Hb=2500.+1700.*smoothstep(1700.,2500.,eye)+900.*smoothstep(2900.,3300.,eye),Ht=1150.;float ta=tAt(Hb-eye,R0,mu),tb=tAt(Hb+Ht-eye,R0,mu);if(ta<110000.){vec2 dn2=vec2(dot(d,E),dot(d,N))/1000.;vec2 qm=dn2*mix(ta,tb,.2)+3.;float big=fb(qm*.060+20.,2);{float ig=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));float T9=1.;vec3 ac=vec3(0.);float tt0=min(tb-ta,42000.)/12.;vec3 lo=mix(vec3(.05,.06,.10),mix(vec3(.60,.66,.75),vec3(.50,.43,.52),warm),day),li=mix(vec3(.12,.13,.18),mix(vec3(1.03,1.02,1.),vec3(1.05,.74,.50),warm),day);for(int i=0;i<12;i++){float t=ta+(float(i)+ig)*tt0;float a=clamp((t-ta)/(tb-ta),0.,1.);vec2 q=dn2*t+3.;float cf=fb(q*.21,3)*.68+big*.42;float th=.60+.125*a*a+.06*a;float dd=cf-th;if(dd<-.07)continue;dd+=(n3(vec3(q*1.35,a*2.6))-.5)*.105+(n3(vec3(q*3.6,a*6.5))-.5)*.05;float den=smoothstep(0.,.075,dd)*smoothstep(0.,.05,a);if(den<.01)continue;float cs2=fb((q+sd*.42)*.21,2)*.68+big*.42;float lit=exp(-max(0.,cs2-.56)*8.)*(.50+.62*a);vec3 k=mix(lo,li,clamp(lit,0.,1.));k+=li*pow(cs,12.)*.22*(1.-den*.6);k=mix(k,c,1.-exp(-t/46000.));float al=1.-exp(-den*min(tt0,900.)*.0060);ac+=T9*al*k;T9*=1.-al;if(T9<.03)break;}float fd=smoothstep(110000.,60000.,ta);c=mix(c,c*T9+ac,fd);}}}'
+    + 'float Hb=2500.+1700.*smoothstep(1700.,2500.,eye)+900.*smoothstep(2900.,3300.,eye),Ht=1150.;float ta=tAt(Hb-eye,R0,mu),tb=tAt(Hb+Ht-eye,R0,mu);if(ta<110000.){vec2 dn2=vec2(dot(d,E),dot(d,N))/1000.;vec2 qm=dn2*mix(ta,tb,.2)+3.;float big=fb(qm*.060+20.,2);{float ig=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));float T9=1.;vec3 ac=vec3(0.);float tt0=min(tb-ta,42000.)/12.;vec3 lo=mix(vec3(.05,.06,.10),mix(vec3(.60,.66,.75),vec3(.50,.43,.52),warm),day),li=mix(vec3(.12,.13,.18),mix(vec3(1.03,1.02,1.),vec3(1.05,.74,.50),warm),day);for(int i=0;i<12;i++){float t=ta+(float(i)+ig)*tt0;float a=clamp((t-ta)/(tb-ta),0.,1.);vec2 q=dn2*t+3.;float F9=t*pa/max(mu,.015)/1000.,dk9=smoothstep(.5,.12,F9);float cf=fb(q*.21,3)*.68+big*.42;float th=.60+.125*a*a+.06*a;float dd=cf-th;if(dd<-.07)continue;dd+=((n3(vec3(q*1.35,a*2.6))-.5)*.105+(n3(vec3(q*3.6,a*6.5))-.5)*.05)*dk9;float den=smoothstep(0.,.075+.3*clamp(F9-.15,0.,1.),dd)*smoothstep(0.,.05,a);if(den<.01)continue;float cs2=fb((q+sd*.42)*.21,2)*.68+big*.42;float lit=exp(-max(0.,cs2-.56)*8.)*(.50+.62*a);vec3 k=mix(lo,li,clamp(lit,0.,1.));k+=li*pow(cs,12.)*.22*(1.-den*.6);k=mix(k,c,1.-exp(-t/46000.));float al=1.-exp(-den*min(tt0,900.)*.0060);ac+=T9*al*k;T9*=1.-al;if(T9<.03)break;}float fd=smoothstep(110000.,60000.,ta)*smoothstep(4.,1.8,ta*pa/max(mu,.015)/1000.);c=mix(c,c*T9+ac,fd);}}}'
     + 'c=mix(c,vec3(.012,.02,.05),hi*smoothstep(-.35,.5,mu));c+=(hh(gl_FragCoord.xy)-.5)/200.;out_FragColor=vec4(c,1.);}';
   var dome = null;
   (function () {
@@ -1071,6 +1075,8 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
     zoom *= Math.pow(zt / zoom, 1 - Math.exp(-dt * 12));
     var tele = mode === 'top' || mode === 'land' || (mode === 'tour' && T && (T.l[T.i].k === 'top' || T.l[T.i].k === 'dawn')), kk = mode === 'tour' && T && T.l[T.i] ? FOVK[T.l[T.i].k] || 1 : 1, F0 = 2 * Math.atan(Math.tan(FOV / 2) * kk), f = tele && zoom > 1 ? 2 * Math.atan(Math.tan(F0 / 2) / zoom) : F0;
     if (Math.abs(viewer.camera.frustum.fov - f) > 0.0001) { viewer.camera.frustum.fov = f; }
+    // 望遠の場面は、画角を狭めた分だけ遠くの地形を細かく読まない（読み込む量が数倍になるため）。手で拡大したときはそのまま
+    var sse = SSE0 * Math.tan(FOV / 2) / Math.tan(F0 / 2) * (mode === 'tour' && T && T.l[T.i] && T.l[T.i].k === 'far' ? FARK : 1); if (Math.abs(gl.maximumScreenSpaceError - sse) > 0.01) { gl.maximumScreenSpaceError = sse; }
   }
   function zoomReset() { zt = zoom = 1; }
   function step(dt) {
@@ -1098,7 +1104,7 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
     var n = m.vo ? 67 : 47, st = 55, half = st * (n - 1) / 2, ck = Math.cos(m.la * rad), du = half / 40075016 / ck, u = (m.lo + 180) / 360, v = mv(m.la * rad);
     var Z5 = 32768, tx0 = Math.floor((u - du) * Z5), ty0 = Math.floor((v - du) * Z5), tn = Math.floor((u + du) * Z5) - tx0 + 1, jobs = [], gq = canvas(tn * 64).getContext('2d', { willReadFrequently: true }), a9, b9;
     for (a9 = 0; a9 < tn; a9++) { for (b9 = 0; b9 < tn; b9++) { (function (a9, b9) { jobs.push(big('15/' + (tx0 + a9) + '/' + (ty0 + b9)).then(function (im) { if (im) { gq.drawImage(im, a9 * 64, b9 * 64, 64, 64); } })); })(a9, b9); } }
-    return Promise.all([sampler(16, u - du, v - du, u + du, v + du), Promise.all(jobs), vegLoad(m)]).then(function (got) {
+    return Promise.all([sampler(15, u - du, v - du, u + du, v + du), Promise.all(jobs), vegLoad(m)]).then(function (got) {
       var veg9 = got[2];
       var f = got[0], PX = gq.getImageData(0, 0, tn * 64, tn * 64).data, rk = function (la, lo) { // 1=岩らしい灰白色 -1=緑
         var X = Math.round(((lo + 180) / 360 * Z5 - tx0) * 64), Y = Math.round((mv(la * rad) * Z5 - ty0) * 64), s9 = 0, n9 = 0, a, b; for (a = -2; a <= 2; a++) { for (b = -2; b <= 2; b++) { var k = ((Y + b) * tn * 64 + X + a) * 4; if (PX[k + 3]) { var l = 0.3 * PX[k] + 0.59 * PX[k + 1] + 0.11 * PX[k + 2]; s9 += Math.max(-1, Math.min(1, (l - 118) / 60)) * 0.6 + Math.max(-1, Math.min(1, (PX[k] - PX[k + 1] + 4) / 16)) * 0.4; n9++; } } } return n9 ? s9 / n9 : 0; };
