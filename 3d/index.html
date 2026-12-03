@@ -142,7 +142,7 @@
     for (r = R / 3; r <= R + 0.1; r += R / 3) { for (a = 0; a < 8; a++) { h = this.px(gx + Math.round(r * Math.cos(a * Math.PI / 4)), gy + Math.round(r * Math.sin(a * Math.PI / 4))); all++; if (h === h) { ok++; } } }
     var w = Math.max(0, Math.min(1, (ok / all - 0.55) / 0.4)); return w * w * (3 - 2 * w);
   };
-  function chain(L) { return L >= 18 ? [['dem_png', 14], ['dem5a_png', 15], ['dem1a_png', 17]] : L >= 17 ? [['dem_png', 14], ['dem5a_png', 15]] : [['dem_png', L < 14 ? Math.max(6, (L - 2) & ~1) : Math.min(14, L - 2)]]; } // 65点に対して64画素ぶん（ちょうどの縮尺）
+  function chain(L) { return L >= 18 ? [['dem_png', 14], ['dem5a_png', 15], ['dem1a_png', 17]] : L >= 17 ? [['dem_png', 14], ['dem5a_png', 15]] : [['dem_png', L < 16 ? Math.max(6, (L - 2) & ~1) : Math.min(14, L - 2)]]; } // 65点に対して64画素ぶん（ちょうどの縮尺）
   function sampler(L, u0, v0, u1, v1) {
     var fineL = function (z) { return L - z >= 2; };
     var ss = chain(L).map(function (k) { return new Src(k[0], k[1]); });
