@@ -387,7 +387,7 @@
     fin.uniforms.hz = new C.Cartesian4(L(a[4][0], b[4][0]) * (1 + 0.12 * pm), L(a[4][1], b[4][1]) * (1 - 0.10 * pm), L(a[4][2], b[4][2]) * (1 - 0.18 * pm), L(a[5], b[5])); fin.uniforms.gr = new C.Cartesian4(L(a[6][0], b[6][0]), L(a[6][1], b[6][1]), L(a[6][2], b[6][2]), L(a[7], b[7])); var cin = mode === 'tour'; fin.uniforms.lg = sc.frameState.useLogDepth ? 1 : 0; fin.uniforms.cv = new C.Cartesian4(cin ? 0.16 : 0.1, Math.max(0, Math.min(1, (se - 0.02) / 0.3)) * (cin ? 0.3 : 0.2), cin ? 0.85 : 0.4, 0);
   });
   /* ================= 木：写真の色・地形から置く（位置は目安） ================= */
-  var trees = new C.PrimitiveCollection(), cells = new Map(), treeOn = true, queue = [], working = 0, treeHold = 0, seatN = 0;
+  var treeMiss = 0, trees = new C.PrimitiveCollection(), cells = new Map(), treeOn = true, queue = [], working = 0, treeHold = 0, seatN = 0;
   sc.primitives.add(trees);
   var VS = 'in vec3 position3DHigh;in vec3 position3DLow;in vec2 st;in vec3 normal;in vec3 tangent;in vec4 color;in float batchId;out vec2 v_st;out vec4 v_c;out vec3 v_n;out vec3 v_t;out float v_d;out float v_s;void main(){vec4 p=czm_computePosition();v_st=st;v_c=color;v_n=normalize(normal);v_s=(length(normal)-1.)*100.;v_t=tangent;vec4 e=czm_modelViewRelativeToEye*p;v_d=length(e.xyz);gl_Position=czm_projection*e;}';
   var FS = 'in vec2 v_st;in vec4 v_c;in vec3 v_n;in vec3 v_t;in float v_d;in float v_s;float h1(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}'
@@ -614,7 +614,7 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
         for (q = 0; q < 4; q++) { var A5 = c0[q], B5 = c0[(q + 1) % 4], nx5 = q === 1 ? 1 : q === 3 ? -1 : 0, ny5 = q === 0 ? -1 : q === 2 ? 1 : 0; o = P.length / 3; put(A5[0] * 0.94, A5[1] * 0.94, A5[2], [nx5, ny5, 0.45], 0, 0); put(B5[0] * 0.94, B5[1] * 0.94, B5[2], [nx5, ny5, 0.45], 0, 0); put(B5[0] * 1.03, B5[1] * 1.03, B5[2] - dn, [nx5, ny5, 0], 0, 0); put(A5[0] * 1.03, A5[1] * 1.03, A5[2] - dn, [nx5, ny5, 0], 0, 0); I8.push(o, o + 1, o + 2, o, o + 2, o + 3); }
       };
       var line = function (g, kind) {
-        var i, j, acc = 0, run = 0; for (i = 1; i < g.length && nS < MAXS; i++) { var a = g[i - 1], b = g[i], dx = (b[1] - a[1]) * 111320 * k0, dy = (b[0] - a[0]) * 111320, L6 = Math.hypot(dx, dy); if (L6 < 0.5) { continue; } var n = Math.max(1, Math.ceil(L6 / 14)); for (j = 0; j < n && nS < MAXS; j++) { var t0 = j / n, t1 = (j + 1) / n, la0 = a[0] + (b[0] - a[0]) * t0, lo0 = a[1] + (b[1] - a[1]) * t0, la1 = a[0] + (b[0] - a[0]) * t1, lo1 = a[1] + (b[1] - a[1]) * t1, h0 = H(la0, lo0), h1 = H(la1, lo1), l = L6 / n, sl = (h1 - h0) / l, ex = -dy / L6 * 0.9 / 111320 / k0, ey = dx / L6 * 0.9 / 111320, lift = Math.max(-0.1, Math.min(0.7, Math.max(H(la0 + ex * 0 + ey, lo0 + ex) - h0, H(la0 - ey, lo0 - ex) - h0))), up = sl >= 0, as = Math.abs(sl);
+        var i, j, acc = 0, run = 0; for (i = 1; i < g.length && nS < MAXS; i++) { var a = g[i - 1], b = g[i], dx = (b[1] - a[1]) * 111320 * k0, dy = (b[0] - a[0]) * 111320, L6 = Math.hypot(dx, dy); if (L6 < 0.5) { continue; } var n = Math.max(1, Math.ceil(L6 / 14)); for (j = 0; j < n && nS < MAXS; j++) { var t0 = j / n, t1 = (j + 1) / n, la0 = a[0] + (b[0] - a[0]) * t0, lo0 = a[1] + (b[1] - a[1]) * t0, la1 = a[0] + (b[0] - a[0]) * t1, lo1 = a[1] + (b[1] - a[1]) * t1, h0 = H(la0, lo0), h1 = H(la1, lo1), l = L6 / n, sl = (h1 - h0) / l, ex = -dy / L6 * 0.9 / 111320 / k0, ey = dx / L6 * 0.9 / 111320, lift = Math.max(-0.1, Math.min(0.35, Math.min(H(la0 + ex * 0 + ey, lo0 + ex) - h0, H(la0 - ey, lo0 - ex) - h0))), up = sl >= 0, as = Math.abs(sl);
           [0, 0.34, 0.67].forEach(function (z9) { bl.push([la0 + (la1 - la0) * z9, lo0 + (lo1 - lo0) * z9]); }); if (kind === 'w' && (as < 0.24 || as > 0.95)) { run = 0; continue; } if (as < 0.06) { continue; } run += l; var tread = kind === 's' ? Math.max(0.3, Math.min(0.5, 0.17 / Math.max(as, 0.2))) : Math.max(0.42, Math.min(0.8, 0.2 / as)), cnt = Math.max(1, Math.round(l / tread)), q, az = Math.atan2(up ? dx : -dx, up ? dy : -dy), w = kind === 's' ? 1.25 : 0.72; for (q = 0; q < cnt && nS < MAXS; q++) { var t = (q + 0.5) / cnt, h = h0 + (h1 - h0) * t, stone = kind === 's' || m.id === 'oyama' || m.id === 'ishiwariyama', wob = (n2((la0 + lo0) * 4e4 + q * 0.35, 3) - 0.5) * 0.5, sx = Math.cos(az), sy = -Math.sin(az), at5 = function (dx, dy, dz, w2, t2, rot, c9, dn9) { var ee = dx * Math.cos(az) + dy * Math.sin(az), nn5 = -dx * Math.sin(az) + dy * Math.cos(az); box(la0 + (la1 - la0) * t + nn5 / 111320, lo0 + (lo1 - lo0) * t + ee / (111320 * k0), h + dz, az + rot, w2, t2, c9, dn9); };
           if (stone) { var left = -w + (rn() - 0.5) * 0.2, right = w + (rn() - 0.5) * 0.2, x5 = left, old = kind !== 's'; while (x5 < right - 0.12) { var ws = Math.min(right - x5, 0.26 + rn() * (old ? 0.42 : 0.75)); if (right - x5 - ws < 0.18) { ws = right - x5; } var tone5 = 0.66 + rn() * 0.46, mo = rn() < (old ? 0.30 : 0.16) + (x5 < left + 0.3 || x5 + ws > right - 0.3 ? 0.25 : 0), c5 = mo ? [128 * tone5 + 8, 132 * tone5 + 8, 96 * tone5] : [176 * tone5, 170 * tone5, 158 * tone5]; if (rn() > (old ? 0.04 : 0.008)) { at5(x5 + ws / 2 + wob, (rn() - 0.5) * (old ? 0.14 : 0.05), 0.12 + lift + (rn() - 0.5) * (old ? 0.07 : 0.028), ws / 2 - 0.012, l / cnt * 0.5 * (0.92 + rn() * 0.22) + 0.03, (rn() - 0.5) * (old ? 0.16 : 0.05), c5); } x5 += ws; } }
           else { var lg = 0.8 + rn() * 0.4; at5(wob, -l / cnt * 0.4, 0.07 + (rn() - 0.5) * 0.05, w * (0.85 + rn() * 0.25), 0.085, (rn() - 0.5) * 0.10, [158 * lg, 132 * lg, 102 * lg], 0.2); if (rn() < 0.6) { at5(wob + (rn() < 0.5 ? -1 : 1) * w * 0.8, -l / cnt * 0.4 - 0.11, 0.12, 0.04, 0.04, 0, [120 * lg, 98 * lg, 74 * lg], 0.3); } }
@@ -721,15 +721,15 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
     var mine = town, seenB = {};
     (window.PLC[m.id] || []).forEach(function (q) {
       if (q[0] === 'm' || seenB[q[2] + '_' + q[3]]) { return; } seenB[q[2] + '_' + q[3]] = 1; // 石碑・像・剣などは建物を立てない
-      var k = q[0], nm = q[1], la = q[2], lo = q[3], w = q[4], l = q[5], rot = q[6], u = (lo + 180) / 360, v = mv(la * rad), e9 = Math.max(6, w) / 40075016 / Math.cos(la * rad);
+      var k = q[0], nm = q[1], la = q[2], lo = q[3], w = q[4], l = q[5], rot = q[6], u = (lo + 180) / 360, v = mv(la * rad), e9 = Math.max(6, w, l) / 40075016 / Math.cos(la * rad);
       blocks.push([u, v, (Math.max(w, l, 3) * 0.62 + 4) / 40075016 / Math.cos(la * rad)]);
       Promise.all([sampler(MAXL, u - e9, v - e9, u + e9, v + e9), k === 't' ? null : roofColor(la, lo, Math.max(3, Math.min(w, l)))]).then(function (g) {
         if (town !== mine) { return; }
-        var M8 = new Mesh(), f = g[0], z = 1e9, dx, dy; for (dx = -1; dx <= 1; dx++) { for (dy = -1; dy <= 1; dy++) { z = Math.min(z, f(u + dx * e9 * 0.4, v + dy * e9 * 0.4)); } } var zc = f(u, v); z = zc - 0.1; // 中心の高さに床をそろえる（低い側は土台が見える）
-        if (k === 'h') { if (!w) { w = 13; l = 8; } var two = w * l > 110, h = two ? 5.4 : 3, rc = g[1] || [120, 60, 50], lm = 0.3 * rc[0] + 0.59 * rc[1] + 0.11 * rc[2], green = rc[1] - Math.max(rc[0], rc[2]) > 6; if (green) { rc = [118, 74, 60]; } rc = rc.map(function (x) { return x * 0.74; }); M8.house(w, l, 0, h, [rc[0], rc[1], rc[2], 0], [122, 96, 72, 90], 0.7, Math.min(4.2, l * 0.3), false); M8.box(-w * 0.1, -l / 2 - 1.4, -1, w * 0.1, -l / 2, 2.6, [104, 80, 60, 255]); }
+        var M8 = new Mesh(), f = g[0], z = 1e9, dx, dy; for (dx = -1; dx <= 1; dx++) { for (dy = -1; dy <= 1; dy++) { z = Math.min(z, f(u + dx * e9 * 0.4, v + dy * e9 * 0.4)); } } var zc = f(u, v); z = zc - 0.1; var km9 = 1 / 40075016 / Math.cos(la * rad), cr9 = Math.cos(rot), sr9 = Math.sin(rot), base9 = function (w9, l9) { var hi = -1e9, lo9 = 1e9, a9, b9; for (a9 = -1; a9 <= 1; a9++) { for (b9 = -1; b9 <= 1; b9++) { var x = a9 * w9 * 0.45, y = b9 * l9 * 0.45, ee = x * cr9 - y * sr9, nn = x * sr9 + y * cr9, hz = f(u + ee * km9, v - nn * km9); hi = Math.max(hi, hz); lo9 = Math.min(lo9, hz); } } z = Math.max(zc - 0.1, hi - 0.15); if (z - lo9 > 1.3) { M8.box(-w9 / 2, -l9 / 2, lo9 - z - 0.6, w9 / 2, l9 / 2, -1.5, [122, 118, 112, 255]); } }; // 床は建物の下の地面の高い側に。低い側は石の土台をのばす
+        if (k === 'h') { if (!w) { w = 13; l = 8; } base9(w, l); var two = w * l > 110, h = two ? 5.4 : 3, rc = g[1] || [120, 60, 50], lm = 0.3 * rc[0] + 0.59 * rc[1] + 0.11 * rc[2], green = rc[1] - Math.max(rc[0], rc[2]) > 6; if (green) { rc = [118, 74, 60]; } rc = rc.map(function (x) { return x * 0.74; }); M8.house(w, l, 0, h, [rc[0], rc[1], rc[2], 0], [122, 96, 72, 90], 0.7, Math.min(4.2, l * 0.3), false); M8.box(-w * 0.1, -l / 2 - 1.4, -1, w * 0.1, -l / 2, 2.6, [104, 80, 60, 255]); }
         else if (k === 't') { var tc = [148, 138, 126, 255], s9 = 1.6; M8.box(-s9 - 0.16, -0.16, -1, -s9 + 0.16, 0.16, 3, tc); M8.box(s9 - 0.16, -0.16, -1, s9 + 0.16, 0.16, 3, tc); M8.box(-s9 - 0.75, -0.2, 3, s9 + 0.75, 0.2, 3.3, tc); M8.box(-s9 - 0.35, -0.12, 2.25, s9 + 0.35, 0.12, 2.48, tc); var ns9 = null; (window.PLC[m.id] || []).forEach(function (y) { if (y[0] === 's') { var dd = Math.hypot(y[2] - la, (y[3] - lo) * 0.8); if (!ns9 || dd < ns9[0]) { ns9 = [dd, Math.atan2(y[2] - la, (y[3] - lo) * 0.8)]; } } }); rot = ns9 ? ns9[1] + Math.PI / 2 : 0; z = zc; }
-        else { var tiny = !w || w * l < 14; if (tiny) { w = w || 1.8; l = l || 1.6; } var rc2 = g[1] && !tiny ? g[1].map(function (x) { return x * 0.62; }) : [92, 84, 76], wl = k === 'b' ? [112, 92, 72, 255] : [108, 72, 50, 255], bh = tiny ? 0.5 : 0.9, hh2 = tiny ? 1.1 : Math.min(4, 2.2 + Math.min(w, l) * 0.12); M8.box(-w / 2 - 0.5, -l / 2 - 0.5, -0.9, w / 2 + 0.5, l / 2 + 0.5, bh, [128, 124, 118, 255]); M8.house(w, l, bh, hh2, [rc2[0], rc2[1], rc2[2], 0], wl, tiny ? 0.35 : 1.1, Math.max(0.7, Math.min(4, l * 0.32)), true); }
-        var bp8 = mine.add(M8.prim(la, lo, z, rot)); bp8.seat = [lo * rad, la * rad, z];
+        else { var tiny = !w || w * l < 14; if (tiny) { w = w || 1.8; l = l || 1.6; } base9(w + 1, l + 1); var rc2 = g[1] && !tiny ? g[1].map(function (x) { return x * 0.62; }) : [92, 84, 76], wl = k === 'b' ? [112, 92, 72, 255] : [108, 72, 50, 255], bh = tiny ? 0.5 : 0.9, hh2 = tiny ? 1.1 : Math.min(4, 2.2 + Math.min(w, l) * 0.12); M8.box(-w / 2 - 0.5, -l / 2 - 0.5, -0.9, w / 2 + 0.5, l / 2 + 0.5, bh, [128, 124, 118, 255]); M8.house(w, l, bh, hh2, [rc2[0], rc2[1], rc2[2], 0], wl, tiny ? 0.35 : 1.1, Math.max(0.7, Math.min(4, l * 0.32)), true); }
+        var bp8 = mine.add(M8.prim(la, lo, z, rot)); bp8.seat = [lo * rad, la * rad, zc - 0.1]; // 描いている地面への合わせは、中心の地面の高さを基準に
         if (nm && (k === 'h' || k === 's' || k === 'b')) { var en = viewer.entities.add({ position: C.Cartesian3.fromDegrees(lo, la, z + (k === 'h' ? 11 : 7)), label: { text: nm, font: '700 13px "Zen Kaku Gothic New",sans-serif', fillColor: C.Color.WHITE, outlineColor: C.Color.fromCssColorString(k === 'h' ? '#7a3d06' : '#3f2a5c'), outlineWidth: 4, style: C.LabelStyle.FILL_AND_OUTLINE, distanceDisplayCondition: new C.DistanceDisplayCondition(0, k === 'h' ? 2600 : 1100), scaleByDistance: new C.NearFarScalar(300, 1, 2500, 0.75) } }); townLab.push(en); en.show = $('b-name').getAttribute('aria-pressed') === 'true'; }
       }).catch(function (e) { console.error('place', e); });
     });
@@ -986,13 +986,14 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
   }
   function treeUpdate() {
     var cam = viewer.camera.positionCartographic, g = gl.getHeight(cam), ag = cam.height - (g || 0);
-    trees.show = treeOn && ag < 700 && !(T && T.l[T.i] && (T.l[T.i].k === 'flower' || T.l[T.i].k === 'far')); // お花畑の場面では木を出さない。遠景（望遠で遠くの山を見る）は手前の木が映らないので読まない
+    trees.show = treeOn && ag < 700 && !(T && T.l[T.i] && /^(flower|far|climb|crater|close)$/.test(T.l[T.i].k)); // お花畑の場面では木を出さない。遠景（望遠で遠くの山を見る）は手前の木が映らないので読まない
     if (!trees.show || cam.longitude === undefined) { return; }
     if (!gl.tilesLoaded && cells.size > 3 && busy > 3 && performance.now() - (treeHold || (treeHold = performance.now())) < 6000) { return; } if (gl.tilesLoaded) { treeHold = 0; } // 地面の読み込みを先に
-    var n = Math.pow(2, 17), dir = viewer.camera.heading, ahead = Math.min(420, 90 + ag * 0.6), la = cam.latitude + Math.cos(dir) * ahead / 6371000, lo = cam.longitude + Math.sin(dir) * ahead / (6371000 * Math.cos(cam.latitude));
-    var fx = (lo + Math.PI) / (2 * Math.PI) * n, fy = mv(la) * n, R = small ? 1.7 : 2.2, want = [], i, j;
-    for (i = Math.floor(fx - R); i <= fx + R; i++) { for (j = Math.floor(fy - R); j <= fy + R; j++) { var dd = Math.hypot(i + 0.5 - fx, j + 0.5 - fy); if (dd <= R) { want.push([dd, i, j]); } } }
-    want.sort(function (a, b) { return a[0] - b[0]; });
+    var n = Math.pow(2, 17), R = small ? 1.7 : 2.2, NR = small ? 1.3 : 1.7, want = [], wm = {}, i, j, fx = 0, fy = 0, cs = [[cam.latitude, cam.longitude, ag, viewer.camera.heading, 0]];
+    if (T && T.path && T.path.i === T.i && T.l[T.i]) { var q0 = T.t / T.l[T.i].s; T.path.p.forEach(function (pp) { if (pp[4] > q0) { cs.push([pp[0] * rad, pp[1] * rad, pp[2], pp[3], pp[4] - q0]); } }); } // この場面でこれから通る道筋の先まで（場面の途中で木が現れないように）
+    cs.forEach(function (c, ci) { if (ci > 0 && c[2] > 700) { return; } var ah = Math.min(420, 90 + c[2] * 0.6), la = c[0] + Math.cos(c[3]) * ah / 6371000, lo = c[1] + Math.sin(c[3]) * ah / (6371000 * Math.cos(c[0])), cx = (lo + Math.PI) / (2 * Math.PI) * n, cy = mv(la) * n; if (ci === 0) { fx = cx; fy = cy; }
+      for (i = Math.floor(cx - R); i <= cx + R; i++) { for (j = Math.floor(cy - R); j <= cy + R; j++) { var dd = Math.hypot(i + 0.5 - cx, j + 0.5 - cy); if (dd > R) { continue; } var k = i + '/' + j, pr = dd + c[4] * 8, nr = c[2] < 400 && dd < NR; if (!wm[k]) { wm[k] = [pr, i, j, nr]; want.push(wm[k]); } else { wm[k][0] = Math.min(wm[k][0], pr); wm[k][3] = wm[k][3] || nr; } } } });
+    want.sort(function (a, b) { return a[0] - b[0]; }); if (T && T.path && T.path.i === T.i) { T.treeChk = T.i; } treeMiss = 0; want.forEach(function (w) { var v = cells.get(w[1] + '/' + w[2]); if (w[0] < 12 && (v === undefined || v === 'load' || (w[3] && v && !v.near))) { treeMiss++; } });
     seatN++; if (seatN % 5 === 0 || (!gl.tilesLoaded && seatN % 2 === 0)) { var sn9 = 0, si9 = 0; cells.forEach(function (v) {
       if (!v || !v.seats || !v.seats.length || v === 'load') { return; } si9++; if (v.sOk && gl.tilesLoaded && (si9 + seatN) % 3) { return; } if (sn9++ > 3) { return; } v.sOk = 1; var ds9 = [];
       var sm = 0, mx = 0, nn8 = 0, k; for (k = 0; k < v.seats.length; k++) { var q = v.seats[k], g = gl.getHeight(new C.Cartographic(q[0], q[1])); if (g !== undefined) { var d = g - q[2]; ds9.push(d); sm += d; nn8++; } }
@@ -1003,9 +1004,9 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
     var keep = {}; want.forEach(function (w) { keep[w[1] + '/' + w[2]] = 1; });
     cells.forEach(function (v, k) { if (!keep[k] && v !== 'load') { var p = k.split('/'); if (Math.hypot(+p[0] + 0.5 - fx, +p[1] + 0.5 - fy) > R + 1.5) { if (v && v.destroy) { trees.remove(v); } cells.delete(k); } } });
     want.forEach(function (w) {
-      var k = w[1] + '/' + w[2], near = ag < 400 && w[0] < (small ? 1.3 : 1.7), old = cells.get(k), off8 = false;
+      var k = w[1] + '/' + w[2], near = w[3], old = cells.get(k), off8 = false;
       if (near && old && old.seats && old.seats.length && performance.now() - old.born > 1600) { var sm8 = 0, nm8 = 0; old.seats.forEach(function (q) { var g = gl.getHeight(new C.Cartographic(q[0], q[1])); if (g !== undefined) { sm8 += Math.abs(g - q[2]); nm8++; } }); off8 = nm8 > 2 && sm8 / nm8 > 0.9; if (!off8) { old.born = performance.now(); } }
-      if (working >= 1 || old === 'load' || (old !== undefined && !(near && old && (!old.near || off8)))) { return; }
+      if (working >= (T ? 2 : 1) || old === 'load' || (old !== undefined && !(near && old && (!old.near || off8)))) { return; }
       cells.set(k, 'load'); working++;
       cellTrees(w[1], w[2], near).then(function (p) { working--; if (old && old.destroy) { trees.remove(old); } if (p) { trees.add(p); cells.set(k, p); } else { cells.set(k, null); } }, function (e) { working--; cells.set(k, null); console.error('tree', e); });
     });
@@ -1387,7 +1388,7 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
     peak(sel); Promise.race([survey(sel), new Promise(function (ok) { setTimeout(function () { ok(null); }, 6000); })]).catch(function () { return null; }).then(function (g) { if (tour.tk !== tk || mode !== 'tour') { return; } buildTown(sel); buildWater(sel); buildSteps(sel); heroRocks(sel); buildClouds(sel); setBare(sel, g ? g.green : null); fineZ = (window.FAM[sel.id] || []).filter(function (q) { return q[7]; }).map(function (q) { return [q[2] * rad, q[3] * rad, 260 / 6371000]; }); T = { l: reel ? reelCut(scenes(sel, g)) : scenes(sel, g), i: -1, t: 0, g: g }; seenT[sel.id] = 1; steam(); next(); });
   }
   function next() {
-    if (xfHold) { xfHold = 0; } else { xfade(T.i < 0); } T.i++; T.t = 0; T.lit = 0; T.lv = null; look = { h: 0, p: 0 }; zoomReset(); if (T.i >= T.l.length) { if (reel) { reelGo(1); } else { finish(); } return; }
+    if (xfHold) { xfHold = 0; } else { xfade(T.i < 0); } T.i++; T.t = 0; T.tw = 0; T.lit = 0; T.lv = null; look = { h: 0, p: 0 }; zoomReset(); if (T.i >= T.l.length) { if (reel) { reelGo(1); } else { finish(); } return; }
     var z = T.l[T.i]; time(z.tm); T.base = viewer.clock.currentTime.clone(); card(z, T.i, T.l.length); showLabels(z.k === 'top' || z.k === 'dawn' ? seenFrom(sel) : []);
     var sf = seenFrom(sel), p = sel.p || [sel.la - 0.03, sel.lo];
     T.back = Math.atan2((sel.lo - p[1]) * Math.cos(sel.la * rad), sel.la - p[0]); T.h0 = sf.length ? sf[0].az * rad : 0; if (z.k === 'top') { var hit8 = sf.filter(function (v) { return String(z.x + z.t).indexOf(v.m.n.replace(/（.*/, '')) >= 0; })[0]; if (hit8) { T.h0 = hit8.az * rad; } } T.cam = null; here = { h: null }; clearBed(); showSea(sel, z.k === 'dawn' && (Number(sel.e) || 0) > 1500); plant.tok = null; if (spotLab) { viewer.entities.remove(spotLab); spotLab = null; }
@@ -1400,6 +1401,7 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
   }
   function gh(la, lo, d) { var g = gl.getHeight(C.Cartographic.fromDegrees(lo, la)); return g === undefined ? d : g; }
   function view(la, lo, h, hd, pt) {
+    if (window.__dry) { window.__dry.push([la, lo, h - gh(la, lo, h - 100), hd]); return; } // 道筋の下調べ：地面からの高さと向きだけ記録する
     var nr9 = T.l[T.i].k === 'flower' ? 0.03 : 0.5; if (viewer.camera.frustum.near !== nr9) { viewer.camera.frustum.near = nr9; }
     if (!T.cam) { T.cam = h; } T.cam += (h - T.cam) * (Math.abs(zoom - 1) > 0.02 || pts.size ? 0.3 : 0.06); if (T.cam < h - 60) { T.cam = h - 60; }
     var now = performance.now(), k9 = T.l[T.i].k, air = k9 !== 'top' && k9 !== 'dawn' && k9 !== 'flower'; if (T.lv) { var dh = Math.atan2(Math.sin(hd - T.lv[0]), Math.cos(hd - T.lv[0])), dtt = (now - T.lv[1]) / 1000; if (dtt > 0.001 && dtt < 0.25) { T.roll = (T.roll || 0) + ((air ? Math.max(-0.05, Math.min(0.05, -dh / dtt * 0.14)) : 0) - (T.roll || 0)) * 0.05; } } else { T.roll = 0; } T.lv = [hd, now];
@@ -1409,14 +1411,21 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
     var c = window.HC[sel.id].cam, A = c.a, B = c.b; return A.map(function (v, i) { return v + (B[i] - v) * q; });
   }
   function heroView(q) { var p = heroAt(q), G = window.HC[sel.id].cam.g, g0 = G ? G[Math.min(G.length - 2, Math.floor(q * (G.length - 1)))] : 0, g1 = G ? G[Math.min(G.length - 1, Math.floor(q * (G.length - 1)) + 1)] : 0, fq = G ? q * (G.length - 1) - Math.min(G.length - 2, Math.floor(q * (G.length - 1))) : 0, h = Math.max(gh(p[0], p[1], 0), G ? g0 + (g1 - g0) * fq : 0) + p[2]; view(p[0], p[1], h, p[3] * rad + look.h, p[4] * rad + look.p); }
-  function tourStep(dt) {
+  function scenePath() { // この場面のカメラの道筋（13点）。木を先に作るのに使う
+    var z = T.l[T.i]; if (!z || z.k === 'hero' || z.k === 'far' || z.k === 'flower' || z.k === 'dawn') { return null; } var sv = { t: T.t, cam: T.cam, hd: T.hd, lv: T.lv, roll: T.roll, lit: T.lit, wait: T.wait }, out = [], k; window.__dry = out;
+    try { for (k = 0; k <= 12; k++) { T.t = Math.min(z.s * 0.999, z.s * k / 12); T.cam = null; T.hd = undefined; T.lit = 1; var n0 = out.length; tourStep(0, 1); if (out.length > n0) { out[out.length - 1].push(k / 12); } } } catch (e) { out = []; }
+    window.__dry = null; T.t = sv.t; T.cam = sv.cam; T.hd = sv.hd; T.lv = sv.lv; T.roll = sv.roll; T.lit = sv.lit; T.wait = sv.wait; return out.filter(function (x) { return x.length === 5; });
+  }
+  function tourStep(dt, dry) {
+    if (!dry && T.l[T.i] && T.l[T.i].k !== 'hero' && (!T.path || T.path.i !== T.i || performance.now() - T.path.at > 1500)) { T.path = { i: T.i, at: performance.now(), p: scenePath() || [] }; } // 地形が読めると高さが変わるので、ときどき計算し直す
     if (T.l[T.i].k === 'hero' && !T.go) { // 先に読む：道筋の終わり・中ほど・始めの順に、地形と写真がそろうまで幕を下ろしておく（最長7秒ずつ）
       var P = T.pre = T.pre || { st: 0, t: 0 }; if (!P.cv) { P.cv = document.createElement('div'); P.cv.style.cssText = 'position:fixed;inset:0;z-index:6;background:#0d1410;color:#cfd8c4;display:flex;align-items:center;justify-content:center;font:13px "Zen Kaku Gothic New",sans-serif;letter-spacing:.1em'; P.cv.textContent = '景色を読み込んでいます'; document.body.appendChild(P.cv); }
       T.cam = null; heroView([1, 0.5, 0][P.st]); P.t += dt; T.t = 0;
       if ((gl.tilesLoaded && !pts.size && P.t > 0.5) || P.t > 7) { P.st++; P.t = 0; } if (P.st > 2) { T.go = 1; T.cam = null; var cv = P.cv; cv.style.transition = 'opacity .4s'; cv.style.opacity = '0'; setTimeout(function () { cv.remove(); }, 450); if (window.__heroT) { window.__heroT.push(['pre', performance.now()]); } } return;
     }
     var z = T.l[T.i], e = Number(sel.e) || 1500, q, r, h, la, lo, hd, ck = Math.cos(sel.la * rad), off = function (hd2, r2) { la = sel.la - Math.cos(hd2) * r2 / 111320; lo = sel.lo - Math.sin(hd2) * r2 / (111320 * ck); };
-    if (pts.size) { T.wait = 0; } else if (gl.tilesLoaded || T.t > 0.4 || (T.wait = (T.wait || 0) + dt) > (z.k === 'wood' || z.k === 'flower' || z.k === 'build' ? 7 : 3)) { T.t += dt; T.wait = 0; }
+    var tH = !dry && T.t === 0 && treeOn && !/^(hero|flower|far|climb|crater|close)$/.test(z.k) && (T.treeChk !== T.i || treeMiss > 0) && (T.tw = (T.tw || 0) + dt) < 6; // 場面の始めは、これから通る所の木ができるまで待つ（最長6秒）
+    if (dry) { T.t += 0; } else if (pts.size || tH) { T.wait = 0; } else if (gl.tilesLoaded || T.t > 0.4 || (T.wait = (T.wait || 0) + dt) > (z.k === 'wood' || z.k === 'flower' || z.k === 'build' ? 7 : 3)) { T.t += dt; T.wait = 0; }
     q = Math.min(1, T.t / z.s); var s = 0.45 * q + 0.55 * q * q * (3 - 2 * q);
     var el = $('cap').querySelectorAll('.bar b')[T.i]; if (el) { el.style.width = q * 100 + '%'; } var el2 = reel && $('reel').querySelectorAll('.rbar b')[T.i]; if (el2) { el2.style.width = q * 100 + '%'; }
     var rel = Math.max(250, e - gh((sel.p || [sel.la - 0.03, sel.lo])[0], (sel.p || [sel.la, sel.lo])[1], e * 0.6));
@@ -1452,7 +1461,7 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
     else if (z.k === 'top') { var tp5 = sel.tp || [sel.la, sel.lo]; h = gh(tp5[0], tp5[1], e) + (sel.ov ? 2.6 : 6); T.cam = h; hd = T.h0 - 0.35 + s * Math.PI * 2 + look.h; view(tp5[0], tp5[1], h, hd, -0.02); }
     else if (z.k === 'dawn') { viewer.clock.currentTime = C.JulianDate.addMinutes(T.base, s * 35, new C.JulianDate()); var tp6 = sel.tp || [sel.la, sel.lo]; h = gh(tp6[0], tp6[1], e) + 9; T.cam = h; view(tp6[0], tp6[1], h, 80 * rad - 0.35 + s * 0.7 + look.h, 0.0); }
     if (!T.lit && LIT[z.k] && T.lv) { T.lit = 1; time(bestTime(viewer.camera.heading, sel)); T.base = viewer.clock.currentTime.clone(); }
-    if (T.t >= z.s) { next(); }
+    if (!dry && T.t >= z.s) { next(); }
   }
   $('b-tour').onclick = tour;
   var fpsN = 0, fpsS = 0, baseRes = viewer.resolutionScale;
