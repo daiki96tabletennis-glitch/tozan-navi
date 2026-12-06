@@ -577,6 +577,26 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
     [-1, 1].forEach(function (sd) { var f = function (t) { return H - dr + (top - H + dr) * (curve ? Math.pow(t, 1.45) * 0.75 + t * 0.25 : t); }; for (i = 0; i < N6; i++) { var t0 = i / N6, t1 = (i + 1) / N6, y0 = sd * Y * (1 - t0), y1 = sd * Y * (1 - t1), z0 = f(t0), z1 = f(t1); if (sd < 0) { m.quad([-X, y0, z0], [X, y0, z0], [X, y1, z1], [-X, y1, z1], roof, w, Y / N6); } else { m.quad([X, y0, z0], [-X, y0, z0], [-X, y1, z1], [X, y1, z1], roof, w, Y / N6); } } });
     [-1, 1].forEach(function (sd) { var a = [sd * x, -sd * y, H], b = [sd * x, sd * y, H], c = [sd * x, 0, top - 0.1]; m.quad(a, b, c, c, wall, l, rise); });
   };
+  Mesh.prototype.addT = function (o, dx, dy, a) { // 別の Mesh を回して（a）ずらして（dx, dy）足す
+    var m = this, base = m.p.length / 3, c = Math.cos(a), s9 = Math.sin(a), k;
+    for (k = 0; k < o.p.length; k += 3) { var x = o.p[k], y = o.p[k + 1], nx = o.n[k], ny = o.n[k + 1]; m.p.push(x * c - y * s9 + dx, x * s9 + y * c + dy, o.p[k + 2]); m.n.push(nx * c - ny * s9, nx * s9 + ny * c, o.n[k + 2]); }
+    m.s = m.s.concat(o.s); m.c = m.c.concat(o.c); for (k = 0; k < o.i.length; k++) { m.i.push(base + o.i[k]); }
+  };
+  function rectParts(Q, ar) { // 輪郭（長方形に向きをそろえた座標）を、大きい長方形から順に切り分ける（L字・T字の棟を、それぞれ切妻の棟にするため）
+    var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; Q.forEach(function (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });
+    var g = Math.max(0.7, Math.sqrt(ar) / 45), nx = Math.ceil((x1 - x0) / g), ny = Math.ceil((y1 - y0) / g), M0 = [], i, j, k, out = [];
+    var inside = function (x, y) { var c = false, a, b, k2, j2; for (k2 = 0, j2 = Q.length - 1; k2 < Q.length; j2 = k2++) { a = Q[k2]; b = Q[j2]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) { c = !c; } } return c; };
+    for (i = 0; i < ny; i++) { M0.push([]); for (j = 0; j < nx; j++) { M0[i].push(inside(x0 + (j + 0.5) * g, y0 + (i + 0.5) * g) ? 1 : 0); } }
+    var left = ar / (g * g);
+    for (var it = 0; it < 8; it++) {
+      var hgt = [], best = null; for (j = 0; j < nx; j++) { hgt.push(0); }
+      for (i = 0; i < ny; i++) { for (j = 0; j < nx; j++) { hgt[j] = M0[i][j] === 1 ? hgt[j] + 1 : 0; } var stk = []; for (j = 0; j <= nx; j++) { var hh = j < nx ? hgt[j] : 0; while (stk.length && hgt[stk[stk.length - 1]] >= hh) { var top = stk.pop(), hT = hgt[top], l0 = stk.length ? stk[stk.length - 1] + 1 : 0, wd = j - l0, A = wd * hT; if (hT * g >= 3 && wd * g >= 3 && (!best || A > best[0])) { best = [A, l0, i - hT + 1, wd, hT]; } } stk.push(j); } }
+      if (!best || best[0] * g * g < Math.max(14, ar * 0.05)) { break; }
+      for (i = best[2]; i < best[2] + best[4]; i++) { for (j = best[1]; j < best[1] + best[3]; j++) { M0[i][j] = 2; } }
+      out.push([x0 + (best[1] + best[3] / 2) * g, y0 + (best[2] + best[4] / 2) * g, best[3] * g + 0.2, best[4] * g + 0.2]); left -= best[0]; if (left < ar / (g * g) * 0.1) { break; }
+    }
+    return out;
+  }
   Mesh.prototype.prism = function (P, z0, z1, wall, roof, rise) { // 輪郭どおりの壁と、ゆるい屋根（P は左回り・重心が原点）
     var m = this, n = P.length, i, k, tri = C.PolygonPipeline.triangulate(P.map(function (p) { return new C.Cartesian2(p[0], p[1]); })), ov = 1.05, ins = 0.82, zr = z1 + rise;
     for (i = 0; i < n; i++) { var a = P[i], b = P[(i + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]); m.quad([a[0], a[1], z0], [b[0], b[1], z0], [b[0], b[1], z1], [a[0], a[1], z1], wall, L, z1 - z0); m.quad([a[0] * ov, a[1] * ov, z1 - 0.15], [b[0] * ov, b[1] * ov, z1 - 0.15], [b[0] * ins, b[1] * ins, zr], [a[0] * ins, a[1] * ins, zr], roof, L, 2); }
@@ -773,29 +793,35 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
         var best = null; for (j = 0; j < P.length; j++) { var A = P[j], B = P[(j + 1) % P.length], t = Math.atan2(B[1] - A[1], B[0] - A[0]), c = Math.cos(t), s9 = Math.sin(t), x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; P.forEach(function (p) { var X = p[0] * c + p[1] * s9, Y = -p[0] * s9 + p[1] * c; x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y); }); if (!best || (x1 - x0) * (y1 - y0) < best[0]) { best = [(x1 - x0) * (y1 - y0), x1 - x0, y1 - y0, t, (x1 + x0) / 2, (y1 + y0) / 2]; } }
         var w = best[1], l = best[2], t = best[3], ox = best[4] * Math.cos(t) - best[5] * Math.sin(t), oy = best[4] * Math.sin(t) + best[5] * Math.cos(t); if (l > w) { w = best[2]; l = best[1]; t += Math.PI / 2; }
         var rect = ar / best[0] > 0.86, main = bi === 0, hi = -1e9, lo9 = 1e9; P.concat([[ox, oy]]).forEach(function (p) { var z = H(p[0], p[1]); hi = Math.max(hi, z); lo9 = Math.min(lo9, z); });
-        var lv = b[0] || (main && st && st.lv) || (ar > 220 ? 2 : 1), wallH = lv * 2.75 + 0.3, rs = (main || ar > 90) && st && st.rs || (b[1] === 'f' ? 'flat' : ''), z = hi - 0.15;
+        var lv = b[0] || (main && st && st.lv) || (ar > 220 ? 2 : 1), wallH = lv * 2.75 + 0.3, rs = (main || ar > 90) && st && st.rs || (b[1] === 'f' ? 'flat' : ''), z = Math.max(hi - 2.2, (hi + lo9) / 2);  // 斜面では上り側を2.2mまで地面に切り込ませる（山小屋は斜面を削って建つ。高い石の土台が並んで見えたため）
         var bla = la + oy / 111320, blo = lo + ox / (111320 * ck);
         roofColor(bla, blo, Math.max(3, Math.min(w, l))).then(function (rc0) {
           if (town !== mine) { return; }
           var rc = st && st.r ? st.r : rc0 || [120, 60, 50]; if (!(st && st.r) && rc[1] - Math.max(rc[0], rc[2]) > 6) { rc = [118, 74, 60]; } // 写真の色が木の緑なら、屋根の色にしない
           var roof = [rc[0] * 0.74, rc[1] * 0.74, rc[2] * 0.74, 0], wc = st && st.w ? st.w : HPAL[(hs + bi) % HPAL.length], wall = [wc[0] * 0.8, wc[1] * 0.8, wc[2] * 0.8, 90], stone = [122, 118, 112, 255], M = new Mesh(), prim;
-          if (rect) { // 長方形に近い棟：表の屋根の形で
+          var gable = function (G, w, l) { // 切妻の棟1つ（幅 w は棟の向き）
             var rise = rs === 'steep' ? Math.min(l * 0.55, 7.5) : rs === 'low' ? Math.max(0.5, l * 0.13) : rs === 'flat' ? 0.3 : Math.min(4.2, l * 0.3), over = rs === 'flat' ? 0.3 : 0.7;
-            if (z - lo9 > 1.0) { M.box(-w / 2, -l / 2, lo9 - z - 0.6, w / 2, l / 2, -1.5, stone); } // 斜面の低い側は石の土台
-            if (st && st.sb) { M.box(-w / 2 - 1.6, -l / 2 - 1.6, lo9 - z - 0.5, w / 2 + 1.6, l / 2 + 1.6, -0.08, [136, 132, 124, 255]); } // 石積み・敷石
-            M.house(w, l, 0, wallH, roof, wall, over, rise, false);
-            if (st && st.tr) { var X = w / 2 + over + 0.04, Y = l / 2 + over, H0 = wallH - rise / (l / 2) * over, top = wallH + rise, tc = [st.tr[0], st.tr[1], st.tr[2], 255]; [-1, 1].forEach(function (sx) { [-1, 1].forEach(function (sy) { M.quad([sx * X, sy * Y, H0], [sx * X, 0, top + 0.05], [sx * X, 0, top - 0.45], [sx * X, sy * Y, H0 - 0.45], tc, Y, 0.4); }); M.box(sx * X - 0.06, -0.12, wallH * 0.35, sx * X + 0.06, 0.12, top - 0.5, tc); }); } // 白い破風板と妻の柱（燕山荘）
-            prim = M.prim(bla, blo, z, t);
-          } else { // L字など：輪郭どおりの壁にゆるい屋根
-            var cx = 0, cy = 0; P.forEach(function (p) { cx += p[0]; cy += p[1]; }); cx /= P.length; cy /= P.length; var Q = P.map(function (p) { return [p[0] - cx, p[1] - cy]; });
-            if (z - lo9 > 1.0) { M.prism(Q, lo9 - z - 0.6, -1.5, stone, stone, 0); }
-            M.prism(Q, 0, wallH, wall, roof, rs === 'flat' ? 0.25 : rs === 'steep' ? 1.8 : 0.9);
+            if (z - lo9 > 1.0) { G.box(-w / 2, -l / 2, lo9 - z - 0.6, w / 2, l / 2, -1.5, stone); } // 斜面の低い側は石の土台
+            if (st && st.sb) { G.box(-w / 2 - 1.6, -l / 2 - 1.6, lo9 - z - 0.5, w / 2 + 1.6, l / 2 + 1.6, -0.08, [136, 132, 124, 255]); } // 石積み・敷石
+            G.house(w, l, 0, wallH, roof, wall, over, rise, false);
+            if (st && st.tr) { var X = w / 2 + over + 0.04, Y = l / 2 + over, H0 = wallH - rise / (l / 2) * over, top = wallH + rise, tc = [st.tr[0], st.tr[1], st.tr[2], 255]; [-1, 1].forEach(function (sx) { [-1, 1].forEach(function (sy) { G.quad([sx * X, sy * Y, H0], [sx * X, 0, top + 0.05], [sx * X, 0, top - 0.45], [sx * X, sy * Y, H0 - 0.45], tc, Y, 0.4); }); G.box(sx * X - 0.06, -0.12, wallH * 0.35, sx * X + 0.06, 0.12, top - 0.5, tc); }); } // 白い破風板と妻の柱（燕山荘）
+          };
+          if (rect) { // 長方形に近い棟：表の屋根の形で
+            gable(M, w, l); prim = M.prim(bla, blo, z, t);
+          } else { // L字・T字など：大きい長方形から切り分けて、棟ごとに切妻にする（つなぎ目は屋根が交わる）
+            var ct = Math.cos(t), st9 = Math.sin(t), Q = P.map(function (p) { var x = p[0] - ox, y = p[1] - oy; return [x * ct + y * st9, -x * st9 + y * ct]; }), parts = rectParts(Q, ar);
+            if (parts.length) { parts.forEach(function (r) { var G = new Mesh(), lg = r[2] >= r[3]; gable(G, lg ? r[2] : r[3], lg ? r[3] : r[2]); M.addT(G, r[0], r[1], lg ? 0 : Math.PI / 2); }); prim = M.prim(bla, blo, z, t); }
+            else {
+            var cx = 0, cy = 0; P.forEach(function (p) { cx += p[0]; cy += p[1]; }); cx /= P.length; cy /= P.length; var Q2 = P.map(function (p) { return [p[0] - cx, p[1] - cy]; });
+            if (z - lo9 > 1.0) { M.prism(Q2, lo9 - z - 0.6, -1.5, stone, stone, 0); }
+            M.prism(Q2, 0, wallH, wall, roof, rs === 'flat' ? 0.25 : rs === 'steep' ? 1.8 : 0.9);
             bla = la + cy / 111320; blo = lo + cx / (111320 * ck); prim = M.prim(bla, blo, z, 0);
+            }
           }
           var bp = mine.add(prim); bp.seat = [blo * rad, bla * rad, H((blo - lo) * 111320 * ck, (bla - la) * 111320) - 0.1];
         });
       });
-      if (nm) { var en = viewer.entities.add({ position: C.Cartesian3.fromDegrees(lo, la, zc0 + 14), label: { text: nm, font: '700 13px "Zen Kaku Gothic New",sans-serif', fillColor: C.Color.WHITE, outlineColor: C.Color.fromCssColorString('#7a3d06'), outlineWidth: 4, style: C.LabelStyle.FILL_AND_OUTLINE, distanceDisplayCondition: new C.DistanceDisplayCondition(0, 2600), scaleByDistance: new C.NearFarScalar(300, 1, 2500, 0.75) } }); townLab.push(en); en.show = $('b-name').getAttribute('aria-pressed') === 'true'; }
+      if (nm) { var en = viewer.entities.add({ position: C.Cartesian3.fromDegrees(lo, la, zc0 + 8 + ((st && st.lv) || 2) * 2.75 + (st && st.rs === 'steep' ? 8 : 4)), label: { text: nm, font: '700 13px "Zen Kaku Gothic New",sans-serif', fillColor: C.Color.WHITE, outlineColor: C.Color.fromCssColorString('#7a3d06'), outlineWidth: 4, style: C.LabelStyle.FILL_AND_OUTLINE, distanceDisplayCondition: new C.DistanceDisplayCondition(0, 2600), scaleByDistance: new C.NearFarScalar(300, 1, 2500, 0.75) } }); townLab.push(en); en.show = $('b-name').getAttribute('aria-pressed') === 'true'; }
     }).catch(function (e) { console.error('hut', e); });
   }
   function placeFor(m, kind, text) { // 文に名前が出る建物。無ければ山頂にいちばん近いもの（神社は600m以内）
@@ -1485,7 +1511,7 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
   function view(la, lo, h, hd, pt) {
     if (window.__dry) { window.__dry.push([la, lo, h - gh(la, lo, h - 100), hd]); return; } // 道筋の下調べ：地面からの高さと向きだけ記録する
     var nr9 = T.l[T.i].k === 'flower' ? 0.03 : 0.5; if (viewer.camera.frustum.near !== nr9) { viewer.camera.frustum.near = nr9; }
-    if (!T.cam) { T.cam = h; } T.cam += (h - T.cam) * (Math.abs(zoom - 1) > 0.02 || pts.size ? 0.3 : 0.06); if (T.cam < h - 4) { T.cam = h - 4; } if (SKY[T.l[T.i].k]) { pt = skyPt(la, lo, T.cam, hd, pt); } // カメラが目標より下にずれると斜面すれすれを通り、画面が地面で埋まった（前は60mまで下がれた）
+    if (!T.cam) { T.cam = h; } T.cam += (h - T.cam) * (Math.abs(zoom - 1) > 0.02 || pts.size ? 0.3 : 0.06); if (T.cam < h - 4) { T.cam = h - 4; } if (SKY[T.l[T.i].k]) { var pt0 = pt; pt = skyPt(la, lo, T.cam, hd, pt); if (T.l[T.i].k === 'build') { var fr7 = viewer.camera.frustum, vf7 = fr7.aspectRatio <= 1 ? fr7.fov : 2 * Math.atan(Math.tan(fr7.fov / 2) / fr7.aspectRatio); pt = Math.min(pt, pt0 + vf7 * 0.22); } } // 建物の場面は、空を入れても建物が画面の下に外れないところまで // カメラが目標より下にずれると斜面すれすれを通り、画面が地面で埋まった（前は60mまで下がれた）
     var now = performance.now(), k9 = T.l[T.i].k, air = k9 !== 'top' && k9 !== 'dawn' && k9 !== 'flower'; if (T.lv) { var dh = Math.atan2(Math.sin(hd - T.lv[0]), Math.cos(hd - T.lv[0])), dtt = (now - T.lv[1]) / 1000; if (dtt > 0.001 && dtt < 0.25) { T.roll = (T.roll || 0) + ((air ? Math.max(-0.05, Math.min(0.05, -dh / dtt * 0.14)) : 0) - (T.roll || 0)) * 0.05; } } else { T.roll = 0; } T.lv = [hd, now];
     var fl = air ? 1 : 0.3; viewer.camera.setView({ destination: C.Cartesian3.fromDegrees(lo, la, T.cam), orientation: { heading: hd + Math.sin(now * 0.00053) * 0.004 * fl, pitch: pt + look.p + Math.sin(now * 0.00071 + 1) * 0.004 * fl, roll: T.roll || 0 } });
   }
