@@ -424,6 +424,12 @@ def extra_faq(mt):
         else:
             out.append({"question": q, "answer": f"近くに「{o['name']}」があります（登山口・駐車場の近くの温泉・サウナの目安）。"
                                                  "営業日・料金・日帰り入浴ができるかは、施設の公式情報で確かめてください。"})
+    elif a.get("onsenNearby") and "温泉" not in have:
+        nb = a["onsenNearby"]
+        names = "、".join(f"「{x['name']}」（約{x['km']:g}km" + (f"・{x['station']['name']}から歩いて15分以内" if x.get("station") else "") + "）" for x in nb)
+        out.append({"question": f"{name}の下山後に寄れる温泉は？",
+                    "answer": f"駐車場から直線で10km以内に、{names}などの日帰り温泉があります（日帰り入浴ができることを公式の案内で確かめた施設。距離は直線です）。"
+                              "休館日・料金は行く前に施設の案内で確かめてください。"})
     v = views.get(mt["id"])
     if v and "冬" not in have.replace("冬山", ""):
         # 同じ装備が続く月はまとめる（12〜2月は軽アイゼン等、など）
@@ -869,6 +875,23 @@ ROUTE_TRAIN_ICON = ('<span class="rl-train" role="img" aria-label="電車・バ�
                     '<rect x="9" y="9.5" width="3" height="3" fill="#eef2e6"/>'
                     '<line x1="1" y1="19.5" x2="21" y2="19.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>')
 
+# 近くの日帰り温泉の電車の印（2026-12-07。運営者の指示「駅から徒歩15分以内の温泉には電車マーク」。build_onsen_near.py の station）
+ONSEN_TRAIN_ICON = ROUTE_TRAIN_ICON.replace('class="rl-train"', 'class="onsen-train"').replace(
+    'aria-label="電車・バスで行けるコース"', 'aria-label="駅から歩いて15分以内"').replace("width:22px;height:22px", "width:20px;height:20px")
+ONSEN_TRAIN_NOTE = "電車の印は、駅から歩いて15分以内の目安（駅から直線1km以内）です。"
+
+
+def onsen_nearby_html(x, bold=False):
+    nm = f"<b>{esc(x['name'])}</b>" if bold else esc(x["name"])
+    st = x.get("station")
+    icon = ONSEN_TRAIN_ICON if st else ""
+    extra = f"・{esc(st['name'])}から歩いて15分以内" if st else ""
+    season = f"。{esc(x['season'])}" if x.get("season") else ""
+    link = (f'　<a href="{esc(x["url"])}" target="_blank" rel="noopener" style="color:#3a5828;font-weight:700">案内</a>'
+            if x.get("url") else "")
+    return f"{nm}{icon}（駐車場から直線で約{x['km']:g}km{extra}{season}）{link}"
+
+
 
 # コースの種類（routes[].courseType。2026-11-10〜。運営者の指示）。時間などの印の先頭に出す
 COURSE_TYPE = {
@@ -1238,8 +1261,23 @@ def amenities_block(mt):
         else:
             credit = "（施設の位置 © OpenStreetMap contributors）" if o.get("osm") else ""
             lines.append(f"下山後に寄れそうな温泉の目安です。営業日・料金は施設の公式情報で確かめてください{credit}")
+        nb = a.get("onsenNearby") or []
+        if nb:
+            lines.append("ほかに近い日帰り温泉：" + "、".join(onsen_nearby_html(x) for x in nb))
+            if any(x.get("station") for x in nb):
+                lines.append(ONSEN_TRAIN_NOTE)
         parts.append(f'<details class="ym-amenity"><summary {sum_st}>{name}の下山後の日帰り温泉</summary>'
                      f'<p style="margin:0 0 10px;font-size:13px;line-height:1.8;color:#4a4238">{"<br>".join(lines)}</p></details>')
+    elif a.get("onsenNearby"):
+        # 2026-12-07：近く（駐車場から直線10km以内）の日帰り温泉の一覧だけがある山にも欄を出す
+        nb = a["onsenNearby"]
+        rows = "<br>".join(onsen_nearby_html(x, True) for x in nb)
+        if any(x.get("station") for x in nb):
+            rows += "<br>" + ONSEN_TRAIN_NOTE
+        parts.append(f'<details class="ym-amenity"><summary {sum_st}>{name}の下山後の日帰り温泉</summary>'
+                     f'<p style="margin:0 0 10px;font-size:13px;line-height:1.8;color:#4a4238">{rows}<br>'
+                     '日帰り入浴ができることを公式の案内で確かめた温泉です（2026年12月）。距離は直線で、道のりはもっと長くなります。休館日・料金は行く前に施設の案内で確かめてください'
+                     '（施設の位置 © OpenStreetMap contributors）</p></details>')
     return f'<div class="card" id="sec-amenities"><h2>{name}の山小屋・温泉</h2>{"".join(parts)}</div>'
 
 

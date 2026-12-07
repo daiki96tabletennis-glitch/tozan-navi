@@ -197,7 +197,7 @@ def build():
     dia = {x['m']['id']: x for x in GW.diamond_list(Mby, SC, W)}
     views = {x['id']: x for x in W['views']['mountains']}
     road = json.load(open(os.path.join(ROOT, 'data', 'winter_road.json'), encoding='utf-8'))['mountains']
-    near_onsen = json.load(open(os.path.join(ROOT, 'data', 'onsen_near_mountains.json'), encoding='utf-8'))['mountains']
+    amen_onsen = json.load(open(os.path.join(ROOT, 'data', 'mountain_amenities.json'), encoding='utf-8'))['mountains']
     onsen = {}
     for p in ON['plans']:
         onsen.setdefault(p['id'], []).extend(f['name'] for f in p.get('facilities') or [])
@@ -284,8 +284,10 @@ def build():
             item['road'] = {'e': rd.get('elev'), 'nt': {k: v for k, v in rd['normal'].items() if str(k) in g}}
             if rd.get('note'):
                 item['road']['note'] = rd['note']
-        if mid in near_onsen:
-            item['onsenNear'] = near_onsen[mid].get('near') or True
+        # 温泉はページと同じもの（mountain_amenities.json＝公式で日帰り入浴を確かめた施設だけ。2026-12-07）
+        am = amen_onsen.get(mid) or {}
+        if am.get('onsen') or am.get('onsenNearby'):
+            item['onsenNear'] = (am.get('onsen') or {}).get('name') or am['onsenNearby'][0]['name']
         if ICE.search(text_all):
             item['iceText'] = True
         if v:

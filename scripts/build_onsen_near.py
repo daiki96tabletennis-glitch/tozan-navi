@@ -40,6 +40,19 @@ NAME_CHECKED = {
     'shirasunayama': '応徳温泉 くつろぎの湯（道の駅六合の隣）',
 }
 ARTICLE_KM = 5.0
+# 山ページの「近くの日帰り温泉」に出す一覧（2026-12-07。運営者の指示「近くの温泉の表示を増やして」）。
+# 絞り込み「温泉あり」・冬の診断の判定（mountains）には使わず、別の nearby に書く。駐車場から直線10km以内・3か所まで・近い順。
+# 名前に湯・温泉・鉱泉・サウナ・スパ・風呂の無い施設（宿・食堂の名前だけのもの）と、歩いてしか行けない山小屋の温泉は出さない
+NEARBY_KM = 10.0
+NEARBY_MAX = 3
+# 駅から歩いて15分以内の温泉に電車の印（2026-12-07。運営者の指示）。徒歩15分＝道のり約1.2km（80m/分）を、直線1.0km以内で見る（道は直線より長いので控えめ）。
+# 駅は OpenStreetMap の railway=station / halt（キャッシュ .claude/osm_stations.json）。ケーブルカー・ロープウェイ・観光トロッコの駅は除く
+STATION_CACHE = os.path.join(ROOT, '.claude', 'osm_stations.json')
+STATION_QUERY = '[out:json][timeout:240];node["railway"~"^(station|halt)$"](34.6,136.4,38.6,141.2);out;'
+STATION_KM = 1.0
+STATION_NG = {'宮脇', 'とうげのゆ', 'まるやま'}  # 筑波山ケーブルカー・碓氷峠のトロッコ
+NEARBY_NAME = re.compile(r'湯|温泉|鉱泉|サウナ|[Ss]auna|スパ|[Ss]pa|風呂')
+NEARBY_NG = re.compile(r'^三条の湯$|^温泉小屋$|高天原|阿曽原|貸切|サウナ|[Ss]auna|SAUNA|プライベート|[Pp]rivate|予約|個室|テント')
 ONSEN_NAME = re.compile(r'([^\s→（）()、・「」>\-\[\]〜～：:]{1,8}温泉)')
 
 
@@ -52,7 +65,7 @@ def fetch():
     return d
 
 
-def facilities(d):
+def facilities(d, bath_only=False):
     out = []
     for e in d['elements']:
         t = e.get('tags') or {}
@@ -65,6 +78,9 @@ def facilities(d):
             continue
         ok = (t.get('bath:type') in ('onsen', 'hot_spring') or re.search(r'温泉|鉱泉|の湯|ゆ〜|の郷', name)
               or t.get('leisure') == 'sauna' or t.get('amenity') == 'sauna')
+        if bath_only and (t.get('amenity') != 'public_bath' or NEARBY_NG.search(name)):
+            # 近くの温泉の一覧はお風呂（public_bath）だけ。サウナだけの施設・予約制・プライベートサウナは出さない（2026-12-07。運営者の指示）
+            continue
         if ok:
             out.append((lat, lng, name.split(';')[-1].strip()))
     return out
@@ -107,7 +123,50 @@ def name_hits(m):
     return found
 
 
-def build(osm):
+def stations(fetch_new):
+    if fetch_new or not os.path.exists(STATION_CACHE):
+        r = subprocess.run(['curl', '-s', '-A', 'yamatch-site-builder/1.0', '--data-urlencode', 'data=' + STATION_QUERY,
+                            'https://overpass-api.de/api/interpreter'], capture_output=True)
+        d = json.loads(r.stdout.decode('utf-8'))
+        json.dump(d, open(STATION_CACHE, 'w', encoding='utf-8'), ensure_ascii=False)
+    d = json.load(open(STATION_CACHE, encoding='utf-8'))
+    return [(e['lat'], e['lon'], e['tags']['name']) for e in d['elements']
+            if (e.get('tags') or {}).get('name') and e['tags'].get('station') not in ('funicular', 'aerialway')
+            and e['tags']['name'] not in STATION_NG]
+
+
+def near_station(p, S):
+    best = min(((dist(p, (s[0], s[1])), s[2]) for s in S), default=None)
+    if best and best[0] <= STATION_KM:
+        return {'name': re.sub(r'駅$', '', best[1]) + '駅', 'm': int(round(best[0] * 1000, -1))}
+    return None
+
+
+CHECKED = json.load(open(os.path.join(ROOT, 'data', 'onsen_nearby_checked.json'), encoding='utf-8'))['facilities']
+
+
+def nearby(c, F, S):
+    # 公式で日帰り入浴を確かめた施設（data/onsen_nearby_checked.json）だけ出す（2026-12-07）
+    out, seen = [], set()
+    for d, n, p in sorted((dist(c, (f[0], f[1])), f[2], (f[0], f[1])) for f in F):
+        if d > NEARBY_KM or len(out) >= NEARBY_MAX:
+            break
+        n = re.sub(r'（(受付|浴槽施設)）', '', re.sub(r'\s*[；;]\s*', ' ', n)).strip()
+        if not NEARBY_NAME.search(n) or NEARBY_NG.search(n) or n in seen or n not in CHECKED\
+                or dist(p, (CHECKED[n]['lat'], CHECKED[n]['lng'])) > 3.0:
+            continue
+        seen.add(n)
+        x = {'name': n, 'km': round(d, 1), 'url': CHECKED[n]['url']}
+        if CHECKED[n].get('season'):
+            x['season'] = CHECKED[n]['season']
+        st = near_station(p, S)
+        if st:
+            x['station'] = st
+        out.append(x)
+    return out
+
+
+def build(osm, S):
     M = json.load(open(os.path.join(ROOT, 'data', 'mountains.json'), encoding='utf-8'))
     ON = json.load(open(os.path.join(ROOT, 'data', 'onsen_sauna.json'), encoding='utf-8'))
     SA = json.load(open(os.path.join(ROOT, 'data', 'saunachelin_hiking.json'), encoding='utf-8'))
@@ -127,7 +186,8 @@ def build(osm):
         if s.get('lat') and s.get('lng'):
             anchors.append(((s['lat'], s['lng']), None, s['name']))
     F = facilities(osm)
-    out = {}
+    FB = facilities(osm, bath_only=True)
+    out, near_all = {}, {}
     for m in M:
         why, near = [], None
         if m['id'] in art:
@@ -135,6 +195,9 @@ def build(osm):
             near = art[m['id']][0]
         c = coords(m)
         if c:
+            nb = nearby(c, FB, S)
+            if nb:
+                near_all[m['id']] = nb
             best = min(((dist(c, (f[0], f[1])), f[2]) for f in F), default=None)
             if best and best[0] <= OSM_KM:
                 why.append('osm')
@@ -156,7 +219,8 @@ def build(osm):
             out[m['id']] = {'name': m['name'], 'why': why, 'near': near}
     return {'_note': 'scripts/build_onsen_near.py が作る（手で編集しない）。下山後に寄れそうな温泉・サウナがある山（ざっくりの目安。営業期間・料金は未確認）。'
                      '近い施設の一部は © OpenStreetMap contributors（ODbL）',
-            'mountains': out}
+            'mountains': out,
+            'nearby': near_all}
 
 
 def main():
@@ -164,14 +228,14 @@ def main():
         osm = fetch()
     else:
         osm = json.load(open(CACHE, encoding='utf-8'))
-    d = build(osm)
+    d = build(osm, stations('--fetch' in sys.argv))
     s = json.dumps(d, ensure_ascii=False, indent=1) + '\n'
     open(OUT, 'w', encoding='utf-8').write(s)
     cnt = {}
     for v in d['mountains'].values():
         for w in v['why']:
             cnt[w] = cnt.get(w, 0) + 1
-    print('書いた：data/onsen_near_mountains.json（%d山）' % len(d['mountains']), cnt)
+    print('書いた：data/onsen_near_mountains.json（%d山）' % len(d['mountains']), cnt, '近くの温泉の一覧 %d山' % len(d['nearby']))
 
 
 if __name__ == '__main__':

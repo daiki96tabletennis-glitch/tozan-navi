@@ -1251,7 +1251,7 @@ function App() {
       const matchCat = categoryFilter === "すべて" || m.category === categoryFilter;
       const matchDayTrip = !dayTripOnly || isDayTrip(m);
       const amenity = ymAmenities[m.id] || {};
-      const matchAmenity = (!onsenOnly || !!amenity.onsen) && (!hutOnly || !!amenity.huts);
+      const matchAmenity = (!onsenOnly || !!amenity.onsen || !!amenity.onsenNearby) && (!hutOnly || !!amenity.huts);
       const matchTrainOnly = !trainOnly || !!m.trainAccess;
       // 車で6時間を超える山も一覧から隠さない（以前は出発地によって最大10山が消えていた）。6時間の上限は絞り込み「6時間以内」で選べる
       const matchDriveTime = !driveTimeFilter || getDriveTime(m) <= driveTimeFilter;
