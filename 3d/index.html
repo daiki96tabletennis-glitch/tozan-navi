@@ -217,7 +217,7 @@
     getTileDataAvailable: function (x, y, L) { return L <= 19; }, loadTileDataAvailability: function () { return undefined; },
     requestTileGeometry: function (x, y, L) { if (busy >= 18) { return undefined; } busy++; return build(x, y, L).then(function (d) { busy--; return d; }, function (e) { busy--; throw e; }); } };
   /* ================= 写真：縮尺で違う色をそろえ、拡大したときは細かい模様を足す ================= */
-  function img(z, x, y) { return fetch(B + 'seamlessphoto/' + z + '/' + x + '/' + y + '.jpg').then(function (r) { if (!r.ok) { throw new Error('photo'); } return r.blob(); }).then(function (b) { return createImageBitmap(b); }); }
+  function img(z, x, y) { return fetch(B + 'seamlessphoto/' + z + '/' + x + '/' + y + '.jpg').then(function (r) { if (!r.ok) { throw new Error(r.status === 404 ? 'none' : 'photo'); } return r.blob(); }).then(function (b) { return createImageBitmap(b); }); }
   var big = lru(120, function (k) { var p = k.split('/'); return img(+p[0], +p[1], +p[2]).catch(function () { return null; }); });
   var noise = (function () { // 地面の細かい模様（明るさのむら）
     var c = canvas(256), x = c.getContext('2d'), d = x.createImageData(256, 256), i, o, s, t = new Float32Array(65536), seed = 7, rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -259,7 +259,7 @@
     if (!o) { return; } var x = c.getContext('2d', { willReadFrequently: true }), im = x.getImageData(px, py, size, size), d = im.data, i, j, q, B = 8, n = size / B, gx, gy, G = [];
     var gA = function (arr, x, y) { var ix = Math.max(0, Math.min(30, Math.floor(x))), iy = Math.max(0, Math.min(30, Math.floor(y))), fx = Math.max(0, Math.min(1, x - ix)), fy = Math.max(0, Math.min(1, y - iy)); return (arr[iy * 32 + ix] * (1 - fx) + arr[iy * 32 + ix + 1] * fx) * (1 - fy) + (arr[iy * 32 + 32 + ix] * (1 - fx) + arr[iy * 32 + 33 + ix] * fx) * fy; };
     for (gy = 0; gy <= n; gy++) { for (gx = 0; gx <= n; gx++) { var a = [0, 0, 0, 0, 0, 0], ux = (u0 + gx / n * du) * 32 - 0.5, vy = (v0 + gy / n * du) * 32 - 0.5; for (q = 0; q < 3; q++) { a[q] = Math.exp(Math.max(-1.6, Math.min(1.1, gridAt(o, ux, vy, q)))); } if (o.al) { a[3] = gA(o.al, ux, vy); a[4] = gA(o.gw, ux, vy); a[5] = gA(o.rk, ux, vy); } G.push(a); } }
-    for (j = 0; j < size; j++) { gy = (j / B) | 0; var fy = (j + 0.5) / B - gy; for (i = 0; i < size; i++) { gx = (i / B) | 0; var fx = (i + 0.5) / B - gx, A = G[gy * (n + 1) + gx], D = G[gy * (n + 1) + gx + 1], E = G[(gy + 1) * (n + 1) + gx], F = G[(gy + 1) * (n + 1) + gx + 1], k = (j * size + i) * 4; for (q = 0; q < 3; q++) { d[k + q] = d[k + q] * ((A[q] * (1 - fx) + D[q] * fx) * (1 - fy) + (E[q] * (1 - fx) + F[q] * fx) * fy); }
+    for (j = 0; j < size; j++) { gy = (j / B) | 0; var fy = (j + 0.5) / B - gy; for (i = 0; i < size; i++) { gx = (i / B) | 0; var fx = (i + 0.5) / B - gx, A = G[gy * (n + 1) + gx], D = G[gy * (n + 1) + gx + 1], E = G[(gy + 1) * (n + 1) + gx], F = G[(gy + 1) * (n + 1) + gx + 1], k = (j * size + i) * 4; if (d[k + 2] > d[k] * 1.15 && d[k + 2] > d[k + 1] && d[k + 3] > 200 && 0.3 * d[k] + 0.59 * d[k + 1] + 0.11 * d[k + 2] < 170) { continue; } /* 海・湖の青い所は、陸の夏の色へ寄せる補正を通さない（鋸山の海が灰色の板に見えた。2026-12-07） */ for (q = 0; q < 3; q++) { d[k + q] = d[k + q] * ((A[q] * (1 - fx) + D[q] * fx) * (1 - fy) + (E[q] * (1 - fx) + F[q] * fx) * fy); }
       var aw = (A[3] * (1 - fx) + D[3] * fx) * (1 - fy) + (E[3] * (1 - fx) + F[3] * fx) * fy, gwv = (A[4] * (1 - fx) + D[4] * fx) * (1 - fy) + (E[4] * (1 - fx) + F[4] * fx) * fy, rkv = (A[5] * (1 - fx) + D[5] * fx) * (1 - fy) + (E[5] * (1 - fx) + F[5] * fx) * fy;
       if (aw > 0.02 || gwv > 0.02) { // 森林限界より上：ハイマツは濃い緑に、砂・岩は明るく（写真で見た稜線の白と緑の差）
         var ka0 = Math.min(1, aw + gwv), lS = 0.3 * d[k] + 0.59 * d[k + 1] + 0.11 * d[k + 2], shd = Math.max(0, Math.min(1, (88 + 28 * gwv - lS) / 62)) * ka0; if (shd > 0) { var up = 1 + (1.5 + 0.9 * gwv) * shd; d[k] *= up * (1 + 0.12 * shd); d[k + 1] *= up; d[k + 2] *= up * (1 - 0.22 * shd); var mS = 0.3 * d[k] + 0.59 * d[k + 1] + 0.11 * d[k + 2], kS = Math.min(1, 1.6 * shd); d[k] += (mS * 1.04 - d[k]) * kS; d[k + 1] += (mS - d[k + 1]) * kS; d[k + 2] += (mS * 0.94 - d[k + 2]) * kS; } // 航空写真に写った山の影（午後の写真で東の斜面が真っ暗）を起こす。影は3Dの光で付けるため
@@ -270,13 +270,35 @@
     } }
     x.putImageData(im, px, py);
   }
+  function clearBlack(c, px, py, size) { // 海の上の航空写真の、データの無い真っ黒な所を透明にする（黒が5%以上の画像だけ。陸の影は残す）
+    var x = c.getContext('2d', { willReadFrequently: true }), im = x.getImageData(px, py, size, size), d = im.data, i, nb = 0;
+    for (i = 0; i < d.length; i += 4) { if (d[i] < 12 && d[i + 1] < 12 && d[i + 2] < 12) { nb++; } }
+    if (nb < d.length / 4 * 0.05) { return 0; }
+    for (i = 0; i < d.length; i += 4) { if (d[i] < 12 && d[i + 1] < 12 && d[i + 2] < 12) { d[i + 3] = 0; } }
+    x.putImageData(im, px, py); return nb;
+  }
+  function seaUnder(c, L, x, y) { // 透明にした所の下に、z13 の写真（沖まで写っている）を、航空写真の海の色に合わせて敷く。四角い色の境が出ないように（2026-12-07）
+    var n = Math.pow(2, L - 13), X = Math.floor(x / n), Y = Math.floor(y / n), w = 256 / n, g = c.getContext('2d', { willReadFrequently: true });
+    return big('13/' + X + '/' + Y).then(function (b) {
+      var t = canvas(256), tx = t.getContext('2d', { willReadFrequently: true }); tx.fillStyle = '#2e5060'; tx.fillRect(0, 0, 256, 256);
+      if (b) {
+        tx.imageSmoothingQuality = 'high'; tx.drawImage(b, (x - X * n) * w, (y - Y * n) * w, w, w, 0, 0, 256, 256);
+        var A = g.getImageData(0, 0, 256, 256).data, T = tx.getImageData(0, 0, 256, 256), d = T.data, i, k = 0, sa = [0, 0, 0], sb = [0, 0, 0], off = [67, 42, 20]; // 東京湾で測った z14 と z13 の海の色の差
+        for (i = 0; i < A.length; i += 16) { if (A[i + 3] > 200 && A[i + 2] >= A[i] && d[i + 2] > d[i] + 20) { k++; sa[0] += A[i]; sa[1] += A[i + 1]; sa[2] += A[i + 2]; sb[0] += d[i]; sb[1] += d[i + 1]; sb[2] += d[i + 2]; } }
+        if (k > 150) { off = [0, 1, 2].map(function (q) { return Math.max(-20, Math.min(100, (sa[q] - sb[q]) / k)); }); } // 同じ画像に海の写真があれば、その色に合わせる
+        for (i = 0; i < d.length; i += 4) { d[i] += off[0]; d[i + 1] += off[1]; d[i + 2] += off[2]; }
+        tx.putImageData(T, 0, 0);
+      }
+      g.globalCompositeOperation = 'destination-over'; g.drawImage(t, 0, 0); g.globalCompositeOperation = 'source-over'; return c;
+    });
+  }
   function even(c, L, x, y) { // L>=14 の写真
     var k = L - 14, n = Math.pow(2, k), X = Math.floor(x / n), Y = Math.floor(y / n); return fld(X + '/' + Y).then(function (o) { evenPart(c, 0, 0, 256, o, x / n - X, y / n - Y, 1 / n); return c; });
   }
   function tone(c, lv) {
-    var x = c.getContext('2d'), im = x.getImageData(0, 0, c.width, c.height), d = im.data, i, r, g, b, l, far = lv <= 8, mid = lv > 8 && lv < 13;
+    var x = c.getContext('2d'), im = x.getImageData(0, 0, c.width, c.height), d = im.data, i, r, g, b, l, far = lv <= 8, mid = lv > 8 && lv < 13; var nb = 0; for (i = 0; i < d.length; i += 64) { if (d[i] < 12 && d[i + 1] < 12 && d[i + 2] < 12) { nb++; } } var blk = nb > d.length / 64 * 0.05; // 海の上の航空写真（z14〜）はデータの無い所が真っ黒。黒の多い画像だけ海の色に置き換える（陸の影は残す）
     for (i = 0; i < d.length; i += 4) {
-      r = d[i]; g = d[i + 1]; b = d[i + 2]; l = 0.3 * r + 0.59 * g + 0.11 * b;
+      r = d[i]; g = d[i + 1]; b = d[i + 2]; if (blk && r < 12 && g < 12 && b < 12) { d[i] = 46; d[i + 1] = 80; d[i + 2] = 96; continue; } /* 沖の海で写真の中が真っ黒（データなし）の所は海の色に（鋸山で黒い帯。2026-12-07） */ l = 0.3 * r + 0.59 * g + 0.11 * b; if (b > g * 1.03 && b > r * 1.15 && l < 170) { if (lv >= 13) { d[i] = r * 0.62; d[i + 1] = g * 0.8; d[i + 2] = b * 0.86; } continue; } // 海・湖のはっきり青い所は、森の青かぶりを消す処理を通さない（2026-12-07。鋸山で東京湾が緑になった）
       if (lv <= 12) { var wc = Math.max(0, Math.min(1, (l - 165) / 50)) * Math.max(0, 1 - (Math.max(r, g, b) - Math.min(r, g, b)) / 70); r += (104 - r) * wc; g += (112 - g) * wc; b += (86 - b) * wc; if (lv >= 9) { r = Math.max(r, g * 0.72); b = Math.min(b, Math.max(g * 0.80, r * 0.95)); } } // 雲・雪の白、衛星写真の青緑かぶり
       if (far) { r = Math.pow(r / 255, 0.72) * 235; g = Math.pow(g / 255, 0.74) * 225; b = Math.pow(b / 255, 0.76) * 225; l = 0.3 * r + 0.59 * g + 0.11 * b; r = l + (r - l) * 0.75; g = l + (g - l) * 0.75; b = l + (b - l) * 0.75; }
       else if (mid) { r = l + (r - l) * 0.62 + 8; g = l + (g - l) * 0.62 + 2; b = l + (b - l) * 0.62 - 2; }
@@ -299,23 +321,25 @@
   prov.requestImage = function (x, y, L) {
     if (pbusy >= 18) { return undefined; } pbusy++;
     var c = canvas(256), g = c.getContext('2d', { willReadFrequently: true }), job;
+    if (L < 13) { g.fillStyle = '#2e5060'; g.fillRect(0, 0, 256, 256); } // 写真の欠けた所（沖の海など）は海の色で下塗り（黒い筋になっていた。2026-12-07）
     if (L > 18) {
       var s = Math.pow(2, L - 18), px = Math.floor(x / s), py = Math.floor(y / s), w = 256 / s;
       job = big('18/' + px + '/' + py).then(function (b) {
         if (!b) { throw new Error('photo'); }
-        g.imageSmoothingQuality = 'high'; g.drawImage(b, (x % s) * w, (y % s) * w, w, w, 0, 0, 256, 256); return even(c, L, x, y); }).then(function () { tone(c, 18);
+        g.imageSmoothingQuality = 'high'; g.drawImage(b, (x % s) * w, (y % s) * w, w, w, 0, 0, 256, 256); return (clearBlack(c, 0, 0, 256) ? seaUnder(c, L, x, y) : Promise.resolve(c)).then(function () { return even(c, L, x, y); }); }).then(function () { tone(c, 18);
         g.globalCompositeOperation = 'overlay'; g.globalAlpha = L === 19 ? 0.55 : 0.8; g.drawImage(noise, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; return c;
       });
     } else if (L === 13) { // 13以下は衛星写真で色が違うので、13は14の航空写真から作る
       job = Promise.all([0, 1, 2, 3].map(function (i) { return Promise.all([big('14/' + (x * 2 + (i & 1)) + '/' + (y * 2 + (i >> 1))), fld((x * 2 + (i & 1)) + '/' + (y * 2 + (i >> 1)))]); })).then(function (b2) {
         var a = b2.map(function (q) { return q[0]; });
         if (!a.some(Boolean)) { return img(13, x, y).then(function (b) { g.drawImage(b, 0, 0); return tone(c, 12); }); }
-        a.forEach(function (b, i) { if (b) { g.drawImage(b, (i & 1) * 128, (i >> 1) * 128, 128, 128); evenPart(c, (i & 1) * 128, (i >> 1) * 128, 128, b2[i][1], 0, 0, 1); } }); return tone(c, 14);
+        var nb13 = 0; // 海などで z14 が欠けた所は z13 で埋める（黒い筋になっていた）
+        a.forEach(function (b, i) { if (b) { g.drawImage(b, (i & 1) * 128, (i >> 1) * 128, 128, 128); nb13 += clearBlack(c, (i & 1) * 128, (i >> 1) * 128, 128); evenPart(c, (i & 1) * 128, (i >> 1) * 128, 128, b2[i][1], 0, 0, 1); } }); return (nb13 || !a.every(Boolean) ? seaUnder(c, 13, x, y) : Promise.resolve(c)).then(function () { return tone(c, 14); }); // 海などで z14 が欠けた・黒い所は z13 で埋める
       });
     } else if (L >= 7 && L <= 12) {
-      job = big((L - 1) + '/' + (x >> 1) + '/' + (y >> 1)).then(function (b) { if (!b) { throw new Error('photo'); } g.imageSmoothingQuality = 'high'; g.drawImage(b, (x & 1) * 128, (y & 1) * 128, 128, 128, 0, 0, 256, 256); return tone(c, L === 9 ? 8 : L); });
-    } else { job = img(L, x, y).then(function (b) { g.drawImage(b, 0, 0); return L >= 14 ? even(c, L, x, y) : c; }).then(function () { return tone(c, L); }); }
-    return job.then(function (r) { pbusy--; return r; }, function (e) { pbusy--; throw e; });
+      job = big((L - 1) + '/' + (x >> 1) + '/' + (y >> 1)).then(function (b) { if (!b) { throw new Error('none'); } /* 沖の海で写真が無い所は海の色に（黒い帯になっていた） */ g.imageSmoothingQuality = 'high'; g.drawImage(b, (x & 1) * 128, (y & 1) * 128, 128, 128, 0, 0, 256, 256); return tone(c, L === 9 ? 8 : L); });
+    } else { job = img(L, x, y).then(function (b) { g.drawImage(b, 0, 0); if (L < 14) { return c; } return (clearBlack(c, 0, 0, 256) ? seaUnder(c, L, x, y) : Promise.resolve(c)).then(function () { return even(c, L, x, y); }); }).then(function () { return tone(c, L); }); }
+    return job.then(function (r) { pbusy--; return r; }, function (e) { pbusy--; if (e && e.message === 'none') { g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, 256, 256); if (L >= 13) { return seaUnder(c, L, x, y).then(function () { return tone(c, 14); }); } g.fillStyle = '#2e5060'; g.fillRect(0, 0, 256, 256); return c; } throw e; }); // 写真の無い沖の海（404）は海の色に（失敗のままだと黒く抜けた。2026-12-07）
   };
   var viewer = new C.Viewer('v', { terrainProvider: terrain, baseLayer: new C.ImageryLayer(prov), animation: false, timeline: false, baseLayerPicker: false, geocoder: false, homeButton: false, sceneModePicker: false, navigationHelpButton: false, fullscreenButton: false, infoBox: false, selectionIndicator: false, msaaSamples: 1, requestRenderMode: true, maximumRenderTimeChange: Infinity });
   window.__v = viewer;
@@ -325,7 +349,7 @@
   // 名所の岩のまわり（半径260m）だけ、1m間隔の標高まで細かくする
   function fineIn(r) { if (!fineZ) { return false; } for (var k = 0; k < fineZ.length; k++) { var z = fineZ[k]; if (z[0] > r.south - z[2] && z[0] < r.north + z[2] && z[1] > r.west - z[2] * 1.25 && z[1] < r.east + z[2] * 1.25) { return true; } } return false; }
   viewer.useBrowserRecommendedResolution = false; viewer.resolutionScale = Math.min(1, (small ? 1.5 : 1.6) / (window.devicePixelRatio || 1));
-  var SSE0 = small ? 2.6 : 2, FARK = 1.6; gl.maximumScreenSpaceError = SSE0; gl.depthTestAgainstTerrain = true; gl.baseColor = C.Color.fromCssColorString('#4d5a43'); gl.tileCacheSize = 260; gl.loadingDescendantLimit = 24; gl._surface._loadQueueTimeSlice = 10; gl.preloadSiblings = false; gl.preloadAncestors = false;
+  var SSE0 = small ? 2.6 : 2, FARK = 1.6; gl.maximumScreenSpaceError = SSE0; gl.depthTestAgainstTerrain = true; gl.baseColor = C.Color.fromCssColorString('#2e5060'); /* 航空写真の無い海の色（2026-12-07。鋸山で海が濃い緑に見えた） */ gl.tileCacheSize = 260; gl.loadingDescendantLimit = 24; gl._surface._loadQueueTimeSlice = 10; gl.preloadSiblings = false; gl.preloadAncestors = false;
   gl.enableLighting = true; gl.dynamicAtmosphereLighting = true; gl.dynamicAtmosphereLightingFromSun = true; gl.lambertDiffuseMultiplier = 1.75; gl.vertexShadowDarkness = 0.35; gl.lightingFadeOutDistance = 4e7; gl.lightingFadeInDistance = 5e7; gl.nightFadeOutDistance = 4e7; gl.nightFadeInDistance = 5e7;
   gl.material = new C.Material({ fabric: { type: 'YmGround', uniforms: { detail: small ? 0.0 : 1.0, spot: new C.Cartesian4(0, 0, 0, 2420), rk: 0.0, gw: 0.0 }, source: [
     'float ym_h(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}',
@@ -720,7 +744,10 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
         var at = function (d) { for (var k = 1; k < dense.length; k++) { if (acc[k] >= d) { var t = (d - acc[k - 1]) / Math.max(1e-6, acc[k] - acc[k - 1]); return [dense[k - 1][0] + (dense[k][0] - dense[k - 1][0]) * t, dense[k - 1][1] + (dense[k][1] - dense[k - 1][1]) * t, Math.atan2(dense[k][1] - dense[k - 1][1], dense[k][0] - dense[k - 1][0])]; } } var z = dense[dense.length - 1]; return [z[0], z[1], 0]; };
         if (ln[0] === 'f') { // ケーブルカー：砂利の道床・まくら木・2本のレール、車両（階段状の箱）を1両
           for (i = 1; i < dense.length; i++) { var a = dense[i - 1], b = dense[i], dx = b[0] - a[0], dy = b[1] - a[1], Ls2 = Math.hypot(dx, dy) || 1, nx = -dy / Ls2, ny = dx / Ls2, za = Z(a[0], a[1]), zb = Z(b[0], b[1]); M9.q2([a[0] + nx * 1.4, a[1] + ny * 1.4, za + 0.12], [b[0] + nx * 1.4, b[1] + ny * 1.4, zb + 0.12], [b[0] - nx * 1.4, b[1] - ny * 1.4, zb + 0.12], [a[0] - nx * 1.4, a[1] - ny * 1.4, za + 0.12], [104, 98, 90, 0], 2.8, Ls2, [0, 0, 1]); [-0.55, 0.55].forEach(function (r9) { M9.cyl(a[0] + nx * r9, a[1] + ny * r9, za + 0.3, b[0] + nx * r9, b[1] + ny * r9, zb + 0.3, 0.05, 0.05, [120, 116, 112, 255]); }); if (i % 1 === 0) { M9.cyl(a[0] + nx * 0.9, a[1] + ny * 0.9, za + 0.2, a[0] - nx * 0.9, a[1] - ny * 0.9, za + 0.2, 0.08, 0.08, [92, 76, 60, 255]); } }
-          [0.42, 0.58].forEach(function (fr, ci) { var c = at(tot * fr), c2 = at(tot * fr + 9), zc = Z(c[0], c[1]), zc2 = Z(c2[0], c2[1]), sl = (zc2 - zc) / 9, cm = new Mesh(), col = ci ? [62, 128, 82, 255] : [196, 60, 48, 255]; for (var q = 0; q < 3; q++) { var x0 = -4.5 + q * 3, z0 = 0.5 + (x0 + 1.5) * sl; cm.box(x0, -1.25, z0 - 0.2, x0 + 3, 1.25, z0 + 2.9, [226, 222, 212, 255]); cm.box(x0 + 0.05, -1.28, z0 + 1.3, x0 + 2.95, 1.28, z0 + 2.3, [46, 56, 64, 255]); cm.box(x0, -1.3, z0 + 0.2, x0 + 3, 1.3, z0 + 0.8, col); } var ll = LA(c[0], c[1]); mine.add(cm.prim(ll[0], ll[1], H(ll[0], ll[1]), c[2])); }); }
+          [0.42, 0.58].forEach(function (fr, ci) { var c = at(tot * fr), c2 = at(tot * fr + 9), zc = Z(c[0], c[1]), zc2 = Z(c2[0], c2[1]), sl = (zc2 - zc) / 9, cm = new Mesh(), col = ci ? [62, 128, 82, 255] : [196, 60, 48, 255]; for (var q = 0; q < 3; q++) { var x0 = -4.5 + q * 3, z0 = 0.5 + (x0 + 1.5) * sl; // 階段状の客室3つ：下回り・車体・大きな窓・帯・屋根（2026-12-07。上から見ると白い箱だったので、灰色の屋根と屋根の上の機器、前後の窓を足した。形はイメージ）
+            cm.box(x0 + 0.2, -0.95, z0 - 0.75, x0 + 2.8, 0.95, z0 - 0.15, [40, 40, 42, 255]); cm.box(x0, -1.25, z0 - 0.2, x0 + 3, 1.25, z0 + 2.75, [232, 230, 224, 255]); cm.box(x0 + 0.12, -1.28, z0 + 1.05, x0 + 2.88, 1.28, z0 + 2.35, [38, 50, 60, 255]); for (var wq = 0; wq < 3; wq++) { cm.box(x0 + 0.12 + wq * 0.92, -1.3, z0 + 1.05, x0 + 0.2 + wq * 0.92, 1.3, z0 + 2.35, [214, 212, 206, 255]); } cm.box(x0, -1.3, z0 + 0.25, x0 + 3, 1.3, z0 + 0.85, col);
+            cm.box(x0 - 0.04, -1.32, z0 + 2.75, x0 + 3.04, 1.32, z0 + 2.95, [96, 100, 104, 255]); cm.box(x0 + 0.3, -1.05, z0 + 2.95, x0 + 2.7, 1.05, z0 + 3.05, [128, 132, 136, 255]); if (q === 1) { cm.box(x0 + 0.7, -0.5, z0 + 3.05, x0 + 2.3, 0.5, z0 + 3.45, [150, 152, 154, 255]); }
+            if (q === 0 || q === 2) { var xe = q ? x0 + 3.02 : x0 - 0.04, xi = q ? x0 + 2.98 : x0; cm.box(Math.min(xe, xi), -0.95, z0 + 1.0, Math.max(xe, xi) + (q ? 0.02 : 0), 0.95, z0 + 2.4, [38, 50, 60, 255]); cm.box(Math.min(xe, xi), -0.6, z0 + 0.45, Math.max(xe, xi) + (q ? 0.02 : 0), -0.35, z0 + 0.7, [255, 238, 180, 255]); cm.box(Math.min(xe, xi), 0.35, z0 + 0.45, Math.max(xe, xi) + (q ? 0.02 : 0), 0.6, z0 + 0.7, [255, 238, 180, 255]); } } var ll = LA(c[0], c[1]); mine.add(cm.prim(ll[0], ll[1], H(ll[0], ll[1]), c[2])); }); }
         else { // ロープウェイ：駅（端）と OpenStreetMap の途中の点（支柱）に鉄塔、2本のワイヤーと、ゴンドラを2台
           var sup = [[P[0][0], P[0][1], Z(P[0][0], P[0][1]) + 9]]; for (i = 1; i < P.length - 1; i++) { sup.push([P[i][0], P[i][1], Z(P[i][0], P[i][1]) + 20, 1]); } sup.push([P[P.length - 1][0], P[P.length - 1][1], Z(P[P.length - 1][0], P[P.length - 1][1]) + 9]);
           for (i = 1; i < sup.length; i++) { var A9 = sup[i - 1], B9 = sup[i], Sp = Math.hypot(B9[0] - A9[0], B9[1] - A9[1]), ns = Math.max(1, Math.round(Sp / 60)), lo9 = 1e9, ks; for (ks = 1; ks < ns * 4; ks++) { var tt = ks / (ns * 4), zx = A9[2] + (B9[2] - A9[2]) * tt - Sp * 0.035 * 4 * tt * (1 - tt), gz = Z(A9[0] + (B9[0] - A9[0]) * tt, A9[1] + (B9[1] - A9[1]) * tt); lo9 = Math.min(lo9, zx - gz); } if (lo9 < 6) { var lift9 = 6 - lo9; A9[2] += A9[3] ? lift9 : 0; B9[2] += B9[3] ? lift9 : 0; } }
@@ -1371,7 +1398,7 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
   function sunAt(la, lo, hm) { var n = 232, dc = 23.44 * Math.sin(2 * Math.PI * (284 + n) / 365) * rad, p = hm.split(':'), mn = Number(p[0]) * 60 + Number(p[1]) + (lo - 135) * 4 - 3.5, H = (mn / 60 - 12) * 15 * rad, f = la * rad, el = Math.asin(Math.sin(f) * Math.sin(dc) + Math.cos(f) * Math.cos(dc) * Math.cos(H)), az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(f) - Math.tan(dc) * Math.cos(f)) + Math.PI; return [az, el]; }
   function bestTime(hd, m) { // 斜め後ろから横の光（正面から当たる平らな光と、こちら向きの斜面が日陰になる逆光を避ける）
     var b = null; ['06:40', '07:20', '08:00', '08:40', '15:20', '16:00', '16:40'].forEach(function (t) { var q = sunAt(m.la, m.lo, t), d = q[0] - hd, sc9 = Math.abs(Math.sin(d)) - 0.35 * Math.cos(d) - Math.abs(q[1] / rad - 28) / 40; if (!b || sc9 > b[0]) { b = [sc9, t]; } }); return b[1]; }
-  var LIT = { far: 1, climb: 1, ridge: 1, rock: 1, flat: 1, crater: 1, spot: 1, close: 1, build: 1, chain: 1 }, FOVK = { hero: 0.87, far: 0.6, climb: 0.82, spot: 0.86, crater: 0.86, rock: 0.9, ridge: 1.05 };
+  var LIT = { line: 1, far: 1, climb: 1, ridge: 1, rock: 1, flat: 1, crater: 1, spot: 1, close: 1, build: 1, chain: 1 }, FOVK = { hero: 0.87, far: 0.6, climb: 0.82, spot: 0.86, crater: 0.86, rock: 0.9, ridge: 1.05 };
   var xf = document.createElement('canvas'); xf.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;opacity:0'; document.body.appendChild(xf); var xfA = 0;
   function xfade(black) { // 場面のつなぎ：前の画をゆっくり溶かす
     var cvs = viewer.canvas; xf.width = cvs.width; xf.height = cvs.height; var x = xf.getContext('2d'); if (black) { x.fillStyle = '#000'; x.fillRect(0, 0, xf.width, xf.height); } else { try { viewer.render(); x.drawImage(cvs, 0, 0); } catch (e) { x.fillStyle = '#000'; x.fillRect(0, 0, xf.width, xf.height); } } xfA = 1; xf.style.opacity = '1';
@@ -1510,7 +1537,7 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
       var ft = (m.f || []).filter(function (x) { return x[1] === q[0]; })[0]; if (!ft || famN >= 2 || used[ft[1]]) { return; } used[ft[1]] = 1; famN++;
       out.push({ k: 'spot', s: 11, t: ft[1], x: ft[2], tm: q[8] || '10:00', place: [q[1], q[2], q[3], 331], R: q[4], hd: q[5] * rad, el: q[6] });
     });
-    var cb9 = (window.CBL || {})[m.id], cf9 = cb9 && (m.f || []).filter(function (x) { return !used[x[1]] && /ケーブルカー|ロープウェイ|ゴンドラ/.test(x[1] + x[2]) && !(BEST[m.id] || []).some(function (l) { return l === x[1]; }) && !(/茶屋|食堂|売店/.test(x[2]) && !/ケーブル|ロープ|ゴンドラ/.test(x[1])); })[0]; if (cf9) { var ln9 = cb9.filter(function (l) { return /ケーブル/.test(cf9[1] + cf9[2]) ? l[0] === 'f' : l[0] === 'r'; })[0] || cb9[0], mp9 = ln9[2][Math.floor((ln9[2].length - 1) * 0.58)]; used[cf9[1]] = 1; out.push({ k: 'spot', s: 10, t: cf9[1], x: cf9[2] + '（車両・鉄塔の形はイメージ）', tm: '10:00', place: [cf9[1], mp9[0], mp9[1], 312], R: 42, el: 0.16 }); } // ケーブルカー・ロープウェイ（2026-12-07）
+    var cb9 = (window.CBL || {})[m.id], cf9 = cb9 && (m.f || []).filter(function (x) { return !used[x[1]] && /ケーブルカー|ロープウェイ|ゴンドラ/.test(x[1] + x[2]) && !(BEST[m.id] || []).some(function (l) { return l === x[1]; }) && !(/茶屋|食堂|売店/.test(x[2]) && !/ケーブル|ロープ|ゴンドラ/.test(x[1])); })[0]; if (cf9) { var ln9 = cb9.filter(function (l) { return /ケーブル/.test(cf9[1] + cf9[2]) ? l[0] === 'f' : l[0] === 'r'; })[0] || cb9[0], mp9 = ln9[2][Math.floor((ln9[2].length - 1) * 0.58)]; used[cf9[1]] = 1; if (ln9[0] === 'f') { var tl9c = lineLen(ln9[2]); out.push({ k: 'line', s: 10, t: cf9[1], x: cf9[2] + '（車両の形はイメージ）', tm: '10:00', lq: { p: ln9[2], car: [tl9c * 0.42, tl9c * 0.58], ht: 6, tz: 1.6 } }); } else { out.push({ k: 'spot', s: 10, t: cf9[1], x: cf9[2] + '（車両・鉄塔の形はイメージ）', tm: '10:00', place: [cf9[1], mp9[0], mp9[1], 312], R: 42, el: 0.16 }); } } // ケーブルカー・ロープウェイ（2026-12-07）
     var ch9 = (window.CHN || {})[m.id]; if (ch9 && ch9.r.length) { var lr9 = ch9.r.slice().sort(function (a, b) { return b.length - a.length; })[0], mq9 = lr9[Math.floor(lr9.length / 2)], a9c = lr9[0], b9c = lr9[lr9.length - 1]; out.push({ k: 'chain', s: 9, t: '鎖場', x: ch9.t + '。鎖を頼りに岩を登る区間です（鎖の位置と形は目安）。', tm: '10:00', cq: { la: mq9[0], lo: mq9[1], az: Math.atan2((b9c[1] - a9c[1]) * Math.cos(m.la * rad), b9c[0] - a9c[0]), a: a9c, b: b9c } }); } // 鎖場（2026-12-07）
     // その山の特徴を、めずらしい順に3つまで
     var SPM = window.SPOT[m.id] || {};
@@ -1555,8 +1582,10 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
       addF(f);
     });
     // 足りない場面は、地形と植生図から分かることだけで補う
-    if (out.length < (m.dt && Number(m.e) < 1500 ? 4 : 5) && g && g.ridge && g.ridge.length > 7 && !out.some(function (z) { return z.k === 'ridge'; })) { out.push({ k: 'ridge', s: 10, t: '山頂へのびる尾根', x: '地形から見つけた、山頂へ続く尾根です（登山道とは限りません）。', tm: '10:30' }); }
+    var nS9 = function () { return strong9(out, m).length; }; // 強い場面に絞ったあとの数で足りるかを見る（森・建物の場面は絞るときに外れ、低い山が3場面になっていた。2026-12-07）
+    if (nS9() < (m.dt && Number(m.e) < 1500 ? 4 : 5) && g && g.ridge && g.ridge.length > 7 && !out.some(function (z) { return z.k === 'ridge'; })) { out.push({ k: 'ridge', s: 10, t: '山頂へのびる尾根', x: '地形から見つけた、山頂へ続く尾根です（登山道とは限りません）。', tm: '10:30' }); }
     if (out.length < (m.dt && Number(m.e) < 1500 ? 4 : 5) && g && g.wood && g.wood.cls && SP[g.wood.cls] && (g.wood.cls <= 10 || g.wood.cls === 16) && !out.some(function (z) { return z.k === 'wood'; })) { out.push({ k: 'wood', s: 10, t: '登る途中の自然', x: '標高' + Math.round(g.wood.h / 50) * 50 + 'mあたりは、' + SP[g.wood.cls][0] + 'です（環境省の植生図。森の形はイメージ）。', tm: '11:20' }); }
+    if (nS9() < 4 && !out.some(function (z) { return z.k === 'close'; })) { out.push({ k: 'close', s: 10, t: '山頂のまわり', x: '山頂のまわりの地形を、上空から見ます。', tm: '10:30' }); }
     if (m.vo && g && g.pit && g.pit.deep > 2.8 && !out.some(function (z) { return z.k === 'crater'; })) { out.splice(2, 0, { k: 'crater', s: 11, t: '火口', x: '地形から見つけた、山頂近くのくぼ地です。', tm: '10:30' }); if (/湯釜/.test(m.d1)) { out[2].t = '湯釜'; out[2].x = m.d1; } }
     out.forEach(function (z) { if (z.k === 'crater' && m.fm) { z.x += '（噴気はイメージ）'; } });
     if (hs) { out.push({ k: 'build', s: 10, t: hs[1], x: hs[2] + '（建物の形はイメージ）', at: pl, tm: '09:30' }); }
@@ -1568,14 +1597,42 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
     out.push({ k: 'dawn', s: 13, t: f && f[0] === 'hut' ? '泊まって、この朝を' : '山頂の朝', x: f ? f[2] + '（雲はイメージ）' : '日の出のころ、山頂から東の空を見たところです（雲はイメージ）。', tm: '05:25' });
     return fin9(out, m);
   }
+  function lineAt(lq, d) { // 線（[緯度, 経度] の並び）の始めから d m の所
+    var p = lq.p, k0 = Math.cos(p[0][0] * rad), i; if (!lq.c) { lq.c = [0]; for (i = 1; i < p.length; i++) { lq.c.push(lq.c[i - 1] + Math.hypot((p[i][0] - p[i - 1][0]) * 111320, (p[i][1] - p[i - 1][1]) * 111320 * k0)); } }
+    d = Math.max(0, Math.min(lq.c[lq.c.length - 1], d)); for (i = 1; i < p.length; i++) { if (lq.c[i] >= d) { var t = (d - lq.c[i - 1]) / Math.max(1e-6, lq.c[i] - lq.c[i - 1]); return [p[i - 1][0] + (p[i][0] - p[i - 1][0]) * t, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * t]; } } return p[p.length - 1];
+  }
+  function lineLen(p) { var k0 = Math.cos(p[0][0] * rad), L = 0; for (var i = 1; i < p.length; i++) { L += Math.hypot((p[i][0] - p[i - 1][0]) * 111320, (p[i][1] - p[i - 1][1]) * 111320 * k0); } return L; }
   function topSpot(m) { // 山頂の眺めのカメラが、山頂の茶屋・小屋の屋根の中に入らない所（2026-12-07。高尾山で屋根が画面をふさいだ）
     var t0 = m.tp || [m.la, m.lo], k0 = Math.cos(t0[0] * rad), B = (window.PLC[m.id] || []).filter(function (q) { return /[hcsb]/.test(q[0]); }), best = null, r, a;
     var clr = function (la, lo) { var d = 1e9; B.forEach(function (q) { var w = Math.max(q[4] || 0, q[5] || 0, 6) / 2; d = Math.min(d, Math.hypot((q[2] - la) * 111320, (q[3] - lo) * 111320 * k0) - w); }); return d; };
+    var ov = m.ov && m.ov.k === 'part' && m.ov.a; if (ov && B.length) { // 一部だけ開けた山頂は、開けた方角の側に立ち、前に建物が無い所から（2026-12-07。高尾山で茶屋が画面の真ん中をふさいだ）
+      var am = ov.length > 1 ? Math.atan2(Math.sin(ov[0] * rad) + Math.sin(ov[1] * rad), Math.cos(ov[0] * rad) + Math.cos(ov[1] * rad)) : ov[0] * rad, ahead = function (la, lo) { return B.some(function (q) { var dy = (q[2] - la) * 111320, dx = (q[3] - lo) * 111320 * k0, d = Math.hypot(dx, dy), w = Math.max(q[4] || 0, q[5] || 0, 6) / 2; if (d > 60) { return false; } var da = Math.abs(((Math.atan2(dx, dy) - am) / rad + 540) % 360 - 180); return da < 35 + Math.atan2(w, Math.max(1, d)) / rad; }); };
+      for (r = 0; r <= 30; r += 6) { for (a = 0; a < 12; a++) { var hh5 = am + (a % 2 ? 1 : -1) * Math.ceil(a / 2) * 0.5236, la5 = t0[0] + Math.cos(hh5) * r / 111320, lo5 = t0[1] + Math.sin(hh5) * r / (111320 * k0); if (clr(la5, lo5) > 8 && !ahead(la5, lo5)) { return [la5, lo5]; } if (!r) { break; } } } // 開けた方角に近い向きから順に、半径6mずつ探す
+    }
     if (clr(t0[0], t0[1]) > 14) { return t0; }
     for (r = 8; r <= 16; r += 8) { for (a = 0; a < 12; a++) { var la = t0[0] + Math.cos(a * 0.5236) * r / 111320, lo = t0[1] + Math.sin(a * 0.5236) * r / (111320 * k0), c = clr(la, lo); if (c > 14 && (!best || r < best[0])) { best = [r, la, lo]; } } if (best) { break; } }
     return best ? [best[1], best[2]] : [t0[0], t0[1], 8]; // 近くに空きが無ければ、屋根より上から
   }
+  function strong9(out, m) { // 実データで本物らしく見える場面に絞る（2026-12-07。運営者の指示「強い場面に絞る」）：森・花・階段の寄りはやめ、建物・滝・鎖場・ケーブルカー・木道・岩は上空から地形ごと見せる
+    var r = [], low = Number(m.e) < 2000; out.forEach(function (z) {
+      if (z.k === 'wood' || z.k === 'flower' || z.k === 'steps') { return; }
+      if (low && (z.k === 'build' || (z.k === 'line' && z.lq.car) || (z.k === 'spot' && /神社|寺|院|大仏|茶屋|ケーブル|ロープウェ|ゴンドラ/.test(String(z.t))))) { return; } // 森の中の建物・乗り物は、上空からだと小さな屋根にしか見えず、その山だと分からない（YAMAP の記録の写真と見比べて。2026-12-07）
+      if (z.k === 'water') { if (z.at.fall) { return; } r.push(Object.assign({}, z, { k: 'spot', place: [z.t, z.at.la, z.at.lo, 312], R: Math.max(260, (z.at.w || 0) * 2.2), el: 0.45, at: null })); return; }
+      if (z.k === 'chain') { r.push(Object.assign({}, z, { k: 'spot', place: [z.t, z.cq.la, z.cq.lo, 312], R: 230, el: 0.42, x: String(z.x).replace('（鎖の位置と形は目安）', '') })); return; }
+      if (z.k === 'line') { var p9 = z.lq.p, mq = p9[Math.floor((p9.length - 1) / 2)]; r.push(Object.assign({}, z, { k: 'spot', place: [z.t, mq[0], mq[1], 312], R: z.lq.car ? 320 : 260, el: 0.45 })); return; }
+      if (z.k === 'build') { r.push(Object.assign({}, z, { far: 1 })); return; }
+      if (z.k === 'spot' && z.R !== undefined && z.R < 160) { r.push(Object.assign({}, z, { R: 160, el: Math.max(z.el || 0, 0.32) })); return; }
+      r.push(z);
+    });
+    return r;
+  }
   function fin9(out, m) {
+    var bw9 = (window.BWK || {})[m.id]; if (bw9) { out.forEach(function (z) { // 湿原の場面は、木道の上から木道に沿って見る（2026-12-07。上空からでは木道が見えなかった）
+      if (!/^(spot|flat|water)$/.test(z.k) || !/湿原|田代|湿地|木道|ヶ原|ケ原|覚満淵/.test(String(z.t) + String(z.x))) { return; } var tg = z.place ? [z.place[1], z.place[2]] : z.at ? [z.at.la, z.at.lo] : [m.la, m.lo], k0 = Math.cos(tg[0] * rad), best = null;
+      bw9.forEach(function (run) { var L = lineLen(run); if (L < 40) { return; } run.forEach(function (q) { var d = Math.hypot((q[0] - tg[0]) * 111320, (q[1] - tg[1]) * 111320 * k0) - Math.min(L, 400) * 0.5; if (!best || d < best[0]) { best = [d, run, L]; } }); });
+      if (!best || best[0] > 2500) { return; } var L2 = best[2], dm = L2 / 2, w = Math.min(36, L2 * 0.4); z.k = 'line'; z.lq = { p: best[1], d0: dm - w * 0.6, d1: dm - w * 0.6 + Math.min(14, w * 0.5), ah: 30, ht: 2.3, tz: -0.4 }; z.x = String(z.x || '') + '（木道の幅・高さは目安）'; z.tm = z.tm || '10:00';
+    }); }
+    out = strong9(out, m);
     var hd9 = out.filter(function (z) { return z.k === 'hero' || z.k === 'far' || z.k === 'climb'; }), tl9 = out.filter(function (z) { return z.k === 'top' || z.k === 'dawn'; }), md9 = out.filter(function (z) { return hd9.indexOf(z) < 0 && tl9.indexOf(z) < 0; }).map(function (z, i) { return [z, i]; }).sort(function (a, b) { return a[0].tm < b[0].tm ? -1 : a[0].tm > b[0].tm ? 1 : a[1] - b[1]; }).map(function (x) { return x[0]; }); out = hd9.concat(md9, tl9); // 途中の場面は、登る人が出会う時刻の順に（2026-12-07）
     if (m.st === 'restricted' || (m.st && m.vo)) { out.forEach(function (z) { if (z.k === 'top' || z.k === 'dawn' || z.k === 'crater') { z.x = String(z.x || '') + ' 立入規制などで、実際には近づけない場所を含むことがあります。'; } }); }
     return out;
@@ -1733,7 +1790,7 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
     else if (z.k === 'climb' && (z.tp !== undefined ? z.tp : (z.tp = trailPath(sel)))) { // 登山道の真上を、ドローンで撮るように山頂へ向かって進む（道の先と山頂を見る）
       var TP = z.tp, dd = TP.st + (TP.en - TP.st) * (0.35 * q + 0.65 * s), c0 = TP.at(dd), aA = TP.at(dd + 180), k1 = TP.k0, sm = [sel.tp ? sel.tp[0] : sel.la, sel.tp ? sel.tp[1] : sel.lo], kk, cl = gh(c0[0], c0[1], e - 300);
       la = c0[0]; lo = c0[1];
-      for (kk = 15; kk <= 120; kk += 15) { var cq = TP.at(dd + kk); cl = Math.max(cl, gh(cq[0], cq[1], cl) - kk * 0.12); } h = cl + 36 / Math.min(1.4, zoom); // 前の道の上も、木の上を通る高さ
+      for (kk = 15; kk <= 120; kk += 15) { var cq = TP.at(dd + kk); cl = Math.max(cl, gh(cq[0], cq[1], cl) - kk * 0.12); } h = cl + 55 / Math.min(1.4, zoom); // 前の道の上も、木の上を通る高さ（2026-12-07 に36mから55mへ。近くの地面と木を大きく映さない）
       var hA = Math.atan2((aA[1] - lo) * k1, aA[0] - la), hS = Math.atan2((sm[1] - lo) * k1, sm[0] - la); hd = Math.atan2(Math.sin(hA) * 0.55 + Math.sin(hS) * 0.45, Math.cos(hA) * 0.55 + Math.cos(hS) * 0.45) + look.h;
       var fr7 = viewer.camera.frustum, vf7 = fr7.aspectRatio <= 1 ? fr7.fov : 2 * Math.atan(Math.tan(fr7.fov / 2) / fr7.aspectRatio), tg = TP.at(dd + 260), pT = Math.atan((gh(tg[0], tg[1], h - 60) - h) / 260), dS = Math.max(200, Math.hypot((sm[0] - la) * 111320, (sm[1] - lo) * 111320 * k1)), pS = Math.atan((e - h) / dS) - vf7 * 0.16;
       view(la, lo, h, hd, Math.max(-0.5, Math.min(0.3, Math.max(pT - vf7 * 0.3, Math.min(pT + vf7 * 0.3, pS))))); }
@@ -1756,6 +1813,8 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
     else if (z.k === 'flower' && T.g) { // しゃがんで花を見る。奥に谷側の景色
       var M = T.mead || T.g.meadow, wd = shrub(z.raw || ''), pz = wd ? [7, 1.6, 1.15] : PSIZE[species(z.raw || '', M.h)[0]] || [1, 0.45, 0.2]; hd = (M.az === undefined ? T.back : M.az) - 0.4 + s * 0.8 + look.h; r = pz[0] * (2.1 - s * 1.1) / zoom; la = M.la - Math.cos(hd) * r / 111320; lo = M.lo - Math.sin(hd) * r / (111320 * ck); var hm = gh(M.la, M.lo, M.h) + 0.06; h = Math.max(gh(la, lo, M.h) + 0.06 + pz[1] * 0.75, hm + pz[1] * (1.75 - s * 0.75)); T.cam = h; view(la, lo, h, hd, -Math.atan((h - hm - pz[2]) / r) * 0.92 + 0.05); }
     else if (z.k === 'wood' && T.g) { var Wd = T.g.wood; r = (26 - s * 44); la = Wd.la - Math.cos(Wd.up + 1.4) * r / 111320; lo = Wd.lo - Math.sin(Wd.up + 1.4) * r / (111320 * ck); h = gh(la, lo, Wd.h) + 1.7 + (zoom < 1 ? (1 / zoom - 1) * 25 : 0); T.cam = h; view(la, lo, h, Wd.up + 1.75 + s * 0.35 + look.h, -0.07); } // 斜面に沿って少し下向きに見る（前は少し上り側を向き、すぐ横の斜面が画面の半分をふさいで平らな板のように見えた）
+    else if (z.k === 'line') { var lq = z.lq; if (lq.car && !lq.pk) { var ca9 = lineAt(lq, lq.car[0]), cb9 = lineAt(lq, lq.car[1]), ga8 = gh(ca9[0], ca9[1], e), gb8 = gh(cb9[0], cb9[1], e), lw8 = ga8 <= gb8, tg8 = lw8 ? lq.car[0] : lq.car[1], sg8 = lw8 ? 1 : -1; lq.pk = Math.abs(ga8 - gb8) > 2; lq.dt = tg8; lq.d0 = tg8 + sg8 * 36; lq.d1 = tg8 + sg8 * 24; } // ケーブルカー：下にいる車両を、上の線路の上から見下ろす
+      var dd9 = lq.d0 + (lq.d1 - lq.d0) * s, P9 = lineAt(lq, dd9), Q9 = lineAt(lq, lq.dt !== undefined ? lq.dt : dd9 + lq.ah), gp9 = gh(P9[0], P9[1], e), gq9 = gh(Q9[0], Q9[1], e), dx8 = (Q9[1] - P9[1]) * 111320 * ck, dy8 = (Q9[0] - P9[0]) * 111320, dl8 = Math.hypot(dx8, dy8) || 1; la = P9[0]; lo = P9[1]; h = gp9 + lq.ht; T.cam = h; hd = Math.atan2(dx8, dy8) + look.h; view(la, lo, h, hd, Math.atan2(gq9 + lq.tz - h, dl8)); } // 線路・木道の上から、線に沿って見る（2026-12-07。ケーブルカーの車両・湿原の木道が遠くて見えなかった）
     else if (z.k === 'chain') { var c9q = z.cq, ga9 = gh(c9q.a[0], c9q.a[1], e), gb9 = gh(c9q.b[0], c9q.b[1], e), lw9 = ga9 <= gb9 ? c9q.a : c9q.b, hi9 = ga9 <= gb9 ? c9q.b : c9q.a, dx9 = (hi9[1] - lw9[1]) * 111320 * ck, dy9 = (hi9[0] - lw9[0]) * 111320, dl9 = Math.hypot(dx9, dy9) || 1, az9 = Math.atan2(dx9, dy9); hd = az9 + 0.35 - s * 0.25 + look.h; r = 6 + (1 - s) * 4; la = lw9[0] - Math.cos(hd) * r / 111320; lo = lw9[1] - Math.sin(hd) * r / (111320 * ck); var lg9 = Math.min(ga9, gb9), tg9 = Math.max(ga9, gb9); h = Math.max(gh(la, lo, lg9) + 1.7, lg9 + 1.2); T.cam = h; view(la, lo, h, hd, Math.atan2((lg9 + tg9) / 2 + 1 - h, r + dl9 / 2) * 0.95); } // 鎖場：鎖の下の端の手前から、鎖の続く岩を見上げる（2026-12-07）
     else if (z.k === 'steps') { var q9 = stepAt; if (q9) { hd = q9.az - 0.18 + s * 0.36 + look.h; r = (17 - s * 9) / Math.min(1.2, zoom); la = q9.la - Math.cos(hd) * r / 111320; lo = q9.lo - Math.sin(hd) * r / (111320 * ck); var qg = gh(q9.la, q9.lo, e); h = Math.max(gh(la, lo, qg) + 2.2, qg - r * 0.12); T.cam = h; view(la, lo, h, hd, -0.02 + (qg + 1 - h) / r * 0.5); } else { hd = T.back + s * 1.2 + look.h; r = 900; off(hd, r); h = e + 380; view(la, lo, h, hd, -0.35); } }
     else if (z.k === 'spot') { var sz = z.place; if (!z.sgp) { z.sgp = 1; (function (z0) { var su = (sz[2] + 180) / 360, sv = mv(sz[1] * rad), sw = 60 / 40075016; sampler(15, su - sw, sv - sw, su + sw, sv + sw).then(function (f) { z0.sg = f(su, sv); }, function () {}); })(z); } var sg = z.sg !== undefined ? z.sg : Math.max(gh(sz[1], sz[2], e), e * 0.5); if (!z.hdP) { // 正面が大きな山腹で空が入らない向き（北岳の白根御池）は、空が開ける向きから見る。粗い標高（150m間隔）を先に読んで決める
@@ -1768,10 +1827,10 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
       if (z.hdS === undefined && !dry && T.hw < 4) { return; } // 向きが決まるまでは前の画のまま（決まってから動き出す）
       hd = (z.hdS === undefined ? (z.hd === undefined ? T.back : z.hd) : z.hdS) - 0.45 + s * 0.9 + look.h; r = z.R * (1.4 - s * 0.45) / zoom; la = sz[1] - Math.cos(hd) * r / 111320; lo = sz[2] - Math.sin(hd) * r / (111320 * ck); h = Math.max(gh(la, lo, sg) + (z.R < 200 ? 14 : 45), sg + r * (z.el === undefined ? 0.4 : z.el)); view(la, lo, h, hd, -Math.atan((h - sg) / r) * 0.95); }
     else if (z.k === 'water') { var wz = z.at, wr = wz.fall ? 48 : wz.w * 1.5 + 30; hd = (wz.fall && wz.fall[4] !== undefined ? wz.fall[4] : T.back) - 0.45 + s * 0.9 + look.h; r = wr * (1.35 - s * 0.45) / zoom; la = wz.la - Math.cos(hd) * r / 111320; lo = wz.lo - Math.sin(hd) * r / (111320 * ck); var wg = gh(wz.la, wz.lo, e); h = Math.max(gh(la, lo, wg) + (wz.fall ? 4 : 14), wg + (wz.fall ? 2 : 14 + r * 0.46)); view(la, lo, h, hd, -Math.atan((h - wg - (wz.fall ? 3 : 0)) / r) * 0.9); }
-    else if (z.k === 'build') { var bz = z.at; hd = T.back + 0.5 + s * 1.6 + look.h; r = (bz.w * 1.7 + 24) * (1.5 - s * 0.6) / zoom; la = bz.la - Math.cos(hd) * r / 111320; lo = bz.lo - Math.sin(hd) * r / (111320 * ck); var bg9 = gh(bz.la, bz.lo, e); h = Math.max(gh(la, lo, bg9) + 9, bg9 + 8 + r * 0.36); view(la, lo, h, hd, -Math.atan((h - bg9 - 3) / r)); }
+    else if (z.k === 'build') { var bz = z.at; hd = T.back + 0.5 + s * (z.far ? 0.9 : 1.6) + look.h; r = (z.far ? (bz.w * 2 + 170) * (1.15 - s * 0.3) : (bz.w * 1.7 + 24) * (1.5 - s * 0.6)) / zoom; la = bz.la - Math.cos(hd) * r / 111320; lo = bz.lo - Math.sin(hd) * r / (111320 * ck); var bg9 = gh(bz.la, bz.lo, e); h = Math.max(gh(la, lo, bg9) + (z.far ? 40 : 9), bg9 + 8 + r * (z.far ? 0.5 : 0.36)); view(la, lo, h, hd, -Math.atan((h - bg9 - 3) / r) * (z.far ? 0.8 : 1)); }
     else if (z.k === 'close' || z.k === 'rock' || z.k === 'flat' || z.k === 'ridge' || z.k === 'flower' || z.k === 'wood') { hd = T.back + 1.2 + T.i * 1.3 + s * 0.8 + look.h; r = (520 + rel * 0.35) / zoom; off(hd, r); h = Math.max(e + 60, gh(la, lo, 0) + 45); view(la, lo, h, hd, -Math.atan((h - e + 30) / r)); }
-    else if (z.k === 'top') { if (!z.tpc) { z.tpc = topSpot(sel); } var tp5 = z.tpc; h = gh(tp5[0], tp5[1], e) + (sel.ov ? 2.6 : 6) + (tp5[2] || 0); T.cam = h; hd = T.h0 - 0.35 + s * Math.PI * 2 + look.h; view(tp5[0], tp5[1], h, hd, -0.02); }
-    else if (z.k === 'dawn') { viewer.clock.currentTime = C.JulianDate.addMinutes(T.base, s * 35, new C.JulianDate()); var tp6 = sel.tp || [sel.la, sel.lo]; h = gh(tp6[0], tp6[1], e) + 9; T.cam = h; view(tp6[0], tp6[1], h, 80 * rad - 0.35 + s * 0.7 + look.h, 0.0); }
+    else if (z.k === 'top') { if (!z.tpc) { z.tpc = topSpot(sel); } var tp5 = z.tpc; h = gh(tp5[0], tp5[1], e) + 24 + (tp5[2] || 0); /* 山頂の少し上から（2026-12-07。地面・木・建物の寄りを映さない） */ T.cam = h; var ov5 = sel.ov && sel.ov.k === 'part' && sel.ov.a; if (ov5) { var am5 = ov5.length > 1 ? Math.atan2(Math.sin(ov5[0] * rad) + Math.sin(ov5[1] * rad), Math.cos(ov5[0] * rad) + Math.cos(ov5[1] * rad)) : ov5[0] * rad; hd = am5 - 0.4 + s * 0.8 + look.h; } else { hd = T.h0 - 0.35 + s * Math.PI * 2 + look.h; } view(tp5[0], tp5[1], h, hd, -0.02); } // 一部だけ開けた山頂は、開けた方角だけを見る（2026-12-07。高尾山で木の中を一周していた）
+    else if (z.k === 'dawn') { viewer.clock.currentTime = C.JulianDate.addMinutes(T.base, s * 35, new C.JulianDate()); var tp6 = sel.tp || [sel.la, sel.lo]; h = gh(tp6[0], tp6[1], e) + 24; T.cam = h; view(tp6[0], tp6[1], h, 80 * rad - 0.35 + s * 0.7 + look.h, 0.0); }
     if (!T.lit && LIT[z.k] && T.lv) { T.lit = 1; time(bestTime(viewer.camera.heading, sel)); T.base = viewer.clock.currentTime.clone(); }
     if (!dry && T.t >= z.s) { next(); }
   }
