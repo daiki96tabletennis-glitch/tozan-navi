@@ -20,12 +20,13 @@
      "url": "https://www.city.minami-alps.yamanashi.jp/docs/kitadake-sansou.html"
     }
    ],
-   "onsen": {
-    "name": "金山沢温泉",
-    "checked": false,
-    "osm": true
-   },
    "onsenNearby": [
+    {
+     "name": "金山沢温泉",
+     "km": 0.4,
+     "url": "https://www.yamanashi-kankou.jp/kankou/stay/p5_2101.html",
+     "season": "冬季休業 11月中旬〜4月末"
+    },
     {
      "name": "韮崎旭温泉 韮崎旭の湯",
      "km": 9.2,
@@ -110,11 +111,14 @@
    ]
   },
   "arasawadake": {
-   "onsen": {
-    "name": "かもしかの湯",
-    "checked": false,
-    "osm": true
-   }
+   "onsenNearby": [
+    {
+     "name": "かもしかの湯",
+     "km": 1.1,
+     "url": "https://niigata-kankou.or.jp/spot/detail_8385.html",
+     "season": "6〜11月上旬のみ（冬季閉鎖）"
+    }
+   ]
   },
   "azuma": {
    "onsen": {
@@ -193,7 +197,7 @@
      "name": "平湯民俗館",
      "km": 9.6,
      "url": "https://www.kankou-gifu.jp/spot/detail_3165.html",
-     "season": "不定休。冬期は営業開始8:00（夏季6:00）"
+     "season": "不定休"
     }
    ]
   },
@@ -203,7 +207,7 @@
      "name": "玉川温泉",
      "km": 9.0,
      "url": "https://tamagawa-onsen.com/",
-     "season": "年に数回メンテナンス休館（12/8・9）"
+     "season": "年に数回メンテナンス休館"
     }
    ]
   },
@@ -239,7 +243,7 @@
      "name": "かもしかの湯",
      "km": 4.4,
      "url": "https://niigata-kankou.or.jp/spot/detail_8385.html",
-     "season": "2026年は6/1〜11/1。冬季閉鎖"
+     "season": "6〜11月上旬のみ（冬季閉鎖）"
     }
    ]
   },
@@ -438,13 +442,13 @@
      "name": "黄金の湯",
      "km": 6.9,
      "url": "https://niigata-kankou.or.jp/spot/11635",
-     "season": "4〜11月（積雪時閉鎖）。12月7日時点は冬期閉鎖の可能性"
+     "season": "4〜11月のみ（冬は積雪で閉鎖）"
     },
     {
      "name": "燕温泉 黄金の湯",
      "km": 6.9,
      "url": "https://niigata-kankou.or.jp/spot/11635",
-     "season": "4〜11月（積雪時閉鎖）。12月7日時点は冬期閉鎖の可能性"
+     "season": "4〜11月のみ（冬は積雪で閉鎖）"
     }
    ]
   },
@@ -480,11 +484,18 @@
    ]
   },
   "honitayama": {
-   "onsen": {
-    "name": "もえぎの湯",
-    "checked": false,
-    "osm": true
-   }
+   "onsenNearby": [
+    {
+     "name": "もえぎの湯",
+     "km": 2.5,
+     "url": "https://www.okutamas.co.jp/moegi/price/info/",
+     "season": "月曜休（金曜休の情報は要確認）",
+     "station": {
+      "name": "奥多摩駅",
+      "m": 740
+     }
+    }
+   ]
   },
   "hotaka": {
    "hutCount": 4,
@@ -519,7 +530,7 @@
      "name": "平湯民俗館",
      "km": 9.6,
      "url": "https://www.kankou-gifu.jp/spot/detail_3165.html",
-     "season": "不定休。冬期は営業開始8:00（夏季6:00）"
+     "season": "不定休"
     }
    ]
   },
@@ -545,11 +556,14 @@
      "url": "http://houougoya.jp/"
     }
    ],
-   "onsen": {
-    "name": "金山沢温泉",
-    "checked": false,
-    "osm": true
-   }
+   "onsenNearby": [
+    {
+     "name": "金山沢温泉",
+     "km": 1.7,
+     "url": "https://www.yamanashi-kankou.jp/kankou/stay/p5_2101.html",
+     "season": "冬季休業 11月中旬〜4月末"
+    }
+   ]
   },
   "iide": {
    "hutCount": 3,
@@ -762,12 +776,13 @@
      "url": "https://kasagatake.com/"
     }
    ],
-   "onsen": {
-    "name": "中崎山荘 奥飛騨の湯",
-    "checked": false,
-    "osm": true
-   },
    "onsenNearby": [
+    {
+     "name": "中崎山荘 奥飛騨の湯",
+     "km": 0.1,
+     "url": "https://www.kankou-gifu.jp/spot/detail_3176.html",
+     "season": "不定休"
+    },
     {
      "name": "ひがくの湯",
      "km": 1.9,
@@ -845,12 +860,12 @@
    ]
   },
   "kentoku": {
-   "onsen": {
-    "name": "みとみ笛吹の湯",
-    "checked": false,
-    "osm": true
-   },
    "onsenNearby": [
+    {
+     "name": "みとみ笛吹の湯",
+     "km": 1.2,
+     "url": "https://www.yamanashi-kankou.jp/kankou/stay/p5_5007.html"
+    },
     {
      "name": "花かげの湯",
      "km": 5.1,
@@ -972,12 +987,13 @@
      "url": "https://katanokoya.com/"
     }
    ],
-   "onsen": {
-    "name": "金山沢温泉",
-    "checked": false,
-    "osm": true
-   },
    "onsenNearby": [
+    {
+     "name": "金山沢温泉",
+     "km": 0.4,
+     "url": "https://www.yamanashi-kankou.jp/kankou/stay/p5_2101.html",
+     "season": "冬季休業 11月中旬〜4月末"
+    },
     {
      "name": "韮崎旭温泉 韮崎旭の湯",
      "km": 9.2,
@@ -1179,12 +1195,13 @@
    ]
   },
   "makuyama": {
-   "onsen": {
-    "name": "ゆとろの湯",
-    "checked": false,
-    "osm": true
-   },
    "onsenNearby": [
+    {
+     "name": "ゆとろの湯",
+     "km": 2.3,
+     "url": "https://kanagawa-kankou.or.jp/spot/6714",
+     "season": "毎週木曜（祝日除く）・12/31・1/1休業"
+    },
     {
      "name": "みやかみの湯",
      "km": 2.7,
@@ -1231,12 +1248,12 @@
    ]
   },
   "mitosaan": {
-   "onsen": {
-    "name": "檜原温泉センター 数馬の湯",
-    "checked": false,
-    "osm": true
-   },
    "onsenNearby": [
+    {
+     "name": "檜原温泉センター 数馬の湯",
+     "km": 2.6,
+     "url": "https://www.city.ota.tokyo.jp/seikatsu/kokunen/kokuho/other/jigyou/onsencenter_waribikiken.files/R7keiyakuonnsenn.pdf"
+    },
     {
      "name": "多摩源流温泉 小菅の湯",
      "km": 7.6,
@@ -1322,13 +1339,13 @@
      "name": "燕温泉 黄金の湯",
      "km": 0.2,
      "url": "https://niigata-kankou.or.jp/spot/11635",
-     "season": "4〜11月（積雪時閉鎖）。12月7日時点は冬期閉鎖の可能性"
+     "season": "4〜11月のみ（冬は積雪で閉鎖）"
     },
     {
      "name": "黄金の湯",
      "km": 0.2,
      "url": "https://niigata-kankou.or.jp/spot/11635",
-     "season": "4〜11月（積雪時閉鎖）。12月7日時点は冬期閉鎖の可能性"
+     "season": "4〜11月のみ（冬は積雪で閉鎖）"
     }
    ]
   },
@@ -1391,12 +1408,13 @@
    }
   },
   "nishihotaka": {
-   "onsen": {
-    "name": "中崎山荘 奥飛騨の湯",
-    "checked": false,
-    "osm": true
-   },
    "onsenNearby": [
+    {
+     "name": "中崎山荘 奥飛騨の湯",
+     "km": 0.1,
+     "url": "https://www.kankou-gifu.jp/spot/detail_3176.html",
+     "season": "不定休"
+    },
     {
      "name": "ひがくの湯",
      "km": 1.9,
@@ -1463,7 +1481,7 @@
      "name": "平湯民俗館",
      "km": 10.0,
      "url": "https://www.kankou-gifu.jp/spot/detail_3165.html",
-     "season": "不定休。冬期は営業開始8:00（夏季6:00）"
+     "season": "不定休"
     }
    ]
   },
@@ -1483,12 +1501,13 @@
      "url": "https://www.daimonzawa.jp/news/index.html"
     }
    ],
-   "onsen": {
-    "name": "金山沢温泉",
-    "checked": false,
-    "osm": true
-   },
    "onsenNearby": [
+    {
+     "name": "金山沢温泉",
+     "km": 0.4,
+     "url": "https://www.yamanashi-kankou.jp/kankou/stay/p5_2101.html",
+     "season": "冬季休業 11月中旬〜4月末"
+    },
     {
      "name": "韮崎旭温泉 韮崎旭の湯",
      "km": 9.2,
@@ -1660,11 +1679,14 @@
    ]
   },
   "ranzan_saitama": {
-   "onsen": {
-    "name": "玉川温泉",
-    "checked": false,
-    "osm": true
-   }
+   "onsenNearby": [
+    {
+     "name": "玉川温泉",
+     "km": 3.0,
+     "url": "https://tamagawa-onsen.com/",
+     "season": "年に数回メンテナンス休館"
+    }
+   ]
   },
   "ryugatake": {
    "onsenNearby": [
@@ -1743,7 +1765,7 @@
      "name": "法師温泉",
      "km": 8.8,
      "url": "https://www.hoshi-onsen.com/",
-     "season": "水曜休・12/8〜10臨時休業"
+     "season": "水曜休"
     },
     {
      "name": "街道の湯",
@@ -1876,7 +1898,7 @@
      "name": "法師温泉",
      "km": 8.8,
      "url": "https://www.hoshi-onsen.com/",
-     "season": "水曜休・12/8〜10臨時休業"
+     "season": "水曜休"
     },
     {
      "name": "街道の湯",
@@ -2173,7 +2195,7 @@
      "name": "平湯民俗館",
      "km": 4.2,
      "url": "https://www.kankou-gifu.jp/spot/detail_3165.html",
-     "season": "不定休。冬期は営業開始8:00（夏季6:00）"
+     "season": "不定休"
     },
     {
      "name": "公共野天風呂",
@@ -2239,7 +2261,7 @@
      "name": "平湯民俗館",
      "km": 9.6,
      "url": "https://www.kankou-gifu.jp/spot/detail_3165.html",
-     "season": "不定休。冬期は営業開始8:00（夏季6:00）"
+     "season": "不定休"
     }
    ]
   },

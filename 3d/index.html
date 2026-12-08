@@ -578,7 +578,7 @@
   var rappG = new C.Appearance({ translucent: false, closed: false, vertexShaderSource: RVS, fragmentShaderSource: RFS.replace('k=mix(k,k*vec3(.72,.78,.55),smoothstep(.58,.75,nn(p*.6+31.))*.5);', 'k=mix(k,k*vec3(.80,.82,.66),smoothstep(.62,.78,nn(p*.6+31.))*.3);k*=1.-.45*smoothstep(.78,.86,nn(p*16.))*(1.-smoothstep(10.,40.,v_d));k*=1.+.08*(nn(p*7.)-.5);').replace('k*=mix(.5,1.,smoothstep(0.,.55,v_st.y));', 'k*=mix(.72,1.,smoothstep(0.,.5,v_st.y));').replace('vec3 o=k*(vec3(.42,.47,.54)+vec3(1.06,1.,.92)*l*.95);', 'vec3 o=k*(vec3(.58,.62,.68)+vec3(1.04,.99,.90)*l*.82);'), renderState: { depthTest: { enabled: true }, cull: { enabled: false }, depthMask: true, blending: C.BlendingState.DISABLED } });
   function rockPrim(list, lod, ap) { // list: [経度,緯度(rad),高さ,大きさ,向き,形,r,g,b]
     if (!list.length) { return null; }
-    var lodOf = function (w) { return lod === 0 && w[3] < 0.8 ? 1 : lod; }; // 0.8m未満の小さい岩は粗い形（頂点が約4分の1。近くの区画で岩の形の組み立てが重かった）
+    var lodOf = function (w) { return lod === 0 && w[3] < 1.6 ? 1 : lod; }; // 1.6m未満の岩は粗い形（頂点が約4分の1。近くの区画で岩の形の組み立てが重かった）
     var nv = 0, nf = 0; list.forEach(function (w) { var b = ROCKS[lodOf(w)][w[5]]; nv += b.v.length; nf += b.f.length; });
     var pos = new Float64Array(nv * 3), nor = new Float32Array(nv * 3), st = new Float32Array(nv * 2), col = new Uint8Array(nv * 4), ix = new Uint32Array(nf * 3), o = 0, ii = 0;
     list.forEach(function (w) {

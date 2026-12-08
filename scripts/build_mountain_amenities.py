@@ -45,7 +45,9 @@ def build():
             links = fac.get('links') or []
             item['onsen'] = {'name': fac['name'], 'checked': True, 'fee': fac.get('feeShort'),
                              'move': plan.get('moveShort'), 'url': links[0]['url'] if links else None}
-        elif mid in near and not osm_unchecked(near[mid]):
+        elif mid in near and not osm_unchecked(near[mid]) and not (
+                'osm' in (near[mid].get('why') or []) and any(x['name'] == near[mid].get('near') for x in nearby.get(mid, []))):
+            # OpenStreetMap の温泉で近くの一覧にもあるものは、距離・駅・案内のある一覧のほうで出す（2026-12-08）
             n = near[mid]
             item['onsen'] = {'name': re.sub(r'\s*[；;]\s*', '、', n.get('near') or ''), 'checked': False,
                              'osm': 'osm' in (n.get('why') or [])}
