@@ -277,6 +277,13 @@
     for (j = 0; j < h; j++) { var y0 = Math.max(0, j - R), y1 = Math.min(h, j + R + 1); for (i = 0; i < w; i++) { var x0 = Math.max(0, i - R), x1 = Math.min(w, i + R + 1); o[j * w + i] = (I[y1 * (w + 1) + x1] - I[y0 * (w + 1) + x1] - I[y1 * (w + 1) + x0] + I[y0 * (w + 1) + x0]) / ((x1 - x0) * (y1 - y0)); } }
     return o;
   }
+  function seaFlat(c, mask) { // 海を、近くの航空写真と同じ海の色（44,79,95）に、写真の細かい明暗だけを残してそろえる。mask があればその画素（z13 で埋めた所）、無ければ衛星写真のはっきり青い所（2026-12-10。iPhone で、細かさの違う写真の境が海の上に横の線になっていた。鋸山）
+    var x = c.getContext('2d', { willReadFrequently: true }), W = c.width, H = c.height, n = W * H, im = x.getImageData(0, 0, W, H), d = im.data, S = new Uint8Array(n), hit = false, i, k;
+    for (i = 0; i < n; i++) { k = i * 4; var r = d[k], g = d[k + 1], b = d[k + 2], l = 0.3 * r + 0.59 * g + 0.11 * b; if (d[k + 3] > 200 && (mask ? mask[i] && b >= r && l < 170 : b >= g * 1.25 && b >= r * 1.6 && l < 140)) { S[i] = 1; hit = true; } }
+    if (!hit) { return c; } var lm = seaMean(d, W, H); if (!c.__wm) { c.__wm = new Uint8Array(n).fill(2); }
+    for (i = 0; i < n; i++) { if (!S[i]) { continue; } k = i * 4; var rl = Math.max(0.8, Math.min(1.25, (0.3 * d[k] + 0.59 * d[k + 1] + 0.11 * d[k + 2] + 6) / (lm[i] + 6))); d[k] = 44 * rl; d[k + 1] = 79 * rl; d[k + 2] = 95 * rl; c.__wm[i] = 3; }
+    x.putImageData(im, 0, 0); return c;
+  }
   function texMap(d, w, h) {
     var l = new Float32Array(w * h), gr = new Float32Array(w * h), I = new Float32Array((w + 1) * (h + 1)), o = new Float32Array(w * h), i, j, k;
     for (i = 0; i < w * h; i++) { l[i] = 0.3 * d[i * 4] + 0.59 * d[i * 4 + 1] + 0.11 * d[i * 4 + 2]; }
@@ -352,10 +359,10 @@
         var a = b2.map(function (q) { return q[0]; });
         if (!a.some(Boolean)) { return img(13, x, y).then(function (b) { g.drawImage(b, 0, 0); return tone(c, 12); }); }
         var nb13 = 0; // 海などで z14 が欠けた所は z13 で埋める（黒い筋になっていた）
-        a.forEach(function (b, i) { if (b) { g.drawImage(b, (i & 1) * 128, (i >> 1) * 128, 128, 128); nb13 += clearBlack(c, (i & 1) * 128, (i >> 1) * 128, 128); evenPart(c, (i & 1) * 128, (i >> 1) * 128, 128, b2[i][1], 0, 0, 1); } }); return (nb13 || !a.every(Boolean) ? seaUnder(c, 13, x, y) : Promise.resolve(c)).then(function () { return tone(c, 14); }); // 海などで z14 が欠けた・黒い所は z13 で埋める
+        a.forEach(function (b, i) { if (b) { g.drawImage(b, (i & 1) * 128, (i >> 1) * 128, 128, 128); nb13 += clearBlack(c, (i & 1) * 128, (i >> 1) * 128, 128); evenPart(c, (i & 1) * 128, (i >> 1) * 128, 128, b2[i][1], 0, 0, 1); } }); var al13 = g.getImageData(0, 0, 256, 256).data, mk13 = new Uint8Array(65536), q13; for (q13 = 0; q13 < 65536; q13++) { mk13[q13] = al13[q13 * 4 + 3] < 200 ? 1 : 0; } return (nb13 || !a.every(Boolean) ? seaUnder(c, 13, x, y).then(function () { return seaFlat(c, mk13); }) : Promise.resolve(c)).then(function () { return tone(c, 14); }); // 海などで z14 が欠けた・黒い所は z13 で埋める
       });
     } else if (L >= 7 && L <= 12) {
-      job = big((L - 1) + '/' + (x >> 1) + '/' + (y >> 1)).then(function (b) { if (!b) { throw new Error('none'); } /* 沖の海で写真が無い所は海の色に（黒い帯になっていた） */ g.imageSmoothingQuality = 'high'; g.drawImage(b, (x & 1) * 128, (y & 1) * 128, 128, 128, 0, 0, 256, 256); return tone(c, L === 9 ? 8 : L); });
+      job = big((L - 1) + '/' + (x >> 1) + '/' + (y >> 1)).then(function (b) { if (!b) { throw new Error('none'); } /* 沖の海で写真が無い所は海の色に（黒い帯になっていた） */ g.imageSmoothingQuality = 'high'; g.drawImage(b, (x & 1) * 128, (y & 1) * 128, 128, 128, 0, 0, 256, 256); seaFlat(c, null); return tone(c, L === 9 ? 8 : L); });
     } else { job = img(L, x, y).then(function (b) { g.drawImage(b, 0, 0); if (L < 14) { return c; } return (clearBlack(c, 0, 0, 256) ? seaUnder(c, L, x, y) : Promise.resolve(c)).then(function () { return even(c, L, x, y); }); }).then(function () { return tone(c, L); }); }
     return job.then(function (r) { pbusy--; return r; }, function (e) { pbusy--; if (e && e.message === 'none') { g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, 256, 256); if (L >= 13) { return seaUnder(c, L, x, y).then(function () { return tone(c, 14); }); } g.fillStyle = '#2e5060'; g.fillRect(0, 0, 256, 256); return c; } throw e; }); // 写真の無い沖の海（404）は海の色に（失敗のままだと黒く抜けた。2026-12-07）
   };
@@ -1178,7 +1185,7 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
           for (y = 0; y < ch; y++) { for (x = 0; x < cw; x++) { var s4 = [0, 0, 0, 0], m4 = [0, 0, 0, 0], c4 = 0; for (j = 0; j < ss; j++) { for (i = 0; i < ss; i++) { var o1 = ((y * ss + j) * cw * ss + x * ss + i) * 4; if (buf[o1 + 3]) { c4++; for (q = 0; q < 3; q++) { s4[q] += buf[o1 + q]; } for (q = 0; q < 4; q++) { m4[q] += buf2[o1 + q]; } } } }
             var o2 = ((ki * ch + y) * W + (e * NA + a) * cw + x) * 4; A[o2 + 3] = c4 / (ss * ss) * 255; if (c4) { for (q = 0; q < 3; q++) { A[o2 + q] = s4[q] / c4; sum[q] += s4[q]; } cnt += c4; for (q = 0; q < 4; q++) { B9[o2 + q] = m4[q] / c4; } } else { B9[o2] = B9[o2 + 1] = 128; B9[o2 + 2] = 220; B9[o2 + 3] = 170; } } }
         } }
-        var mn = [sum[0] / cnt, sum[1] / cnt, sum[2] / cnt]; for (y = ki * ch; y < (ki + 1) * ch; y++) { for (x = 0; x < W; x++) { var o3 = (y * W + x) * 4; for (q = 0; q < 3; q++) { A[o3 + q] = A[o3 + 3] ? Math.min(255, A[o3 + q] / mn[q] * 118) : 100; } } }
+        var mn = [sum[0] / cnt, sum[1] / cnt, sum[2] / cnt]; for (y = ki * ch; y < (ki + 1) * ch; y++) { for (x = 0; x < W; x++) { var o3 = (y * W + x) * 4; for (q = 0; q < 3; q++) { A[o3 + q] = A[o3 + 3] ? Math.min(255, A[o3 + q] / mn[q] * 118) : 100; } if (A[o3 + 3] && A[o3 + 1] < Math.max(A[o3], A[o3 + 2])) { var lm3 = (A[o3] * 0.3 + A[o3 + 1] * 0.59 + A[o3 + 2] * 0.11) * 0.8; A[o3] = lm3 * 1.04; A[o3 + 1] = lm3; A[o3 + 2] = lm3 * 0.9; } } } // 幹・枝など緑でない画素は、種類ごとの平均の色で割ると赤・青が強まり、木の色をかけるとピンク・紫に見えた（2026-12-10。iPhone の鋸山で運営者から）。灰色がかった茶にする
         [q1, q2, q3, ib].forEach(function (z) { g.deleteBuffer(z); });
         if (++ki < IK.length) { setTimeout(go9, 0); return; }
         var tex = function (d) { var t = new C.Texture({ context: sc.context, source: { width: W, height: H, arrayBufferView: d }, flipY: false, sampler: new C.Sampler({ minificationFilter: C.TextureMinificationFilter.LINEAR_MIPMAP_LINEAR, magnificationFilter: C.TextureMagnificationFilter.LINEAR, maximumAnisotropy: 4 }) }); t.generateMipmap(); return t; };
