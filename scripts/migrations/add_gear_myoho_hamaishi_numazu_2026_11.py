@@ -19,6 +19,7 @@ NEW = {
     'hamaishidake': ('ohnoyama', 'dist', False),   # 通年アイゼン不要の低山
     'numazu_alps': ('ohnoyama', 'dist', False),
     'minano_alps': ('hafuzan_chichibu', 'dist', False),  # 同じ尾根の破風山（2026-11-18 に足した）
+    'harunasan': ('arafune', 'dist', False),  # 2026-12-09 に足した。標高・地域の近い荒船山（1,423m・群馬県西部）
 }
 
 

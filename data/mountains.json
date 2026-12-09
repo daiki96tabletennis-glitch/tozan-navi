@@ -85782,5 +85782,431 @@
         ]
       }
     }
+  },
+  {
+    "id": "harunasan",
+    "name": "榛名山",
+    "kana": "はるなさん",
+    "elevation": 1449,
+    "area": "群馬県",
+    "category": "二百名山",
+    "difficulty": "初級",
+    "daytrip": true,
+    "lat": 36.477387,
+    "lng": 138.850853,
+    "yamapUrl": "https://yamap.com/mountains/23",
+    "yamapName": "榛名山",
+    "trailhead": "掃部ヶ岳登山口（榛名湖）",
+    "parking": "榛名湖高崎市営無料駐車場（掃部ヶ岳登山口のそば）",
+    "address": "群馬県高崎市榛名湖町",
+    "nearby": [
+      "akagi",
+      "myogisan",
+      "arafune"
+    ],
+    "vibes": [
+      "volcano",
+      "forest",
+      "accessible"
+    ],
+    "types": [
+      "casual",
+      "easy"
+    ],
+    "season": "通年（冬は凍結注意）",
+    "seasonOk": [
+      "spring",
+      "summer",
+      "fall"
+    ],
+    "volcanoCodes": [
+      "304"
+    ],
+    "volcanoScope": "summit",
+    "description": "群馬県の中西部にある活火山で、妙義山・赤城山とともに「上毛三山」と呼ばれる。榛名山は総称で、カルデラの中央の榛名富士と榛名湖を囲んで、最高峰の掃部ヶ岳（かもんがたけ）や天目山・相馬山などの外輪山が並ぶ。山全体が落葉広葉樹の自然林に包まれ、新緑と紅葉の時期がおすすめ。榛名富士にはロープウェイで登れ、湖畔には日帰り入浴のできる天然温泉、近くには榛名神社もある。",
+    "recommendReason": "榛名湖のそばから最高峰の掃部ヶ岳へ2時間ほど。伊香保温泉に近い二ッ岳の周回も選べる",
+    "coordSource": "気象庁の火山の一覧（榛名山）・YAMAP（掃部ヶ岳の山頂）",
+    "metaDescriptionManual": "榛名山（最高峰 掃部ヶ岳1,449m）は上毛三山の一つ。榛名湖からの掃部ヶ岳の往復、耳岩の周回、伊香保に近い二ッ岳、高崎駅からのバスを解説。",
+    "metaAuto": true,
+    "gmapUrl": "https://www.google.com/maps/search/?api=1&query=36.47545%2C138.86029",
+    "amapUrl": "https://maps.apple.com/?ll=36.47545,138.86029&q=%E6%A6%9B%E5%90%8D%E6%B9%96%E9%AB%98%E5%B4%8E%E5%B8%82%E5%96%B6%E7%84%A1%E6%96%99%E9%A7%90%E8%BB%8A%E5%A0%B4",
+    "mapBtnsHtml": "<div class=\"map-btns\"><a href=\"https://www.google.com/maps/search/?api=1&query=36.47545%2C138.86029\" target=\"_blank\" class=\"map-btn-link\">Googleマップ</a>\n<a href=\"https://maps.apple.com/?ll=36.47545,138.86029&q=%E6%A6%9B%E5%90%8D%E6%B9%96%E9%AB%98%E5%B4%8E%E5%B8%82%E5%96%B6%E7%84%A1%E6%96%99%E9%A7%90%E8%BB%8A%E5%A0%B4\" target=\"_blank\" class=\"map-btn-link\">Apple Maps</a>\n</div>",
+    "driveTimeShinjuku": 140,
+    "driveShinjuku": 140,
+    "driveTimeOmiya": 130,
+    "driveOmiya": 130,
+    "driveTimeYokohama": 170,
+    "driveYokohama": 170,
+    "driveOfuna": 170,
+    "driveTime": 170,
+    "driveTimeTachikawa": 140,
+    "driveTachikawa": 140,
+    "driveCheckedAt": "2026-12-09",
+    "trainRoutes": {
+      "badge": {
+        "type": "year",
+        "style": null,
+        "icon": "check",
+        "label": "年中運行"
+      },
+      "lineName": "JR湘南新宿ライン・群馬バス「高崎榛名湖線」",
+      "routes": {
+        "shinjuku": {
+          "legs": [
+            {
+              "station": "新宿駅",
+              "method": {
+                "icon": "train",
+                "line": "JR湘南新宿ライン快速"
+              },
+              "durationMin": 113,
+              "fareYen": null
+            },
+            {
+              "station": "高崎駅",
+              "method": {
+                "icon": "bus",
+                "line": "群馬バス「高崎榛名湖線」"
+              },
+              "durationMin": 85,
+              "fareYen": null
+            },
+            {
+              "station": "榛名湖"
+            }
+          ]
+        },
+        "omiya": {
+          "legs": [
+            {
+              "station": "大宮駅",
+              "method": {
+                "icon": "train",
+                "line": "JR湘南新宿ライン快速"
+              },
+              "durationMin": 81,
+              "fareYen": null
+            },
+            {
+              "station": "高崎駅",
+              "method": {
+                "icon": "bus",
+                "line": "群馬バス「高崎榛名湖線」"
+              },
+              "durationMin": 85,
+              "fareYen": null
+            },
+            {
+              "station": "榛名湖"
+            }
+          ]
+        },
+        "yokohama": {
+          "legs": [
+            {
+              "station": "横浜駅",
+              "method": {
+                "icon": "train",
+                "line": "JR湘南新宿ライン快速"
+              },
+              "durationMin": 145,
+              "fareYen": null
+            },
+            {
+              "station": "高崎駅",
+              "method": {
+                "icon": "bus",
+                "line": "群馬バス「高崎榛名湖線」"
+              },
+              "durationMin": 85,
+              "fareYen": null
+            },
+            {
+              "station": "榛名湖"
+            }
+          ]
+        }
+      },
+      "note": "榛名湖から高崎駅へのバスは1日6本で、最終は16時40分ごろ",
+      "summaryNote": null,
+      "links": [
+        {
+          "type": "yahoo",
+          "label": "乗換案内で検索",
+          "url": "https://transit.yahoo.co.jp/search/result?from=新宿&to=高崎&type=1"
+        },
+        {
+          "type": "bus",
+          "label": "路線バス 時刻・運賃（群馬バス）",
+          "url": "https://www.gunbus.co.jp/routebus/"
+        }
+      ]
+    },
+    "trainTimeShinjuku": 198,
+    "fareShinjuku": 3510,
+    "transfersShinjuku": 1,
+    "trainTimeOmiya": 166,
+    "fareOmiya": 2830,
+    "transfersOmiya": 1,
+    "trainTimeYokohama": 230,
+    "fareYokohama": 3840,
+    "transfersYokohama": 1,
+    "trainAccess": "新宿駅→JR湘南新宿ライン快速約1時間53分→高崎駅→群馬バス「高崎榛名湖線」約1時間25分→榛名湖",
+    "trainAccessOmiya": "大宮駅→JR湘南新宿ライン快速約1時間21分→高崎駅→群馬バス「高崎榛名湖線」約1時間25分→榛名湖",
+    "trainAccessYokohama": "横浜駅→JR湘南新宿ライン快速約2時間25分→高崎駅→群馬バス「高崎榛名湖線」約1時間25分→榛名湖",
+    "busLinks": [
+      "https://transit.yahoo.co.jp/search/result?from=新宿&to=高崎&type=1"
+    ],
+    "busScheduleLinks": [
+      "https://www.gunbus.co.jp/routebus/"
+    ],
+    "lines": [],
+    "fareCheckedAt": "2026-12-09",
+    "annualItems": [],
+    "status": null,
+    "warnBanner": null,
+    "gearCalendar": [
+      "light_crampons",
+      "light_crampons",
+      {
+        "split": true,
+        "before": "light_crampons",
+        "after": "no_crampons",
+        "changeDate": 21
+      },
+      "no_crampons",
+      "no_crampons",
+      "no_crampons",
+      "no_crampons",
+      "no_crampons",
+      "no_crampons",
+      "no_crampons",
+      "no_crampons",
+      "no_crampons"
+    ],
+    "seasonCalendar": [
+      "s-gear",
+      "s-gear",
+      "s-gear",
+      "s-ok",
+      "s-ok",
+      "s-ok",
+      "s-ok",
+      "s-ok",
+      "s-ok",
+      "s-ok",
+      "s-ok",
+      "s-ok"
+    ],
+    "calLegend": [
+      "アイゼン不要",
+      "軽アイゼン等"
+    ],
+    "seasonNoGear": "4月〜12月",
+    "season6Crampons": "1月〜3月",
+    "routes": [
+      {
+        "name": "掃部ヶ岳登山口〜硯岩〜掃部ヶ岳（往復）",
+        "time": "2時間9分",
+        "distance": "2.7km",
+        "elevation": "+373m",
+        "descent": "-373m",
+        "waypoints": "掃部ヶ岳登山口 → 硯岩分岐 → 硯岩 → 硯岩分岐 → 掃部ヶ岳 → 掃部ヶ岳登山口",
+        "trailheadName": "掃部ヶ岳登山口（榛名湖）",
+        "source": "YAMAPモデルコース（model-courses/7323）",
+        "sourceUrl": "https://yamap.com/model-courses/7323",
+        "lastVerified": "2026-12-09",
+        "courseType": "out_and_back",
+        "byTrain": true,
+        "coeff": 9
+      },
+      {
+        "name": "掃部ヶ岳〜耳岩〜杖ノ神峠（周回）",
+        "time": "3時間45分",
+        "distance": "6.3km",
+        "elevation": "+547m",
+        "descent": "-549m",
+        "waypoints": "掃部ヶ岳登山口 → 硯岩 → 掃部ヶ岳 → 耳岩 → 杖ノ神峠 → 榛名湖高崎市営無料駐車場 → 吾妻荘前バス停",
+        "trailheadName": "掃部ヶ岳登山口（榛名湖）",
+        "source": "YAMAPモデルコース（model-courses/21336）",
+        "sourceUrl": "https://yamap.com/model-courses/21336",
+        "lastVerified": "2026-12-09",
+        "courseType": "loop",
+        "byTrain": true,
+        "coeff": 14
+      },
+      {
+        "name": "伊香保森林公園から二ッ岳（雄岳・雌岳）（周回）",
+        "time": "2時間59分",
+        "distance": "3.4km",
+        "elevation": "+472m",
+        "descent": "-473m",
+        "waypoints": "伊香保森林公園管理棟前登山口 → 二ッ岳（雄岳） → 二ッ岳（雌岳） → 伊香保森林公園管理棟前登山口",
+        "trailheadName": "伊香保森林公園管理棟前登山口",
+        "source": "YAMAPモデルコース（model-courses/4633）",
+        "sourceUrl": "https://yamap.com/model-courses/4633",
+        "lastVerified": "2026-12-09",
+        "courseType": "loop",
+        "coeff": 11
+      }
+    ],
+    "vibePoints": [
+      {
+        "who": "湖と山を一緒に楽しみたい人",
+        "why": "榛名湖のそばの登山口から、最高峰の掃部ヶ岳まで2時間ほどで往復できる"
+      },
+      {
+        "who": "温泉旅行のついでに歩きたい人",
+        "why": "湖畔に日帰り入浴のできる天然温泉があり、伊香保温泉に近い二ッ岳のコースもある"
+      },
+      {
+        "who": "新緑・紅葉の森を歩きたい人",
+        "why": "山全体が落葉広葉樹の自然林に包まれている"
+      }
+    ],
+    "featurePoints": [
+      {
+        "tag": "volcano",
+        "label": "カルデラと榛名湖",
+        "text": "カルデラの中央に溶岩ドームの榛名富士とカルデラ湖の榛名湖があり、掃部ヶ岳・天目山・相馬山などの外輪山が囲む"
+      },
+      {
+        "tag": "forest",
+        "label": "落葉広葉樹の森",
+        "text": "山全体が落葉広葉樹の自然林に包まれ、ヤマツツジなどが咲く新緑の時期と紅葉の時期がおすすめ"
+      },
+      {
+        "tag": "flower",
+        "label": "ゆうすげ園",
+        "text": "榛名富士の南東に木道の敷かれたゆうすげ園が広がり、7月の夕方と朝にユウスゲの黄色い花が咲く"
+      },
+      {
+        "tag": "casual",
+        "label": "榛名富士ロープウェイ",
+        "text": "榛名富士にはロープウェイで登れる"
+      },
+      {
+        "tag": "historic",
+        "label": "榛名神社と温泉",
+        "text": "榛名湖畔に日帰り入浴のできる天然温泉があり、パワースポットとして知られる榛名神社もある"
+      }
+    ],
+    "featureSources": [
+      "https://yamap.com/mountains/23"
+    ],
+    "featureCheckedAt": "2026-12-09",
+    "dlReasonsHtml": "<ul class=\"dl-reasons\">\n    <li>代表コースは榛名湖のそばの登山口から掃部ヶ岳への往復で、2時間ほど・登り373m</li>\n    <li>伊香保側の二ッ岳の周回も3時間ほどで歩ける</li>\n    <li class=\"minus\">杖ノ神峠へ回る周回は4時間近く歩く</li>\n  </ul>",
+    "dlReasonsSources": [
+      "https://yamap.com/model-courses/7323",
+      "https://yamap.com/model-courses/21336",
+      "https://yamap.com/model-courses/4633"
+    ],
+    "dlReasonsCheckedAt": "2026-12-09",
+    "faq": [
+      {
+        "question": "榛名山は初心者でも登れますか？難易度とコース定数を解説",
+        "answer": "榛名山の難易度は初級、コース定数9〜14です。最高峰の掃部ヶ岳へは、榛名湖のそばの登山口から往復2時間ほどです。代表的な掃部ヶ岳登山口〜硯岩〜掃部ヶ岳（往復）は2時間9分・2.7km・標高差+373mが目安。掃部ヶ岳〜耳岩〜杖ノ神峠（周回）（3時間45分）、伊香保森林公園から二ッ岳（雄岳・雌岳）（周回）（2時間59分）という選び方もできます。"
+      },
+      {
+        "question": "榛名山の所要時間は？日帰りできますか？",
+        "answer": "はい、榛名山は日帰りできます。いちばん短い掃部ヶ岳登山口〜硯岩〜掃部ヶ岳（往復）は2時間9分（2.7km・標高差373m）。伊香保森林公園から二ッ岳（雄岳・雌岳）（周回）は2時間59分（3.4km・標高差472m）。掃部ヶ岳〜耳岩〜杖ノ神峠（周回）は3時間45分（6.3km・標高差547m）。"
+      },
+      {
+        "question": "榛名山へのアクセス方法は？新宿・横浜からの行き方",
+        "answer": "JR高崎駅の西口から群馬バス「高崎榛名湖線」で終点の榛名湖まで約85分です。新宿から約3時間18分、大宮から約2時間46分、横浜から約3時間50分が目安で、運賃は新宿から3,510円、大宮から2,830円、横浜から3,840円です（乗り換えの待ち時間は別）。榛名湖から高崎駅へのバスは1日6本で、最終は16時40分ごろです。"
+      },
+      {
+        "question": "榛名山の登山シーズンはいつですか？おすすめの時期",
+        "answer": "榛名山は一年を通して登れます。新緑と紅葉の時期がおすすめで、7月にはゆうすげ園でユウスゲが咲きます。1月〜3月20日ごろは登山道に雪や凍結が出やすく、チェーンスパイクなどの軽アイゼンを持っていくと安心です。冬は榛名湖へ上がる道も凍結するので、車は冬用タイヤが要ります。"
+      }
+    ],
+    "introHtml": "<div class=\"card\"><h2><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" style=\"vertical-align:-3px;margin-right:4px\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 3h10l4 4v14H5z\"/><path d=\"M15 3v4h4\"/><line x1=\"8\" y1=\"12\" x2=\"16\" y2=\"12\"/><line x1=\"8\" y1=\"16\" x2=\"13\" y2=\"16\"/></svg>山の紹介</h2><p class=\"intro-text\">群馬県の中西部にある活火山で、妙義山・赤城山とともに「上毛三山」と呼ばれる。榛名山は総称で、カルデラの中央の榛名富士と榛名湖を囲んで、最高峰の掃部ヶ岳（かもんがたけ）や天目山・相馬山などの外輪山が並ぶ。山全体が落葉広葉樹の自然林に包まれ、新緑と紅葉の時期がおすすめ。榛名富士にはロープウェイで登れ、湖畔には日帰り入浴のできる天然温泉、近くには榛名神社もある。初級レベルでコース定数9〜14、日帰りでの登山が可能。代表コース（掃部ヶ岳登山口〜硯岩〜掃部ヶ岳（往復））は所要2時間9分/2.7km/標高差+373m。</p></div>",
+    "vibesHtml": "<div class=\"rec-card\">\n    <div class=\"rec-card-title\"><span class=\"eyebrow\">Vibes</span><span>こんな気分の人に</span></div>\n    <div class=\"rec-list\">\n      <div class=\"rec-item\"><svg class=\"rec-check\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polyline points=\"20 6 9 17 4 12\"/></svg><span><strong>湖と山を一緒に楽しみたい人</strong>——榛名湖のそばの登山口から、最高峰の掃部ヶ岳まで2時間ほどで往復できる</span></div>\n      <div class=\"rec-item\"><svg class=\"rec-check\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polyline points=\"20 6 9 17 4 12\"/></svg><span><strong>温泉旅行のついでに歩きたい人</strong>——湖畔に日帰り入浴のできる天然温泉があり、伊香保温泉に近い二ッ岳のコースもある</span></div>\n      <div class=\"rec-item\"><svg class=\"rec-check\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polyline points=\"20 6 9 17 4 12\"/></svg><span><strong>新緑・紅葉の森を歩きたい人</strong>——山全体が落葉広葉樹の自然林に包まれている</span></div>\n    </div>\n  </div>",
+    "relatedLinksHtml": "<div class=\"related-links-card\">\n    <div class=\"related-links-title\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" style=\"vertical-align:-2px;margin-right:4px\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2\"/><rect x=\"9\" y=\"2.5\" width=\"6\" height=\"3\" rx=\"1\"/><line x1=\"8\" y1=\"11\" x2=\"16\" y2=\"11\"/><line x1=\"8\" y1=\"15\" x2=\"13\" y2=\"15\"/></svg>関連するまとめ</div>\n    <a href=\"/search/shinjuku-daytrip/\" class=\"related-link-item\"><span class=\"related-link-main\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" style=\"vertical-align:-2px;margin-right:3px\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 20 L9 9 L13 15 L16 11 L21 20 Z\"/></svg>新宿から日帰りで行ける山一覧</span><span class=\"related-link-sub\">新宿発・榛名山と難易度・時間を比較できる</span></a>\n    <a href=\"/search/train-daytrip/\" class=\"related-link-item\"><span class=\"related-link-main\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" style=\"vertical-align:-2px;margin-right:3px\"><path d=\"M2 7 H14 L20 11.5 V17 H2 Z\" fill=\"currentColor\"/><rect x=\"4\" y=\"9.5\" width=\"3\" height=\"3\" fill=\"white\"/><rect x=\"9\" y=\"9.5\" width=\"3\" height=\"3\" fill=\"white\"/><line x1=\"1\" y1=\"19.5\" x2=\"21\" y2=\"19.5\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg>電車で行ける日帰り登山一覧</span><span class=\"related-link-sub\">車なしOK・駅近の山だけを集めたリスト</span></a>\n    <a href=\"/find/\" class=\"related-link-item\"><span class=\"related-link-main\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" style=\"vertical-align:-2px;margin-right:3px\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><polygon points=\"12,3 14,10 12,12 10,10\" fill=\"currentColor\" stroke=\"none\"/><polygon points=\"12,21 10,14 12,12 14,14\" fill=\"currentColor\" opacity=\"0.5\" stroke=\"none\"/><circle cx=\"12\" cy=\"12\" r=\"1.5\" fill=\"white\" stroke=\"none\"/></svg>山選び診断で行ける山を探す</span><span class=\"related-link-sub\">体力・交通手段から初心者向けの山をすぐ見つける</span></a>\n    <a href=\"/recommend/\" class=\"related-link-item\">\n      <span class=\"related-link-main\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" style=\"vertical-align:-2px;margin-right:3px\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><polygon points=\"12,3 14,10 12,12 10,10\" fill=\"currentColor\" stroke=\"none\"/><polygon points=\"12,21 10,14 12,12 14,14\" fill=\"currentColor\" opacity=\"0.5\" stroke=\"none\"/><circle cx=\"12\" cy=\"12\" r=\"1.5\" fill=\"white\" stroke=\"none\"/></svg>登山タイプ診断で自分に合う山を探す</span>\n      <span class=\"related-link-sub\">12問・約2分。16タイプのどれかと、そのタイプに合う山がわかる</span>\n    </a>\n</div>",
+    "gearLinks": [
+      {
+        "id": "boots",
+        "icon": "👟",
+        "name": "登山靴",
+        "affiliateUrl": "",
+        "affiliateName": ""
+      },
+      {
+        "id": "rain",
+        "icon": "🧥",
+        "name": "レインウェア",
+        "affiliateUrl": "",
+        "affiliateName": ""
+      },
+      {
+        "id": "pack",
+        "icon": "🎒",
+        "name": "ザック",
+        "affiliateUrl": "",
+        "affiliateName": ""
+      },
+      {
+        "id": "water",
+        "icon": "💧",
+        "name": "水・行動食",
+        "affiliateUrl": "",
+        "affiliateName": ""
+      },
+      {
+        "id": "gaiter",
+        "icon": "🧦",
+        "name": "ゲイター",
+        "affiliateUrl": "",
+        "affiliateName": ""
+      },
+      {
+        "id": "pole",
+        "icon": "🦯",
+        "name": "ストック",
+        "affiliateUrl": "",
+        "affiliateName": ""
+      },
+      {
+        "id": "crampon",
+        "icon": "❄️",
+        "name": "軽アイゼン",
+        "affiliateUrl": "",
+        "affiliateName": ""
+      }
+    ],
+    "climbedBtnStyle": "rounded",
+    "hasWeatherWidget": false,
+    "hasHeroPhotoScript": false,
+    "photos": [],
+    "ogUpdatedTime": null,
+    "mountainUpdated": "2026-12-09",
+    "trainAccessHtml": "<div class=\"ts-section\"><div class=\"ts-header\"><div class=\"ts-title\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" style=\"vertical-align:-2px;margin-right:3px\"><path d=\"M2 7 H14 L20 11.5 V17 H2 Z\" fill=\"currentColor\"/><rect x=\"4\" y=\"9.5\" width=\"3\" height=\"3\" fill=\"white\"/><rect x=\"9\" y=\"9.5\" width=\"3\" height=\"3\" fill=\"white\"/><line x1=\"1\" y1=\"19.5\" x2=\"21\" y2=\"19.5\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg>電車・バスでのアクセス</div><span class=\"ts-badge ts-badge-year\"><svg class=\"rec-check\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polyline points=\"20 6 9 17 4 12\"/></svg>年中運行</span></div><div class=\"ts-line-name\">JR湘南新宿ライン・群馬バス「高崎榛名湖線」</div><div class=\"ts-route ts-route-shinjuku\"><div class=\"ts-step\"><div class=\"ts-node\"><div class=\"ts-station\">新宿駅</div></div><div class=\"ts-arrow\"><span class=\"ts-method\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" style=\"vertical-align:-2px;margin-right:3px\"><path d=\"M2 7 H14 L20 11.5 V17 H2 Z\" fill=\"currentColor\"/><rect x=\"4\" y=\"9.5\" width=\"3\" height=\"3\" fill=\"white\"/><rect x=\"9\" y=\"9.5\" width=\"3\" height=\"3\" fill=\"white\"/><line x1=\"1\" y1=\"19.5\" x2=\"21\" y2=\"19.5\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg>JR湘南新宿ライン快速　<span class=\"ts-duration\">約1時間53分</span></span></div></div><div class=\"ts-step\"><div class=\"ts-node\"><div class=\"ts-station\">高崎駅</div></div><div class=\"ts-arrow\"><span class=\"ts-method\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" style=\"vertical-align:-2px;margin-right:3px\"><rect x=\"1.5\" y=\"7\" width=\"21\" height=\"9.5\" rx=\"1.5\" fill=\"currentColor\"/><rect x=\"3.5\" y=\"9\" width=\"4\" height=\"4\" fill=\"white\"/><rect x=\"9\" y=\"9\" width=\"4\" height=\"4\" fill=\"white\"/><rect x=\"15\" y=\"9\" width=\"5\" height=\"4\" fill=\"white\"/><circle cx=\"6\" cy=\"18.5\" r=\"2.3\" fill=\"currentColor\"/><circle cx=\"17\" cy=\"18.5\" r=\"2.3\" fill=\"currentColor\"/></svg>群馬バス「高崎榛名湖線」　<span class=\"ts-duration\">約1時間25分</span></span></div></div><div class=\"ts-step\"><div class=\"ts-node ts-node-last\"><div class=\"ts-station\">榛名湖</div></div></div></div><div class=\"ts-route ts-route-omiya\" style=\"display:none\"><div class=\"ts-step\"><div class=\"ts-node\"><div class=\"ts-station\">大宮駅</div></div><div class=\"ts-arrow\"><span class=\"ts-method\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" style=\"vertical-align:-2px;margin-right:3px\"><path d=\"M2 7 H14 L20 11.5 V17 H2 Z\" fill=\"currentColor\"/><rect x=\"4\" y=\"9.5\" width=\"3\" height=\"3\" fill=\"white\"/><rect x=\"9\" y=\"9.5\" width=\"3\" height=\"3\" fill=\"white\"/><line x1=\"1\" y1=\"19.5\" x2=\"21\" y2=\"19.5\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg>JR湘南新宿ライン快速　<span class=\"ts-duration\">約1時間21分</span></span></div></div><div class=\"ts-step\"><div class=\"ts-node\"><div class=\"ts-station\">高崎駅</div></div><div class=\"ts-arrow\"><span class=\"ts-method\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" style=\"vertical-align:-2px;margin-right:3px\"><rect x=\"1.5\" y=\"7\" width=\"21\" height=\"9.5\" rx=\"1.5\" fill=\"currentColor\"/><rect x=\"3.5\" y=\"9\" width=\"4\" height=\"4\" fill=\"white\"/><rect x=\"9\" y=\"9\" width=\"4\" height=\"4\" fill=\"white\"/><rect x=\"15\" y=\"9\" width=\"5\" height=\"4\" fill=\"white\"/><circle cx=\"6\" cy=\"18.5\" r=\"2.3\" fill=\"currentColor\"/><circle cx=\"17\" cy=\"18.5\" r=\"2.3\" fill=\"currentColor\"/></svg>群馬バス「高崎榛名湖線」　<span class=\"ts-duration\">約1時間25分</span></span></div></div><div class=\"ts-step\"><div class=\"ts-node ts-node-last\"><div class=\"ts-station\">榛名湖</div></div></div></div><div class=\"ts-route ts-route-yokohama\" style=\"display:none\"><div class=\"ts-step\"><div class=\"ts-node\"><div class=\"ts-station\">横浜駅</div></div><div class=\"ts-arrow\"><span class=\"ts-method\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" style=\"vertical-align:-2px;margin-right:3px\"><path d=\"M2 7 H14 L20 11.5 V17 H2 Z\" fill=\"currentColor\"/><rect x=\"4\" y=\"9.5\" width=\"3\" height=\"3\" fill=\"white\"/><rect x=\"9\" y=\"9.5\" width=\"3\" height=\"3\" fill=\"white\"/><line x1=\"1\" y1=\"19.5\" x2=\"21\" y2=\"19.5\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg>JR湘南新宿ライン快速　<span class=\"ts-duration\">約2時間25分</span></span></div></div><div class=\"ts-step\"><div class=\"ts-node\"><div class=\"ts-station\">高崎駅</div></div><div class=\"ts-arrow\"><span class=\"ts-method\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" style=\"vertical-align:-2px;margin-right:3px\"><rect x=\"1.5\" y=\"7\" width=\"21\" height=\"9.5\" rx=\"1.5\" fill=\"currentColor\"/><rect x=\"3.5\" y=\"9\" width=\"4\" height=\"4\" fill=\"white\"/><rect x=\"9\" y=\"9\" width=\"4\" height=\"4\" fill=\"white\"/><rect x=\"15\" y=\"9\" width=\"5\" height=\"4\" fill=\"white\"/><circle cx=\"6\" cy=\"18.5\" r=\"2.3\" fill=\"currentColor\"/><circle cx=\"17\" cy=\"18.5\" r=\"2.3\" fill=\"currentColor\"/></svg>群馬バス「高崎榛名湖線」　<span class=\"ts-duration\">約1時間25分</span></span></div></div><div class=\"ts-step\"><div class=\"ts-node ts-node-last\"><div class=\"ts-station\">榛名湖</div></div></div></div><div class=\"ts-summary\"><div class=\"ts-dep-toggle\"><button type=\"button\" class=\"ts-dep-btn active\" data-key=\"shinjuku\" onclick=\"changeDepTrain('shinjuku')\">新宿発</button><button type=\"button\" class=\"ts-dep-btn\" data-key=\"omiya\" onclick=\"changeDepTrain('omiya')\">大宮発</button><button type=\"button\" class=\"ts-dep-btn\" data-key=\"yokohama\" onclick=\"changeDepTrain('yokohama')\">横浜発</button></div><span class=\"ts-time-val\" data-shinjuku=\"約3時間18分\" data-omiya=\"約2時間46分\" data-yokohama=\"約3時間50分\">約3時間18分</span><span class=\"ts-fare-val\" data-shinjuku=\"片道約3,510円\" data-omiya=\"片道約2,830円\" data-yokohama=\"片道約3,840円\">片道約3,510円</span></div><div class=\"ts-note\"><ul class=\"ts-note-list\"><li>榛名湖から高崎駅へのバスは1日6本で、最終は16時40分ごろ</li></ul></div><div class=\"ts-links\"><a href=\"https://transit.yahoo.co.jp/search/result?from=新宿&amp;to=高崎&amp;type=1\" target=\"_blank\" rel=\"noopener\" class=\"ts-link ts-link-yahoo\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" style=\"vertical-align:-2px;margin-right:3px\"><path d=\"M2 7 H14 L20 11.5 V17 H2 Z\" fill=\"currentColor\"/><rect x=\"4\" y=\"9.5\" width=\"3\" height=\"3\" fill=\"white\"/><rect x=\"9\" y=\"9.5\" width=\"3\" height=\"3\" fill=\"white\"/><line x1=\"1\" y1=\"19.5\" x2=\"21\" y2=\"19.5\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg>乗換案内で検索</a><a href=\"https://www.gunbus.co.jp/routebus/\" target=\"_blank\" rel=\"noopener\" class=\"ts-link ts-link-bus\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" style=\"vertical-align:-2px;margin-right:3px\"><rect x=\"1.5\" y=\"7\" width=\"21\" height=\"9.5\" rx=\"1.5\" fill=\"currentColor\"/><rect x=\"3.5\" y=\"9\" width=\"4\" height=\"4\" fill=\"white\"/><rect x=\"9\" y=\"9\" width=\"4\" height=\"4\" fill=\"white\"/><rect x=\"15\" y=\"9\" width=\"5\" height=\"4\" fill=\"white\"/><circle cx=\"6\" cy=\"18.5\" r=\"2.3\" fill=\"currentColor\"/><circle cx=\"17\" cy=\"18.5\" r=\"2.3\" fill=\"currentColor\"/></svg>路線バス 時刻・運賃（群馬バス）</a></div></div>",
+    "coeffMin": 9,
+    "coeffMax": 14,
+    "courseCoefficientRange": "9〜14",
+    "accessTier": {
+      "shinjuku": {
+        "tier": "normal",
+        "reasons": [
+          "2時間30分を超える"
+        ]
+      },
+      "omiya": {
+        "tier": "normal",
+        "reasons": [
+          "2時間30分を超える"
+        ]
+      },
+      "yokohama": {
+        "tier": "normal",
+        "reasons": [
+          "2時間30分を超える"
+        ]
+      }
+    },
+    "metaTitle": "榛名山 登山の難易度は初級｜日帰り2時間9分・標高差373m｜高崎駅からバス1時間25分【二百名山】｜Yamatch",
+    "ogTitle": "榛名山 登山の難易度は初級｜日帰り2時間9分・標高差373m｜高崎駅からバス1時間25分【二百名山】｜Yamatch",
+    "metaDescription": "榛名山（標高1,449m・群馬県）の難易度は初級（登山が初めての人でも歩きやすい）。代表コース（掃部ヶ岳登山口〜硯岩〜掃部ヶ岳（往復））は2時間9分・2.7km・標高差373m。新宿から電車とバスで約3時間18分（高崎駅からバス1時間25分）。日帰りできます。群馬県の中西部にある活火山で、妙義山・赤城山とともに「上毛三山」と呼ばれる。駐車場・装備・天気も掲載。",
+    "ogDescription": "榛名山（標高1,449m・群馬県）の難易度は初級（登山が初めての人でも歩きやすい）。代表コース（掃部ヶ岳登山口〜硯岩〜掃部ヶ岳（往復））は2時間9分・2.7km・標高差373m。新宿から電車とバスで約3時間18分（高崎駅からバス1時間25分）。日帰りできます。群馬県の中西部にある活火山で、妙義山・赤城山とともに「上毛三山」と呼ばれる。駐車場・装備・天気も掲載。"
   }
 ]
