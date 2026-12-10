@@ -8,7 +8,7 @@ from html import escape, unescape
 from pathlib import Path
 from urllib.parse import quote
 
-from PIL import Image, ImageOps
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 sys.dont_write_bytecode = True
 import ym_icons as Y
@@ -95,6 +95,8 @@ h2{font-family:'Noto Serif JP',serif;font-size:21px;margin:38px 0 6px}
 .save{background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 1px 6px rgba(0,0,0,.05);margin-top:10px}
 .save b{display:block;font-size:15px}.save p{margin:4px 0 10px;font-size:13px;color:#5d574c}
 .save button{width:100%;border:0;border-radius:99px;background:#4e6535;color:#fff;padding:12px;font:inherit;font-weight:700}
+.a2hs{margin-top:12px;border-top:1px solid #eee6d8;padding-top:10px}.a2hs summary{cursor:pointer;font-weight:700;font-size:14px;color:#4e6535;list-style:none;border:1.5px solid #4e6535;border-radius:99px;padding:10px 14px;text-align:center}
+.a2hs summary::-webkit-details-marker{display:none}.a2hs ol{margin:10px 0 4px;padding-left:20px;font-size:14px;line-height:1.7}.a2hs p{font-size:12px;margin:4px 0 0}.a2hs li b{display:inline;font-size:inherit}
 .save button:disabled{background:#9aa88a}.save .st{font-size:13px;margin-top:8px;color:#4e6535}
 .bar{height:6px;background:#eee6d8;border-radius:9px;overflow:hidden;margin-top:8px;display:none}.bar i{display:block;height:100%;width:0;background:#4e6535}
 .attr{font-size:11px;color:#8b8478}
@@ -210,6 +212,18 @@ def details(rows):
     return ''.join('<details><summary>%s</summary><p>%s</p></details>' % row for row in rows)
 
 
+def home_guide(trip):
+    """保存した地図を山ですぐ開けるように、記事をホーム画面に追加してもらう案内（ページからは追加できないので手順を出す）"""
+    return ('<details class="a2hs"><summary>%s ホーム画面に追加する（山ですぐ開けるように）</summary><ol>'
+            '<li>先に上の「%s」を押し、「保存しました」と出るのを待ちます。</li>'
+            '<li>インスタなどのアプリの中で開いているときは、メニュー（「…」など）から「ブラウザで開く」を選び、Safari か Chrome で開き直します。</li>'
+            '<li><b>iPhone</b>：Safari の共有のマーク（四角から上向きの矢印）を押し、「ホーム画面に追加」→「追加」。<br>'
+            '<b>Android</b>：Chrome の右上の「︙」から「ホーム画面に追加」。</li>'
+            '<li>山では、ホーム画面の「%sの地図」を押して開きます。電波が無くても、記事と地図と現在地が見られます（写真は出ません）。</li>'
+            '</ol><p>旅行が終わったら、アイコンを長押しして消せます。</p></details>'
+            % (ic('smartphone'), trip['plan']['save_label'], trip['mountain']))
+
+
 def page(trip, line, trips):
     plan = trip["plan"]
     body = []
@@ -247,9 +261,10 @@ def page(trip, line, trips):
                 '<div class="mapwrap"><div id="map"></div><button id="locbtn" class="locbtn" onclick="loc()">%s 現在地</button></div>'
                 '<p class="attr">%s</p>%s'
                 '<div class="save"><b>%s %s</b><p>%s</p>'
-                '<button id="savebtn" onclick="saveMap()">%s</button><div class="bar" id="bar"><i></i></div><div class="st" id="savest"></div></div>'
+                '<button id="savebtn" onclick="saveMap()">%s</button><div class="bar" id="bar"><i></i></div><div class="st" id="savest"></div>%s</div>'
                 % (plan['map_heading'], plan['map_intro'], *plan['map_tabs'], ic('map-pin'),
-                   plan['map_credit'], links(plan.get('map_links')), ic('smartphone'), plan['save_heading'], plan['save_intro'], plan['save_label']))
+                   plan['map_credit'], links(plan.get('map_links')), ic('smartphone'), plan['save_heading'], plan['save_intro'], plan['save_label'],
+                   home_guide(trip)))
     body.append('<h2>%s</h2><p class="sub">%s</p><div class="card">%s</div>'
                 % (plan['steps_heading'], plan['steps_intro'], steps(plan['STEPS'], plan['steps_note'])))
     body.append('<h2>%s</h2><div class="faq trouble">%s</div>'
@@ -411,6 +426,10 @@ def document(title, description, url, slug, body, faq, *, trip=None, trips=(), s
                    json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c') +
                    '</script>' for data in (article, breadcrumb, faq_schema))
     modified = f'<meta property="article:modified_time" content="{DAY}">\n' if trip else ''
+    if trip:
+        # ホーム画面に追加したときのアイコンと名前（アプリとして開く設定は入れない＝Safari に保存した地図をそのまま使うため）
+        modified += (f'<link rel="apple-touch-icon" href="{ICON_DIR}{slug}.png">\n'
+                     f'<meta name="apple-mobile-web-app-title" content="{escape(trip["mountain"])}の地図">\n')
     leaflet = ('<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">\n'
                if trip else '')
     return f'''<!DOCTYPE html>
@@ -505,6 +524,35 @@ def hub(trips):
     return document(HUB_TITLE, HUB_DESCRIPTION, BASE, 'index', body, faq, trips=trips)
 
 
+ICON_DIR = '/images/articles/onsen-yuru-tozan/icons/'
+ICON_COLOR = {'harunasan': '#4e6535', 'kintoki': '#8a3b2b', 'hodosan': '#b07010', 'tsukuba': '#2d6fa3', 'makuyama': '#a8434f'}
+
+
+def home_icon(trip):
+    """ホーム画面のアイコン（180px）。山ごとの色・山名・山の形・温泉のマーク。字体が無い環境では今の画像を残す"""
+    import unicodedata
+    dest = ROOT / ICON_DIR.strip('/') / (trip['slug'] + '.png')
+    font = ROOT / '.claude/fonts/ZenKakuGothicNew-Black.ttf'
+    sysdir = Path('/System/Library/Fonts')
+    hira = [sysdir / n for n in (sysdir.iterdir() if sysdir.exists() else [])
+            if unicodedata.normalize('NFC', n.name) == 'ヒラギノ角ゴシック W6.ttc']
+    if not font.exists() or not hira:
+        return
+    color, name, size = ICON_COLOR[trip['mid']], trip['mountain'], 720
+    image = Image.new('RGB', (size, size), color)
+    draw = ImageDraw.Draw(image)
+    draw.polygon([(x * size, y * size) for x, y in ((0, 1), (0, .74), (.2, .6), (.31, .66), (.52, .42), (.73, .62),
+                                                    (.85, .56), (1, .7), (1, 1))], fill='#ffffff')
+    face = ImageFont.truetype(str(font), int(size * (.25 if len(name) == 3 else .3)))
+    draw.text(((size - draw.textlength(name, font=face)) / 2, size * .09), name, font=face, fill='white')
+    mark = ImageFont.truetype(str(hira[0]), int(size * .26))
+    box = draw.textbbox((0, 0), '♨', font=mark)
+    draw.text(((size - (box[2] - box[0])) / 2 - box[0], size * .84 - (box[3] - box[1]) / 2 - box[1]), '♨',
+              font=mark, fill=color)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    image.resize((180, 180), Image.Resampling.LANCZOS).save(dest, optimize=True)
+
+
 def ogp(trip, slug):
     plan = trip['plan']
     path = ROOT / plan['PH'][plan['hero_photo']][0].lstrip('/')
@@ -530,6 +578,7 @@ def main():
         line = json.loads(route.read_text(encoding='utf-8'))
         write_page(trip['url'], page(trip, line, trips))
         ogp(trip, trip['slug'])
+        home_icon(trip)
     write_page(BASE, hub(trips))
     ogp(trips[0], 'index')
 
