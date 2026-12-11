@@ -151,4 +151,40 @@ PLAN = {
         ('clock', 'バスの時刻表（伊香保 → 吾妻荘前）NAVITIME', 'https://www.navitime.co.jp/bus/diagram/timelist?departure=00229689&arrival=00416755&line=00068730'),
         ('clock', 'バスの時刻表（吾妻荘前 → 伊香保）NAVITIME', 'https://www.navitime.co.jp/bus/diagram/timelist?departure=00416755&arrival=00229689&line=00068730'),
     ],
+
+    'summary': [
+        ('walk', '歩く時間', '約2時間10分', ''),  # chips の「歩く時間」
+        ('leave', '宿を出る時刻', '10:30', 'チェックアウト'),  # DAY2 のチェックアウト
+        ('ride', '山へのバス', '10:50', '伊香保バスターミナル発'),  # DAY2 の榛名湖行き
+        ('turn', '引き返す時刻', '14:00', ''),  # trouble の「思ったより時間がかかる」
+        ('last', '山からの最終バス', '16:08', '吾妻荘前発'),  # return_note と access の「山→伊香保」
+        ('gear', '持ち物の要点', '運動靴・雨具', '底がすり減っていない靴'),  # bring の靴・雨具
+        ('winter', '冬の滑り止め', '靴に滑り止め', '1月〜3月20日ごろ'),  # bring_intro と SEA の冬
+    ],
+    'flow': [
+        ('train-front', '電車'),
+        ('bus', 'バス'),
+        ('footprints', '石段街'),
+        ('mountain-hut', '温泉の宿'),
+        ('utensils', '朝ごはん'),
+        ('bus', 'バス'),
+        ('mountain', '掃部ヶ岳'),
+        ('bus', 'バス'),
+        ('train-front', '電車で帰る'),
+    ],
+    'schedule_highlight': ['10:50', '14:13', '16:08'],
+    'access_icons': ['train-front', 'bus', 'bus', 'bus', 'train-front'],
+    'bring_optional': ('down-jacket', 'clipboard-list', 'sun'),
+    'bring_winter': ('snowflake', '靴に付ける滑り止め', '1月〜3月20日ごろ。チェーンスパイクなど'),
+    'trip_point': '石段街と温泉。翌日は湖のほとりから掃部ヶ岳へ。',
+    'schedule_point': '朝ごはんのあと、10:50のバスで山へ。',
+    'check_point': 'バス停でトイレと持ち物を確認。',
+    'map_point': '赤い線をたどり、地図の点を押して名前を確認。',
+    'steps_point': '往復約2.7km。登りは約370m。',
+    'trouble_point': '山頂の手前でも14:00で引き返す。',
+    'season_point': '1月〜3月20日ごろは靴に滑り止め。',
+    'bring_point': '底がすり減っていない運動靴と雨具。凍る時期は滑り止め。',
+    'inn_point': '伊香保温泉の宿を口コミ評価順に3軒。',
+    'access_point': '電車とバスで伊香保へ。山にもバスで。',
+    'faq_point': '往復約2時間。地図は前の日に保存。',
 }

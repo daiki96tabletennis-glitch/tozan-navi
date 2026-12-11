@@ -158,4 +158,36 @@ PLAN = {
     'bus_links': [
         ('clock', '宝登山ロープウェイの時刻表（公式）', ROPEWAY_TIMETABLE),
     ],
+
+    'summary': [
+        ('walk', '山を登る時間', '約75分', '駐車場から山頂まで'),  # steps_intro
+        ('leave', '宿を出る時刻', '10:00ごろ', ''),  # DAY2 の宿出発
+        ('turn', '引き返す時刻', '13:00', ''),  # trouble の「思ったより時間がかかる」
+        ('last', '新宿へ帰れる終電', '土・日 21:44／平日 21:56', '長瀞発'),  # access の「新宿へ帰れる終電」
+        ('gear', '持ち物の要点', '歩きやすい靴・雨具', '底がすり減っていない靴'),  # bring の靴・雨具
+    ],
+    'flow': [
+        ('train-front', '電車'),
+        ('footprints', '岩畳'),
+        ('mountain-hut', '温泉の宿'),
+        ('utensils', '朝ごはん'),
+        ('map-pin', '宝登山神社'),
+        ('mountain', '宝登山'),
+        ('mountain', 'ロープウェイ（運行日）'),
+        ('train-front', '電車で帰る'),
+    ],
+    'schedule_highlight': ['12:30ごろ', '15:11'],
+    'access_icons': ['train-front', 'train-front', 'footprints', 'mountain', 'train-front', 'train-front', 'train-front'],
+    'bring_optional': ('down-jacket', 'clipboard-list', 'sun'),
+    'trip_point': '岩畳と温泉。翌日は宝登山へ。運行日はロープウェイで下る。',
+    'schedule_point': '宿を10:00ごろ出て、宝登山神社へ。',
+    'check_point': '神社の近くで出発前の4つを確認。',
+    'map_point': '地図の数字が分かれ道の順番。',
+    'steps_point': '駐車場から山頂まで約75分。',
+    'trouble_point': '山頂の手前でも13:00で引き返す。',
+    'season_point': 'ロープウェイは運行日を先に確認。',
+    'bring_point': '歩きやすい靴と雨具で、雨や寒さに備える。',
+    'inn_point': '長瀞駅のまわりで温泉の宿を探す。',
+    'access_point': '電車で長瀞へ。神社までは駅から徒歩約15分。',
+    'faq_point': 'ロープウェイは運行日に片道でも乗れる。',
 }

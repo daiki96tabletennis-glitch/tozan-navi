@@ -197,4 +197,41 @@ PLAN = {
         ('clock', '金時神社入口 → 仙石（NAVITIME）', bus_url('00080611', '00121275', '00028817')),
         ('clock', '仙石 → 小田原駅東口（NAVITIME）', bus_url('00121275', '00081297', '00028828')),
     ],
+
+    'summary': [
+        ('walk', '歩く時間', '約3時間5分', '山で25分休む分を含む'),  # chips と steps_intro
+        ('leave', '宿を出る時刻', '10:00ごろ', ''),  # DAY2 の宿出発
+        ('ride', '山へのバス', '10:29', '仙石発'),  # DAY2 の金時神社入口行き
+        ('turn', '引き返す時刻', '13:20', ''),  # trouble の「思ったより時間がかかる」
+        ('last', '山からの最終バス', '19:20', '金時神社入口発'),  # return_note の金時神社入口→仙石
+        ('last', '小田原への最終バス', '20:27', '仙石発'),  # return_note の仙石→小田原
+        ('gear', '持ち物の要点', '登山用の靴・雨具', ''),  # bring_intro
+        ('winter', '冬の滑り止め', '靴に滑り止め', '12〜3月'),  # bring の滑り止め
+    ],
+    'flow': [
+        ('train-front', '電車'),
+        ('bus', 'バス'),
+        ('footprints', '仙石原'),
+        ('mountain-hut', '温泉の宿'),
+        ('utensils', '朝ごはん'),
+        ('bus', 'バス'),
+        ('mountain', '金時山'),
+        ('bus', 'バス'),
+        ('train-front', '電車で帰る'),
+    ],
+    'schedule_highlight': ['10:29', '15:20か15:50', '16時台'],
+    'access_icons': ['train-front', 'train-front', 'bus', 'bus', 'bus', 'train-front'],
+    'bring_optional': ('down-jacket', 'clipboard-list', 'sun'),
+    'bring_winter_label': '冬（12〜3月）だけ',
+    'trip_point': '仙石原の温泉に泊まり、翌日は公時神社から金時山へ。',
+    'schedule_point': '朝ごはんのあと、10:29のバスで山へ。',
+    'check_point': '公時神社でトイレと持ち物を確認。',
+    'map_point': '行きも帰りも同じ赤い線をたどる。',
+    'steps_point': '公時神社から往復約3.8km。',
+    'trouble_point': '山頂の手前でも13:20で引き返す。',
+    'season_point': '12〜3月は靴に滑り止め。',
+    'bring_point': '登山用の靴と雨具。12〜3月は靴に滑り止め。',
+    'inn_point': '仙石原温泉の宿を口コミ評価順に3軒。',
+    'access_point': '電車とバスで仙石へ。山にもバスで。',
+    'faq_point': '公時神社から登り、同じ道で下る。',
 }

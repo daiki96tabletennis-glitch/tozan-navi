@@ -40,11 +40,18 @@ def photo(plan, k, cls='ph'):
 def pin_js(lst):
     return json.dumps(lst, ensure_ascii=False)
 
-def timeline(rows):
+def timeline(rows, highlights=(), turn=None):
     out = []
     for t, i, h, b, s in rows:
-        out.append('<li><div class="tl-t">%s</div><div class="tl-dot">%s</div><div class="tl-c"><b>%s</b><p>%s</p>%s</div></li>'
-                   % (t, ic(i), h, b, ('<small>%s</small>' % s) if s else ''))
+        clock = re.match(r'\d{1,2}:\d{2}', t)
+        if turn and clock and clock[0].zfill(5) >= turn.zfill(5):
+            out.append(f'<li class="highlight caution"><div class="tl-t">{turn}</div>'
+                       f'<div class="tl-dot">{ic("triangle-alert")}</div><div class="tl-c">'
+                       '<b>引き返す時刻</b></div></li>')
+            turn = None
+        marker = ' class="highlight"' if t in highlights else ''
+        out.append('<li%s><div class="tl-t">%s</div><div class="tl-dot">%s</div><div class="tl-c"><b>%s</b><p>%s</p>%s</div></li>'
+                   % (marker, re.sub(r'(か|／)', r'\1<wbr>', t), ic(i), h, b, ('<small>%s</small>' % s) if s else ''))
     return '<ol class="tl">%s</ol>' % ''.join(out)
 
 def steps(rows, note):
@@ -125,6 +132,71 @@ footer{text-align:center;padding:24px 16px;font-size:12px;line-height:1.7;color:
 .faq details{background:#fff;border-radius:14px;padding:12px 16px;margin-bottom:8px}.faq summary{font-weight:700;cursor:pointer}
 .access{font-size:14px}.access td{padding:6px 4px;border-bottom:1px solid #eee6d8;vertical-align:top}.access td:first-child{white-space:nowrap;color:#8a5a3b;font-weight:700}
 @media(max-width:420px){h1{font-size:24px}.three{grid-template-columns:1fr}.three div{display:flex;gap:10px;text-align:left;align-items:center}.three .ym-ic{margin:0}}
+"""
+
+PLAN_CSS = r"""
+.plan{--green:#4e6535;--green-bg:#eef2e6;--blue:#2f6690;--blue-bg:#e8f0f6;--amber:#9a6412;--amber-bg:#fbf1df}
+.plan h2{margin-top:40px;scroll-margin-top:16px}
+.plan h2 .ym-ic{color:var(--green);font-size:.85em}
+.plan h3{font-size:15px;margin:16px 0 8px}
+.plan .point{font-size:17px;font-weight:700;line-height:1.55;margin:0 0 10px}
+.plan .sub{margin-bottom:14px}
+.plan .caution{background:var(--amber-bg);border:1px solid var(--amber)}
+.plan .caution .ym-ic,.plan .caution .label{color:var(--amber)}
+.overview{margin:0 0 12px}
+.overview-title{font-size:19px;font-weight:700;margin:0 0 12px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:var(--blue-bg);border:1px solid transparent;border-radius:12px;padding:10px;line-height:1.4}
+.stat .label,.stat small{display:block;font-size:12px;color:#5d574c}
+.stat strong{display:block;margin:3px 0;font:700 22px/1.2 Outfit,'Zen Kaku Gothic New',sans-serif;color:var(--blue);overflow-wrap:anywhere}
+.stat.caution strong{color:var(--amber)}
+.stat.gear{background:var(--green-bg)}
+.stat.txt strong{font-size:16px;line-height:1.4}
+.stat.gear strong{color:var(--green)}
+.jumps,.flow{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px}
+.jumps a{flex:none;color:var(--green);background:var(--green-bg);border-radius:99px;padding:7px 12px;font-size:13px;font-weight:700;text-decoration:none}
+.flow{list-style:none;margin:0 0 14px;gap:10px 16px;align-items:stretch;flex-wrap:wrap;overflow:visible}
+.flow li{position:relative;flex:0 0 62px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;font-size:11px;font-weight:700;line-height:1.4;color:var(--green);background:var(--green-bg);padding:8px 4px;border-radius:10px}
+.flow li:not(:last-child)::after{content:'→';position:absolute;right:-15px;top:13px;color:var(--green)}
+.flow li .ym-ic{font-size:20px}
+.plan .chk li{padding:16px}
+.plan .chk li p{margin:4px 0 0;font-size:13px;color:#5d574c}
+.check-mark{display:inline-grid;place-items:center;vertical-align:middle;width:19px;height:19px;border:1px solid var(--amber);border-radius:4px}
+.plan .tl li{grid-template-columns:minmax(58px,76px) 32px minmax(0,1fr);padding:8px 6px 14px;gap:8px}
+.plan .tl li::before{display:none}
+.plan .tl li.highlight{background:var(--blue-bg);border-radius:12px;margin:3px 0}
+.plan .tl li.caution{background:var(--amber-bg)}
+.plan .tl li.caution .tl-t{color:var(--amber)}
+.plan .tl-t{font-size:21px;color:var(--blue);text-align:left;padding-top:3px}
+.plan .tl-c p{font-size:12px;color:#5d574c}
+.plan .tl-c small{color:#5d574c}
+.plan .note{padding:16px}
+.plan .bring{grid-template-columns:repeat(2,minmax(0,1fr))}
+.plan .bring li{display:flex;align-items:flex-start;gap:8px;padding:16px}
+.gear-icon{display:grid;flex:0 0 28px;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--green-bg)}
+.plan .gear-icon .ym-ic{margin:0}
+.plan .caution .gear-icon{background:#fff}
+.plan .bring small,.plan .attr{color:#6b665c}
+.supplement{padding:6px 10px;margin:10px 0;background:#f1efeb;color:#6b665c;border-radius:10px;font-size:12px}
+.supplement summary{cursor:pointer}
+.supplement .lk a{font-size:12px;padding:6px 10px;border:1px solid #c9c3b8;color:#5d574c;font-weight:400}
+.access-list{margin:0}
+.access-row{padding:12px 0;border-bottom:1px solid #eee6d8}
+.access-row:first-child{padding-top:0}
+.access-row dt{font-size:15px;font-weight:700;margin-bottom:3px;color:var(--green)}
+.access-row dt.caution{display:inline-block;border-radius:8px;padding:2px 8px;color:var(--amber)}
+.access-row dd{margin:0;font-size:13px;color:#5d574c;overflow-wrap:anywhere}
+.access-time{font:700 19px Outfit,sans-serif;color:var(--blue);white-space:nowrap}
+.access-segment{display:flow-root}
+.fare{float:right;margin-left:8px;text-align:right;color:#2b2a26}
+.fare b{font:700 16px Outfit,'Zen Kaku Gothic New',sans-serif;white-space:nowrap}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:380px){
+ .plan .bring li{padding:12px;gap:6px}
+ .plan .tl li{grid-template-columns:58px 25px minmax(0,1fr);gap:5px}
+ .plan .tl-dot{width:25px;height:25px}
+ .plan .tl-t{font-size:19px}
+}
 """
 
 JS = r"""
@@ -212,6 +284,96 @@ def details(rows):
     return ''.join('<details><summary>%s</summary><p>%s</p></details>' % row for row in rows)
 
 
+def section_heading(plan, key, icon, anchor=None):
+    return (f'<h2 id="{anchor or key}">{ic(icon)} {plan[key + "_heading"]}</h2>'
+            f'<p class="point">{plan[key + "_point"]}</p>')
+
+
+def overview(plan):
+    icons = {'walk': 'footprints', 'leave': 'mountain-hut', 'ride': 'bus',
+             'turn': 'triangle-alert', 'last': 'triangle-alert', 'gear': 'backpack',
+             'winter': 'triangle-alert'}
+    stats = []
+    for kind, label, value, note in plan['summary']:
+        style = 'caution' if kind in ('turn', 'last', 'winter') else kind
+        if not re.search(r'\d', value):
+            style += ' txt'  # 数字の無い値（持ち物など）は小さめの字
+        extra = f'<small>{escape(note)}</small>' if note else ''
+        stats.append(f'<div class="stat {style}"><span class="label">{ic(icons[kind])} {escape(label)}</span>'
+                     f'<strong>{escape(value)}</strong>{extra}</div>')
+    jumps = (('schedule', 'clock', 'スケジュール'), ('map-section', 'map', '地図'),
+             ('packing', 'backpack', '持ち物'), ('trouble', 'triangle-alert', '困ったとき'),
+             ('access', 'route', '行き方'))
+    toc = ''.join(f'<a href="#{anchor}">{ic(icon)} {label}</a>' for anchor, icon, label in jumps)
+    return ('<section class="card overview" aria-label="これだけ見ればOK">'
+            '<p class="overview-title">これだけ見ればOK</p><div class="stats">'
+            + ''.join(stats) + '</div></section><nav class="jumps" aria-label="目次">' + toc + '</nav>')
+
+
+def trip_flow(plan):
+    items = ''.join(f'<li>{ic(icon)}<span>{escape(label)}</span></li>' for icon, label in plan['flow'])
+    return f'<ol class="flow" aria-label="1泊2日の流れ">{items}</ol>'
+
+
+def supplementary_links(rows, label):
+    if not rows:
+        return ''
+    return f'<details class="supplement"><summary>{label}</summary>{links(rows)}</details>'
+
+
+def packing(plan):
+    winter_label = plan.get('bring_winter_label', '冬だけ')
+    groups = {'必ず': [], 'あると安心': [], winter_label: []}
+    for icon, label, note in plan['bring'] + ([plan['bring_winter']] if 'bring_winter' in plan else []):
+        group = '必ず'
+        if icon == 'snowflake':
+            group = winter_label
+        elif icon in plan['bring_optional']:
+            group = 'あると安心'
+        warning = group == winter_label or icon == 'bell'
+        style = ' class="caution"' if warning else ''
+        extra = f'<small>{note}</small>' if note else ''
+        alert = ic('triangle-alert') + ' ' if warning else ''
+        groups[group].append(f'<li{style}><span class="gear-icon">{ic(icon)}</span>'
+                             f'<span><b>{alert}{label}</b>{extra}</span></li>')
+    return ''.join(
+        f'<h3>{label}</h3><ul class="bring">{"".join(items)}</ul>'
+        for label, items in groups.items() if items)
+
+
+def access_rows(plan):
+    rows = []
+    if len(plan['access']) != len(plan['access_icons']):
+        raise ValueError('行き方の各行にアイコンを指定してください')
+    for (label, description), icon in zip(plan['access'], plan['access_icons']):
+        # 時刻・運賃を装飾するのは本文だけ。リンクの属性値はそのまま残す。
+        parts = re.split(r'(<[^>]+>)', description)
+        for index, part in enumerate(parts):
+            if index % 2 == 0:
+                parts[index] = access_text(part)
+        warning = '最終' in description or '終電' in label
+        style = ' class="caution"' if warning else ''
+        alert = ic('triangle-alert') + ' ' if warning else ''
+        rows.append(f'<div class="access-row"><dt{style}>{ic(icon)} {alert}{label}</dt>'
+                    f'<dd>{"".join(parts)}</dd></div>')
+    return '<dl class="access-list">' + ''.join(rows) + '</dl>'
+
+
+def access_text(text):
+    result = []
+    amount = r'\d[\d,]*円'
+    fare = rf'(?P<price>（?(?:特急料金を含め|大人片道|小人片道|どちらも|いずれも|合計|片道)?{amount}.*)'
+    for sentence in re.split(r'(?<=。)', text):
+        match = re.search(fare, sentence)
+        if match:
+            # 運賃の区分や条件も同じ行に置く（大人・小人、片道・往復など）。
+            price = re.sub(amount, r'<b>\g<0></b>', match['price'])
+            sentence = re.sub(fare, lambda _: f'<span class="fare">{price}</span>', sentence)
+            sentence = f'<span class="access-segment">{sentence}</span>'
+        result.append(re.sub(r'\d{1,2}:\d{2}', r'<strong class="access-time">\g<0></strong>', sentence))
+    return ''.join(result)
+
+
 def home_guide(trip):
     """保存した地図を山ですぐ開けるように、記事をホーム画面に追加してもらう案内（ページからは追加できないので手順を出す）"""
     return ('<details class="a2hs"><summary>%s ホーム画面に追加する（山ですぐ開けるように）</summary><ol>'
@@ -227,72 +389,87 @@ def home_guide(trip):
 def page(trip, line, trips):
     plan = trip["plan"]
     body = []
-    body.append(SITE_HEADER + '<main class="wrap">')
+    body.append(SITE_HEADER + '<main class="wrap plan">')
     body.append(photo(plan, plan['hero_photo'], 'hph'))
-    chips = ''.join('<div class="chip">%s<b>%s</b></div>' % row for row in plan['chips'])
+    shown = ' '.join(value for _, _, value, _ in plan['summary'])
+    labels = {label for _, label, _, _ in plan['summary']} | {'歩く時間'}
+    chips = ''.join('<div class="chip">%s<b>%s</b></div>' % row for row in plan['chips']
+                    if row[0] not in labels and not any(t in shown for t in re.findall(r'\d{1,2}:\d{2}', row[1])))
     body.append('<section class="hero"><span class="kicker">%s</span>'
                 '<h1>%s</h1><p class="lead">%s</p>'
                 '<div class="chips">%s</div></section>'
                 % (plan['kicker'], plan['heading'], plan['lead'], chips))
 
-    body.append('<h2>%s</h2><div class="trip">' % plan['trip_heading'])
+    body.append(overview(plan))
+    body.append(section_heading(plan, 'trip', 'mountain') + trip_flow(plan) + '<div class="trip">')
     for photos, day_label, heading, intro in plan['trip_cards']:
         picture = photo(plan, photos) if isinstance(photos, str) else carousel(plan, photos)
         body.append('<div class="tc">%s<div class="tt"><span>%s</span><b>%s</b><p>%s</p></div></div>'
                     % (picture, day_label, heading, intro))
     body.append('</div>')
     day1_label, day2_label = (card[1] for card in plan['trip_cards'])
-    body.append('<h2>%s</h2><p class="sub">%s</p>'
+    turn = next((value for kind, _, value, _ in plan['summary'] if kind == 'turn'), None)
+    body.append(section_heading(plan, 'schedule', 'clock', 'schedule') + '<p class="sub">%s</p>'
                 '<div class="daytab"><button class="on" onclick="day(0)">%s</button><button onclick="day(1)">%s</button></div>'
                 '<div class="card" id="d1">%s</div><div class="card" id="d2" style="display:none">%s'
-                '<div class="note"><b>%s %s</b><p>%s</p></div>%s</div>'
-                % (plan['schedule_heading'], plan['schedule_intro'], day1_label, day2_label,
-                   timeline(plan['DAY1']), timeline(plan['DAY2']), ic('clock'),
-                   plan['return_heading'], plan['return_note'], links(plan.get('bus_links'))))
+                '<div class="note caution"><b>%s %s</b><p>%s</p></div>%s</div>'
+                % (plan['schedule_intro'], day1_label, day2_label,
+                   timeline(plan['DAY1']), timeline(plan['DAY2'], plan['schedule_highlight'], turn), ic('triangle-alert'),
+                   plan['return_heading'], plan['return_note'],
+                   supplementary_links(plan.get('bus_links'), '時刻表のリンク')))
 
-    checks = ''.join('<li>%s <b>%s</b>：%s</li>' % (ic(icon), label, note)
-                     for icon, label, note in plan['checks'])
-    body.append('<h2>%s</h2><p class="sub">%s</p><ul class="chk">%s</ul>'
-                % (plan['check_heading'], plan['check_intro'], checks))
+    checks = []
+    for icon, label, note in plan['checks']:
+        required = icon in ('bell', 'notebook-pen', 'snowflake')
+        marker = '<span class="check-mark">%s</span> %s' % (ic('check'), ic('triangle-alert')) if required else ic(icon)
+        style = ' class="caution"' if required else ''
+        checks.append(f'<li{style}><b>{marker} {label}</b><p>{note}</p></li>')
+    body.append(section_heading(plan, 'check', 'clipboard-list') + '<p class="sub">%s</p><ul class="chk">%s</ul>'
+                % (plan['check_intro'], ''.join(checks)))
 
-    body.append('<h2>%s</h2><p class="sub">%s</p>'
+    body.append(section_heading(plan, 'map', 'map', 'map-section') + '<p class="sub">%s</p>'
                 '<div class="maptab"><button class="on" onclick="show(0)">%s</button><button onclick="show(1)">%s</button></div>'
                 '<p id="gps" class="gps"></p>'
                 '<div class="mapwrap"><div id="map"></div><button id="locbtn" class="locbtn" onclick="loc()">%s 現在地</button></div>'
                 '<p class="attr">%s</p>%s'
                 '<div class="save"><b>%s %s</b><p>%s</p>'
                 '<button id="savebtn" onclick="saveMap()">%s</button><div class="bar" id="bar"><i></i></div><div class="st" id="savest"></div>%s</div>'
-                % (plan['map_heading'], plan['map_intro'], *plan['map_tabs'], ic('map-pin'),
-                   plan['map_credit'], links(plan.get('map_links')), ic('smartphone'), plan['save_heading'], plan['save_intro'], plan['save_label'],
+                % (plan['map_intro'], *plan['map_tabs'], ic('map-pin'),
+                   plan['map_credit'], supplementary_links(plan.get('map_links'), '地図のリンク'),
+                   ic('smartphone'), plan['save_heading'], plan['save_intro'], plan['save_label'],
                    home_guide(trip)))
-    body.append('<h2>%s</h2><p class="sub">%s</p><div class="card">%s</div>'
-                % (plan['steps_heading'], plan['steps_intro'], steps(plan['STEPS'], plan['steps_note'])))
-    body.append('<h2>%s</h2><div class="faq trouble">%s</div>'
-                % (plan['trouble_heading'], details(plan['trouble'])))
+    body.append(section_heading(plan, 'steps', 'footprints') + '<p class="sub">%s</p><div class="card">%s</div>'
+                % (plan['steps_intro'], steps(plan['STEPS'], plan['steps_note'])))
+    first, *other_trouble = plan['trouble']
+    question, answer = first
+    body.append(section_heading(plan, 'trouble', 'triangle-alert', 'trouble')
+                + '<div class="faq trouble">'
+                + f'<details class="caution" open><summary>{ic("triangle-alert")} {question}</summary><p>{answer}</p></details>'
+                + details(other_trouble) + '</div>')
 
     seasons = plan['SEA']
     tabs = ''.join('<button%s onclick="sea(%d)">%s %s</button>' %
                    (' class="on"' if k == 0 else '', k, ic(x[1]), x[2].split('（')[0])
                    for k, x in enumerate(seasons))
-    panes = ''.join('<div class="sp" id="sp%d"%s>%s<b>%s</b><p>%s</p><p class="foot">%s %s</p></div>' %
+    panes = ''.join('<div class="sp" id="sp%d"%s>%s<b>%s</b><p>%s</p><p class="foot%s">%s %s</p></div>' %
                     (k, '' if k == 0 else ' style="display:none"',
-                     photo(plan, x[5], 'ph sph') if len(x) > 5 else '', x[2], x[3], ic('footprints'), x[4])
+                     photo(plan, x[5], 'ph sph') if len(x) > 5 else '', x[2], x[3],
+                     ' caution' if x[0] == 'winter' else '', ic('triangle-alert' if x[0] == 'winter' else 'footprints'), x[4])
                     for k, x in enumerate(seasons))
-    body.append('<h2>%s</h2><p class="sub">%s</p><div class="seatab">%s</div><div class="card">%s</div>'
-                % (plan['season_heading'], plan['season_intro'], tabs, panes))
+    body.append(section_heading(plan, 'season', 'calendar') + '<p class="sub">%s</p><div class="seatab">%s</div><div class="card">%s</div>'
+                % (plan['season_intro'], tabs, panes))
 
-    bring = ''.join('<li>%s %s%s</li>' % (ic(icon), label, '<small>%s</small>' % note if note else '')
-                    for icon, label, note in plan['bring'])
-    body.append('<h2>%s</h2><p class="sub">%s</p><ul class="bring">%s</ul>'
-                % (plan['bring_heading'], plan['bring_intro'], bring))
+    body.append(section_heading(plan, 'bring', 'backpack', 'packing') + '<p class="sub">%s</p>%s'
+                % (plan['bring_intro'], packing(plan)))
     body.append(inns(trip))
-    access = ''.join('<tr><td>%s</td><td>%s</td></tr>' % row for row in plan['access'])
-    body.append('<h2>%s</h2><div class="card"><table class="access">%s</table>'
+    body.append(section_heading(plan, 'access', 'route', 'access') + '<div class="card">%s'
                 '<p class="attr">%s</p>%s<a class="btn g" href="%s">%s</a></div>'
-                % (plan['access_heading'], access, plan['access_note'], links(plan.get('bus_links')), plan['mountain_url'], plan['mountain_link']))
-    body.append('<h2>%s</h2><div class="faq">%s</div>'
-                % (plan['faq_heading'], details(plan['faq'])))
-    body.append('<h2>ほかの温泉地のプラン</h2>' + cards(t for t in trips if t != trip)
+                % (access_rows(plan), plan['access_note'], supplementary_links(plan.get('bus_links'), '時刻表のリンク'),
+                   plan['mountain_url'], plan['mountain_link']))
+    body.append(section_heading(plan, 'faq', 'message-circle') + '<div class="faq">%s</div>'
+                % details(plan['faq']))
+    body.append('<h2 id="other-plans">%s ほかの温泉地のプラン</h2><p class="point">温泉地と山を見比べる。</p>' % ic('map-pin')
+                + cards(t for t in trips if t != trip)
                 + f'<p class="lk"><a href="{BASE}">温泉旅行のついでにゆる登山の一覧へ</a></p></main>')
 
     script = (JS.replace('%CACHE_NAME%', repr('ym-onsen-trip-' + trip['slug'] + '-v1'))
@@ -452,7 +629,7 @@ def document(title, description, url, slug, body, faq, *, trip=None, trips=(), s
 <meta name="twitter:card" content="summary_large_image">
 {modified}{ld}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&family=Noto+Serif+JP:wght@700&family=Outfit:wght@700&display=swap">
-{leaflet}<style>{CSS}</style>
+{leaflet}<style>{CSS}{PLAN_CSS if trip else ''}</style>
 </head>
 <body>{body}
 {FOOTER}
@@ -467,7 +644,7 @@ def inns(trip):
     keyword = quote(trip['onsen'], encoding='shift_jis')
     target = quote('https://kw.travel.rakuten.co.jp/keyword/Search.do?f_query=' + keyword, safe='')
     href = escape(f'https://hb.afl.rakuten.co.jp/hgc/{AFF_ID}/?pc={target}&m={target}')
-    return (f'<h2>{plan["inn_heading"]}</h2><p class="sub">{plan["inn_intro"]}</p><div class="card">'
+    return (section_heading(plan, 'inn', 'mountain-hut') + f'<p class="sub">{plan["inn_intro"]}</p><div class="card">'
             f'<div id="onsen-inns" data-lat="{trip["lat"]}" data-lng="{trip["lng"]}" '
             f'data-radius="{trip["radius"]}" hidden></div>'
             f'<a class="btn" href="{href}" target="_blank" rel="sponsored noopener">{plan["inn_link"]}</a>'
@@ -529,7 +706,7 @@ ICON_COLOR = {'harunasan': '#4e6535', 'kintoki': '#8a3b2b', 'hodosan': '#b07010'
 
 
 def home_icon(trip):
-    """ホーム画面のアイコン（180px）。山ごとの色・山名・山の形・温泉のマーク。字体が無い環境では今の画像を残す"""
+    """ホーム画面のアイコン（180px）。サイトのロゴ・山ごとの色・山名・山の形・温泉のマーク。字体が無い環境では今の画像を残す"""
     import unicodedata
     dest = ROOT / ICON_DIR.strip('/') / (trip['slug'] + '.png')
     font = ROOT / '.claude/fonts/ZenKakuGothicNew-Black.ttf'
@@ -538,16 +715,33 @@ def home_icon(trip):
             if unicodedata.normalize('NFC', n.name) == 'ヒラギノ角ゴシック W6.ttc']
     if not font.exists() or not hira:
         return
+    georgia = Path('/System/Library/Fonts/Supplemental/Georgia Bold.ttf')
+    if not georgia.exists():
+        return
     color, name, size = ICON_COLOR[trip['mid']], trip['mountain'], 720
     image = Image.new('RGB', (size, size), color)
     draw = ImageDraw.Draw(image)
-    draw.polygon([(x * size, y * size) for x, y in ((0, 1), (0, .74), (.2, .6), (.31, .66), (.52, .42), (.73, .62),
-                                                    (.85, .56), (1, .7), (1, 1))], fill='#ffffff')
-    face = ImageFont.truetype(str(font), int(size * (.25 if len(name) == 3 else .3)))
-    draw.text(((size - draw.textlength(name, font=face)) / 2, size * .09), name, font=face, fill='white')
-    mark = ImageFont.truetype(str(hira[0]), int(size * .26))
+    # 上の白い帯にサイトのロゴ（ヘッダーと同じ三角3つ＋Georgia の「Yamatch」）
+    logo_font = ImageFont.truetype(str(georgia), int(size * .085))
+    text_w, mark_w, gap = draw.textlength('Yamatch', font=logo_font), size * .10, size * .02
+    left, top, band = (size - (mark_w + gap + text_w)) / 2, size * .065, size * .13
+    draw.rounded_rectangle((left - size * .04, top, left + mark_w + gap + text_w + size * .04, top + band),
+                           radius=band / 2, fill='white')
+    unit, mark_top = mark_w / 36, top + (band - mark_w) / 2
+    for points, fill in (([(18, 4), (34, 30), (2, 30)], '#405830'), ([(18, 10), (30, 30), (6, 30)], '#789858'),
+                         ([(10, 30), (17, 17), (24, 30)], '#2c4020')):
+        draw.polygon([(left + x * unit, mark_top + y * unit) for x, y in points], fill=fill)
+    box = draw.textbbox((0, 0), 'Yamatch', font=logo_font)
+    draw.text((left + mark_w + gap - box[0], top + (band - (box[3] - box[1])) / 2 - box[1]), 'Yamatch',
+              font=logo_font, fill='#3a4f28')
+    draw.polygon([(x * size, y * size) for x, y in ((0, 1), (0, .76), (.2, .64), (.31, .69), (.52, .48), (.73, .66),
+                                                    (.85, .6), (1, .72), (1, 1))], fill='#ffffff')
+    face = ImageFont.truetype(str(font), int(size * (.22 if len(name) == 3 else .26)))
+    box = draw.textbbox((0, 0), name, font=face)
+    draw.text(((size - (box[2] - box[0])) / 2 - box[0], size * .235 - box[1]), name, font=face, fill='white')
+    mark = ImageFont.truetype(str(hira[0]), int(size * .24))
     box = draw.textbbox((0, 0), '♨', font=mark)
-    draw.text(((size - (box[2] - box[0])) / 2 - box[0], size * .84 - (box[3] - box[1]) / 2 - box[1]), '♨',
+    draw.text(((size - (box[2] - box[0])) / 2 - box[0], size * .85 - (box[3] - box[1]) / 2 - box[1]), '♨',
               font=mark, fill=color)
     dest.parent.mkdir(parents=True, exist_ok=True)
     image.resize((180, 180), Image.Resampling.LANCZOS).save(dest, optimize=True)
@@ -573,6 +767,7 @@ def write_page(url, html):
 
 def main():
     trips = tuple(trip_data())
+    # ホーム画面用のアイコンは既存の画像を使用する。
     for trip in trips:
         route = ROOT / 'data/onsen_trip' / trip['plan']['route_file']
         line = json.loads(route.read_text(encoding='utf-8'))
