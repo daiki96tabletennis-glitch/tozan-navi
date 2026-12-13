@@ -143,21 +143,21 @@ PLAN_CSS = r"""
 .plan .sub{margin-bottom:14px}
 .plan .caution{background:var(--amber-bg);border:1px solid var(--amber)}
 .plan .caution .ym-ic,.plan .caution .label{color:var(--amber)}
-.overview{margin:0 0 12px}
-.overview-title{font-size:19px;font-weight:700;margin:0 0 12px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.stat{background:var(--blue-bg);border:1px solid transparent;border-radius:12px;padding:10px;line-height:1.4}
-.stat .label,.stat small{display:block;font-size:12px;color:#5d574c}
-.stat strong{display:block;margin:3px 0;font:700 22px/1.2 Outfit,'Zen Kaku Gothic New',sans-serif;color:var(--blue);overflow-wrap:anywhere}
-.stat.caution strong{color:var(--amber)}
-.stat.gear{background:var(--green-bg)}
-.stat.txt strong{font-size:16px;line-height:1.4}
-.stat.gear strong{color:var(--green)}
-.jumps,.flow{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px}
-.jumps a{flex:none;color:var(--green);background:var(--green-bg);border-radius:99px;padding:7px 12px;font-size:13px;font-weight:700;text-decoration:none}
-.flow{list-style:none;margin:0 0 14px;gap:10px 16px;align-items:stretch;flex-wrap:wrap;overflow:visible}
-.flow li{position:relative;flex:0 0 62px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;font-size:11px;font-weight:700;line-height:1.4;color:var(--green);background:var(--green-bg);padding:8px 4px;border-radius:10px}
-.flow li:not(:last-child)::after{content:'→';position:absolute;right:-15px;top:13px;color:var(--green)}
+.shiori{margin:4px 0 14px;border-top:2px solid #2b2a26;border-bottom:1px solid #cfc7b8;padding:12px 0 14px}
+.shiori-h{font:700 16px/1.5 'Noto Serif JP',serif;margin:0 0 6px}
+.shiori table{width:100%;border-collapse:collapse}
+.shiori th,.shiori td{text-align:left;vertical-align:baseline;border-top:1px solid #ddd5c6;padding:8px 0;line-height:1.5}
+.shiori th{width:66px;font:500 18px/1.5 Outfit,'Zen Kaku Gothic New',sans-serif}
+.shiori td{font-size:15px}
+.shiori .turn th,.shiori .turn td{font-weight:700;color:var(--amber)}
+.shiori-memo{font-size:14px;line-height:1.8;margin:0;padding-top:10px;border-top:1px solid #ddd5c6}
+.jumps{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 8px;font-size:13px}
+.jumps a{color:var(--green);padding:6px 0}
+.flow{display:grid;grid-template-columns:repeat(5,58px);list-style:none;margin:0 0 14px;padding:0;gap:10px 13px}
+.flow span{white-space:pre-line}
+@media(min-width:680px){.flow{grid-template-columns:repeat(9,58px)}}
+.flow li{position:relative;flex:0 0 58px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;font-size:11px;line-height:1.4;color:#4a463e}
+.flow li:not(:last-child)::after{content:'→';position:absolute;right:-12px;top:4px;color:#a39b8b}
 .flow li .ym-ic{font-size:20px}
 .plan .chk li{padding:16px}
 .plan .chk li p{margin:4px 0 0;font-size:13px;color:#5d574c}
@@ -190,7 +190,6 @@ PLAN_CSS = r"""
 .access-segment{display:flow-root}
 .fare{float:right;margin-left:8px;text-align:right;color:#2b2a26}
 .fare b{font:700 16px Outfit,'Zen Kaku Gothic New',sans-serif;white-space:nowrap}
-@media(max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:380px){
  .plan .bring li{padding:12px;gap:6px}
  .plan .tl li{grid-template-columns:58px 25px minmax(0,1fr);gap:5px}
@@ -290,24 +289,15 @@ def section_heading(plan, key, icon, anchor=None):
 
 
 def overview(plan):
-    icons = {'walk': 'footprints', 'leave': 'mountain-hut', 'ride': 'bus',
-             'turn': 'triangle-alert', 'last': 'triangle-alert', 'gear': 'backpack',
-             'winter': 'triangle-alert'}
-    stats = []
-    for kind, label, value, note in plan['summary']:
-        style = 'caution' if kind in ('turn', 'last', 'winter') else kind
-        if not re.search(r'\d', value):
-            style += ' txt'  # 数字の無い値（持ち物など）は小さめの字
-        extra = f'<small>{escape(note)}</small>' if note else ''
-        stats.append(f'<div class="stat {style}"><span class="label">{ic(icons[kind])} {escape(label)}</span>'
-                     f'<strong>{escape(value)}</strong>{extra}</div>')
-    jumps = (('schedule', 'clock', 'スケジュール'), ('map-section', 'map', '地図'),
-             ('packing', 'backpack', '持ち物'), ('trouble', 'triangle-alert', '困ったとき'),
-             ('access', 'route', '行き方'))
-    toc = ''.join(f'<a href="#{anchor}">{ic(icon)} {label}</a>' for anchor, icon, label in jumps)
-    return ('<section class="card overview" aria-label="これだけ見ればOK">'
-            '<p class="overview-title">これだけ見ればOK</p><div class="stats">'
-            + ''.join(stats) + '</div></section><nav class="jumps" aria-label="目次">' + toc + '</nav>')
+    """冒頭：山へ行く日の時刻を、旅のしおりのように時刻と文だけで並べる"""
+    rows = ''.join(f'<tr{" class=turn" if kind == "turn" else ""}><th scope="row">{escape(time)}</th><td>{escape(text)}</td></tr>'
+                   for time, text, kind in plan['day2_times'])
+    jumps = (('schedule', 'スケジュール'), ('map-section', '地図'), ('packing', '持ち物'),
+             ('trouble', '困ったとき'), ('access', '行き方'))
+    toc = ''.join(f'<a href="#{anchor}">{label}</a>' for anchor, label in jumps)
+    return ('<section class="shiori" aria-labelledby="shiori-h"><p class="shiori-h" id="shiori-h">2日目、山へ行く日の時刻</p>'
+            f'<table>{rows}</table><p class="shiori-memo">{escape(plan["day2_memo"])}</p></section>'
+            f'<nav class="jumps" aria-label="目次">{toc}</nav>')
 
 
 def trip_flow(plan):
@@ -391,8 +381,8 @@ def page(trip, line, trips):
     body = []
     body.append(SITE_HEADER + '<main class="wrap plan">')
     body.append(photo(plan, plan['hero_photo'], 'hph'))
-    shown = ' '.join(value for _, _, value, _ in plan['summary'])
-    labels = {label for _, label, _, _ in plan['summary']} | {'歩く時間'}
+    shown = ' '.join(time for time, _, _ in plan['day2_times'])
+    labels = {'歩く時間', '山道を歩く時間', '山を登る時間'}  # 時刻表の下の文にあるもの
     chips = ''.join('<div class="chip">%s<b>%s</b></div>' % row for row in plan['chips']
                     if row[0] not in labels and not any(t in shown for t in re.findall(r'\d{1,2}:\d{2}', row[1])))
     body.append('<section class="hero"><span class="kicker">%s</span>'
@@ -408,7 +398,7 @@ def page(trip, line, trips):
                     % (picture, day_label, heading, intro))
     body.append('</div>')
     day1_label, day2_label = (card[1] for card in plan['trip_cards'])
-    turn = next((value for kind, _, value, _ in plan['summary'] if kind == 'turn'), None)
+    turn = next((time for time, _, kind in plan['day2_times'] if kind == 'turn'), None)
     body.append(section_heading(plan, 'schedule', 'clock', 'schedule') + '<p class="sub">%s</p>'
                 '<div class="daytab"><button class="on" onclick="day(0)">%s</button><button onclick="day(1)">%s</button></div>'
                 '<div class="card" id="d1">%s</div><div class="card" id="d2" style="display:none">%s'
