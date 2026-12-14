@@ -31,7 +31,6 @@ MAP = {
     # 新しい形の山（代表コースのアクセスの運行期間）
     'okutama': {'https://eiwa-kotsu.jp/root.html': OP},
     'kinpusan': {'https://eiwa-kotsu.jp/oodarumi.html': OP},
-    'yatsugatake': {'https://www.alpico.co.jp/traffic/local/suwa/': OP},
     'komagatake': {'https://www.inacity.jp/kankojoho/sangaku_alps/minamialps/minamialps_jikokuhyo.html': OP},
     'senjogatake': {'https://www.inacity.jp/kankojoho/sangaku_alps/minamialps/minamialps_jikokuhyo.html': OP},
     'yari': {SAWAYAKA: OP, SHIN: OP},
@@ -66,7 +65,6 @@ MAP = {
     'hakusan': {'https://www.hokutetsu.co.jp/tourism-bus/': '金沢駅〜市ノ瀬の白山登山バス'},
     'nokogiriyama': {'https://www.inacity.jp/kankojoho/sangaku_alps/minamialps/minamialps_jikokuhyo.html': '茅野駅〜戸台パークの南アルプスジオライナー'},
     'eboshidake_kita': dict([URA]), 'noguchigoro': dict([URA]),
-    'tengudake': {'https://www.alpico.co.jp/traffic/local/suwa/shibunoyu/': '茅野駅〜渋の湯のバス（奥蓼科渋の湯線）'},
 }
 
 M = {m['id']: m for m in json.load(open(os.path.join(ROOT, 'data', 'mountains.json'), encoding='utf-8'))}

@@ -61,16 +61,16 @@ CLOSED = [
      [src('立山黒部アルペンルート', 'https://www.alpen-route.com/timetable/')], None),
     ('yari', [1], L, '11-16', '04-16',
      '上高地へは一年じゅう一般車が入れず（マイカー規制）、バスは2026年は4月17日〜11月15日でした。期間外は上高地へバス・車で行けません',
-     [src('アルピコ交通 上高地線', 'https://www.alpico.co.jp/traffic/local/kamikochi/shinshimashima/'), src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/documents/r8tokiheisa.pdf')], 'hidazawa-roundtrip'),
+     [src('アルピコ交通 上高地線', 'https://www.alpico.co.jp/traffic/local/kamikochi/shinshimashima/'), src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/index.html')], 'hidazawa-roundtrip'),
     ('hotaka', [1, 2], L, '11-16', '04-16',
      '上高地へは一年じゅう一般車が入れず（マイカー規制）、バスは2026年は4月17日〜11月15日でした。期間外は上高地へバス・車で行けません',
-     [src('アルピコ交通 上高地線', 'https://www.alpico.co.jp/traffic/local/kamikochi/shinshimashima/'), src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/documents/r8tokiheisa.pdf')], None),
+     [src('アルピコ交通 上高地線', 'https://www.alpico.co.jp/traffic/local/kamikochi/shinshimashima/'), src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/index.html')], None),
     ('yakedake', [2], L, '11-16', '04-16',
      '上高地へは一年じゅう一般車が入れず（マイカー規制）、バスは2026年は4月17日〜11月15日でした。期間外は上高地へバス・車で行けません',
-     [src('アルピコ交通 上高地線', 'https://www.alpico.co.jp/traffic/local/kamikochi/shinshimashima/'), src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/documents/r8tokiheisa.pdf')], None),
+     [src('アルピコ交通 上高地線', 'https://www.alpico.co.jp/traffic/local/kamikochi/shinshimashima/'), src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/index.html')], None),
     ('chogatake', [1], L, '11-16', '04-16',
      '上高地へは一年じゅう一般車が入れず（マイカー規制）、バスは2026年は4月17日〜11月15日でした。期間外は上高地へバス・車で行けません',
-     [src('アルピコ交通 上高地線', 'https://www.alpico.co.jp/traffic/local/kamikochi/shinshimashima/'), src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/documents/r8tokiheisa.pdf')], None),
+     [src('アルピコ交通 上高地線', 'https://www.alpico.co.jp/traffic/local/kamikochi/shinshimashima/'), src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/index.html')], None),
     ('norikura', [1], L, '11-01', '06-30',
      '畳平へは一般車が入れず（マイカー規制）、シャトルバスは2026年は7月1日〜10月31日でした。期間外は畳平へ行けません',
      [src('アルピコ交通 乗鞍線', 'https://www.alpico.co.jp/traffic/local/kamikochi/echoline/')], None),
@@ -106,7 +106,7 @@ CLOSED = [
     ('utsukushigahara', [1, 3], L, '11-18', '04-20',
      '長野県がビーナスライン・美ヶ原公園線を冬期通行止めにする予定（11/18 11時〜4/20 11時）で、この登山口へ車で行けません。'
      '直行バスも10月12日までです',
-     [src('長野県 冬期通行止め予定', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/documents/r8tokiheisa.pdf')], None),
+     [src('長野県 冬期通行止め予定', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/index.html')], None),
     ('kitayokodake', [1, 2, 3], 'ロープウェイ運休', '11-24', '12-18',
      '北八ヶ岳ロープウェイが整備点検で運休し（2026年11月24日〜12月18日）、山頂駅へ行けません',
      [src('北八ヶ岳ロープウェイ', 'https://www.kitayatu.jp/ropeway/')], None),
@@ -116,43 +116,43 @@ CLOSED = [
     # 2026-11-19 の2回目：県の冬期通行止めの一覧で確かめた登山口（長野県「令和8年度 冬期通行止め予定」2026-10-21 作成・群馬県の冬期閉鎖のページ）
     ('tsubakurodake', [1, 2], L, '12-01', '04-23',
      '長野県が中房温泉への県道（槍ヶ岳矢村線の中房温泉〜宮城ゲート）を冬期通行止めにする予定（12/1 15時〜4/23 12時）で、中房温泉へ行けません。バスも11月3日までです',
-     [src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/documents/r8tokiheisa.pdf')], None),
+     [src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/index.html')], None),
     ('otenshoudake', [1, 2, 3], L, '12-01', '04-23',
      '長野県が中房温泉への県道（槍ヶ岳矢村線の中房温泉〜宮城ゲート）を冬期通行止めにする予定（12/1 15時〜4/23 12時）で、中房温泉へ行けません。バスも11月3日までです',
-     [src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/documents/r8tokiheisa.pdf')], None),
+     [src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/index.html')], None),
     ('arikayama', [2], L, '12-01', '04-23',
      '長野県が中房温泉への県道（槍ヶ岳矢村線の中房温泉〜宮城ゲート）を冬期通行止めにする予定（12/1 15時〜4/23 12時）で、有明荘へ行けません。バスも11月3日までです',
-     [src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/documents/r8tokiheisa.pdf')], None),
+     [src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/index.html')], None),
     ('yari', [3], L, '12-01', '04-23',
      '長野県が中房温泉への県道（槍ヶ岳矢村線の中房温泉〜宮城ゲート）を冬期通行止めにする予定（12/1 15時〜4/23 12時）で、歩き始めの中房温泉へ行けません',
-     [src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/documents/r8tokiheisa.pdf')], None),
+     [src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/index.html')], None),
     ('kashimayari', [1, 3], L, '12-01', '04-14',
      '長野県が扇沢への県道（扇沢大町線の扇沢〜日向山）を冬期通行止めにする予定（12/1 10時から。解除は4月中旬）で、扇沢へ行けません。扇沢へのバスも11月30日までです',
-     [src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/documents/r8tokiheisa.pdf')], None),
+     [src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/index.html')], None),
     ('kashimayari', [2], L, '11-27', '03-31',
      '長野県が大谷原への県道（白馬岳大町線の大谷原〜鹿島黒沢高原入口）を冬期通行止めにする予定（11/27 10時〜3/31 10時）で、大谷原へ車で行けません',
-     [src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/documents/r8tokiheisa.pdf')], None),
+     [src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/index.html')], None),
     ('harinokidake', [1, 2, 3], L, '12-01', '04-14',
      '長野県が扇沢への県道（扇沢大町線の扇沢〜日向山）を冬期通行止めにする予定（12/1 10時から。解除は4月中旬）で、扇沢へ行けません。扇沢へのバスも11月30日までです',
-     [src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/documents/r8tokiheisa.pdf')], None),
+     [src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/index.html')], None),
     ('eboshidake_kita', [1, 2], L, '11-27', '04-16',
      '長野県が七倉への県道（槍ヶ岳線の七倉〜葛温泉上）を冬期通行止めにする予定（11/27 10時〜4/16 10時）で、七倉・高瀬ダムへ行けません。七倉へのバスも10月25日までです',
-     [src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/documents/r8tokiheisa.pdf')], None),
+     [src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/index.html')], None),
     ('noguchigoro', [1, 2], L, '11-27', '04-16',
      '長野県が七倉への県道（槍ヶ岳線の七倉〜葛温泉上）を冬期通行止めにする予定（11/27 10時〜4/16 10時）で、七倉・高瀬ダムへ行けません。七倉へのバスも10月25日までです',
-     [src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/documents/r8tokiheisa.pdf')], None),
+     [src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/index.html')], None),
     ('shirouma', [2], L, '11-19', '04-23',
      '長野県が猿倉への県道（白馬岳線の猿倉〜二股）を冬期通行止めにしています（2026年11/19 17時〜4/23 10時の予定。降雪予報で11/27から早まりました）。猿倉へ行けません',
-     [src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/documents/r8tokiheisa.pdf'), src('長野県大町建設事務所（11/19 開始に変更）', 'https://www.pref.nagano.lg.jp/omachiken/index.html')], None),
+     [src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/index.html'), src('長野県大町建設事務所（11/19 開始に変更）', 'https://www.pref.nagano.lg.jp/omachiken/index.html')], None),
     ('norikura', [2, 3], L, '11-13', '04-09',
      '長野県が乗鞍岳線（三本滝〜国民休暇村）を冬期通行止めにする予定（11/13 18時〜4/9 11時）で、三本滝へ車で行けません（三本滝から上は10/31〜4/27）',
-     [src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/documents/r8tokiheisa.pdf')], None),
+     [src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/index.html')], None),
     ('yakedake', [1, 3], L, '11-13', '04-09',
      '長野県が国道158号の旧道（中の湯の1号カーブ〜11号カーブ）を冬期通行止めにする予定（11/13 15時〜4/9 9時）で、新中の湯登山口へ行けません',
-     [src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/documents/r8tokiheisa.pdf')], None),
+     [src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/index.html')], None),
     ('amakazari', [1], L, '11-27', '04-15',
      '長野県が小谷温泉から上の県道（川尻小谷糸魚川線の小谷温泉上〜林道入口）を冬期通行止めにする予定（11/27 15時〜4/15 12時）で、雨飾高原へ行けません。村営バスも11月30日までです',
-     [src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/documents/r8tokiheisa.pdf')], None),
+     [src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/index.html')], None),
     ('shibutsu', [1, 2], L, '11-05', '04-16',
      '群馬県が鳩待峠への県道（尾瀬ヶ原土出線の津奈木橋〜鳩待峠）を冬期閉鎖にする予定（11/5 14時〜4/16 10時）で、鳩待峠へ行けません。戸倉からのバスも11月3日までです',
      [src('群馬県 冬期閉鎖', 'https://www.pref.gunma.jp/06/h2810053.html')], None),
@@ -191,12 +191,12 @@ ALT_FROM = {'yari': 'kasagatake'}
 # 季節運行の乗り物が止まる期間は電車・バスで行けない（car_only）。(山, [コースの番号], 乗り物の見つけ方)
 # 見つけ方：annualItems の transport の label に含まれる語、または 'op'（コースのアクセスの operation）
 CAR_ONLY = [
-    ('mizugaki', [1, 3], '韮崎瑞牆線'), ('yatsugatake', [2], 'op'), ('kirigamine', [4], '霧ヶ峰線'),
+    ('mizugaki', [1, 3], '韮崎瑞牆線'), ('kirigamine', [4], '霧ヶ峰線'),
     ('aizu_koma', [1, 2, 3], '檜枝岐'), ('kayagatake', [1, 2, 3], '韮崎深田公園線'),
     ('hiuchi', [1, 2], 'op'), ('takatsuma', [1, 2], '戸隠'),
     ('ontakesan', [1], '田の原'), ('shiomidake', [1, 2], '鳥倉'), ('terkari', [1], '易老渡'), ('yakushidake', [1], '折立'),
     ('kurobegorodam', [1, 3], '折立'), ('hakusan', [1, 2], '市ノ瀬'), ('karisaka', [1, 2, 3], '西沢渓谷'),
-    ('nokogiriyama', [1], 'ジオライナー'), ('mitosaan', [1, 2], '都民の森'), ('tengudake', [1, 3], '渋の湯'),
+    ('nokogiriyama', [1], 'ジオライナー'), ('mitosaan', [1, 2], '都民の森'),
 ]
 
 
@@ -219,13 +219,13 @@ CLOSED += [
     ('nishihotaka', [3], L, '11-16', '04-16',
      '上高地へは一年じゅう一般車が入れず（マイカー規制）、バスは2026年は4月17日〜11月15日でした。期間外は上高地へバス・車で行けません',
      [src('アルピコ交通 上高地線', 'https://www.alpico.co.jp/traffic/local/kamikochi/shinshimashima/'),
-      src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/documents/r8tokiheisa.pdf')], None),
+      src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/index.html')], None),
     ('yarigatake2', [3], L, '10-13', '07-10',
      '椹島へは一般車が入れず、畑薙第一ダムからの送迎バス（山小屋の宿泊者だけ）は2026年は7月11日〜10月12日でした。期間外は椹島へ行けません',
      [src('特種東海フォレスト', 'https://www.t-forest.com/alpsinfo/bus/')], None),
     ('karamatsu', [3], L, '11-19', '04-23',
      '下山口の猿倉への県道（白馬岳線の猿倉〜二股）を長野県が冬期通行止めにしています（2026年11/19 17時〜4/23 10時の予定。降雪予報で11/27から早まりました）。猿倉から帰れません',
-     [src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/documents/r8tokiheisa.pdf'), src('長野県大町建設事務所（11/19 開始に変更）', 'https://www.pref.nagano.lg.jp/omachiken/index.html')], None),
+     [src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/index.html'), src('長野県大町建設事務所（11/19 開始に変更）', 'https://www.pref.nagano.lg.jp/omachiken/index.html')], None),
 ]
 NEW33 = {('nikko_shirane', 2), ('shirane_gunma', 1), ('azuma', 3), ('hiragadake', 1), ('hiragadake', 2), ('nishihotaka', 3), ('yarigatake2', 3), ('karamatsu', 3)}
 # 車は通年で行けるが、電車・バスは行けない（annualItems に項目が無いので期間を直接書く）
@@ -258,7 +258,7 @@ def unknown_winter(mid, n, route):
 
 
 # 4回目（2026-11-23。MUSE の調査結果を、出典のページを開いて確かめたものだけ）
-NAGANO_R8 = src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/documents/r8tokiheisa.pdf')
+NAGANO_R8 = src('長野県 冬期通行止め予定（令和8年度）', 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/index.html')
 NIIGATA_352 = src('新潟県 魚沼地域振興局', 'https://www.pref.niigata.lg.jp/site/uonuma-seibi/352toukiheisa.html')
 YUZAWA = src('湯沢町 登山情報', 'https://www.town.yuzawa.lg.jp/soshikikarasagasu/kikkakusangyoukankoubu/kankyonorinka/9/2/3/1029.html')
 OKUWA = src('大桑村 登山情報のお知らせ', 'https://www.vill.okuwa.lg.jp/kanko/miru-asobu/chuoalpstozan/chuuouarupusutozanntozannjouhounooshirase.html')

@@ -72,7 +72,7 @@ def mountains():
         items.append({
             'kind': 'closure', 'label': label,
             'validFrom': '2026-11-18', 'validTo': '2027-04-20', 'seasonYear': '2026〜27',
-            'sourceUrl': 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/documents/r8tokiheisa.pdf',
+            'sourceUrl': 'https://www.pref.nagano.lg.jp/michikanri/infra/doro/joho/hiroba/index.html',
             'lastVerified': '2026-11-18',
             'note': '11/18 11時〜4/20 11時の予定。長和町からの県道178号（美ヶ原和田線）はこの一覧に無い。冬に車で行くときは冬用タイヤと現地の道路情報を確かめる',
         })
