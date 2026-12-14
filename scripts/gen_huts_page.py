@@ -663,7 +663,26 @@ __FOOTER__
 BASE = 'https://tozan-navi.com'
 YEAR = d['seasonYear']
 VERIFIED = max(h['lastVerified'] for h in H if h.get('lastVerified'))
-VERIFIED_JA = '%d年%d月%d日' % tuple(int(x) for x in VERIFIED.split('-'))
+
+
+def date_ja(v):
+    return '%d年%d月%d日' % tuple(int(x) for x in v.split('-'))
+
+
+VERIFIED_JA = date_ja(VERIFIED)
+# ページごとの確認日（2026-12-15）：山小屋のページはその小屋、山のページは載せている小屋のうちいちばん新しい日。
+# 前は全部の小屋でいちばん新しい日を出していて、1軒を直すと、確かめていない小屋まで日付が進んだ
+PAGE_VERIFIED = {h['id']: h.get('lastVerified') or VERIFIED for h in H}
+for _h in H:
+    for _m in list(_h['mountainIds']) + [o['id'] for o in _h.get('otherMountains') or []]:
+        PAGE_VERIFIED[_m] = max(PAGE_VERIFIED.get(_m, ''), PAGE_VERIFIED[_h['id']])
+
+
+def booking_year(start):
+    """題名に出す年。予約の開始の文が、データの年より先の年（来季の発表）ならその年にする"""
+    m = re.search(r'(?:^|（)(20[0-9][0-9])年', start or '')  # 文のはじめ・かっこの先頭の年だけ（「2026年。2027年分は…の予定」は2026年）
+    return max(YEAR, int(m.group(1))) if m else YEAR
+
 HEADCOMMON = """<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@600;700&family=Outfit:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
@@ -1028,7 +1047,7 @@ for m in ML:
          else '<h1>%sの山小屋（%d軒）｜予約開始日・予約方法</h1>\n' % (E(m['name']), len(hs)))
         + '<nav class="bc" aria-label="パンくず"><a href="/">Yamatch</a> › <a href="/huts/">山小屋まとめ</a> › %s</nav>\n' % E(m['name'])
         + '<p class="lead">%s予約がいつから始まるか、予約方法、定員、%d年の営業期間をまとめました。</p>\n' % (lead, YEAR)
-        + '<p class="upd">最終確認：<time datetime="%s">%s</time>　<a href="/mountains/%s/" style="color:#4e6535">%sの登山情報（アクセス・コース）を見る →</a></p>\n' % (VERIFIED, VERIFIED_JA, E(mid), E(m['name']))
+        + '<p class="upd">最終確認：<time datetime="%s">%s</time>　<a href="/mountains/%s/" style="color:#4e6535">%sの登山情報（アクセス・コース）を見る →</a></p>\n' % (PAGE_VERIFIED[mid], date_ja(PAGE_VERIFIED[mid]), E(mid), E(m['name']))
         + guide_block(mid, set(h['id'] for h in hs))
         + ('<h2 class="sec">山小屋ごとの予約の開始</h2>\n' if mid in GUIDES else '')
         + '<table class="cmp"><thead><tr><th>山小屋</th><th>予約の開始</th><th>予約方法</th></tr></thead><tbody>%s</tbody></table>\n' % ''.join(rows)
@@ -1059,9 +1078,9 @@ for h in H:
     if x['none']:
         title = '%sは予約不要｜営業期間・定員・利用方法【%d年】| Yamatch' % (name, YEAR)
     elif s_main and len(s_main) <= 24:
-        title = '%sの予約・空き状況｜予約は%s【%d年】営業期間 | Yamatch' % (name, s_main, YEAR)
+        title = '%sの予約・空き状況｜予約は%s【%d年】営業期間 | Yamatch' % (name, s_main, booking_year(x['start']))
     elif s_main:
-        title = '%sの予約・空き状況｜予約はいつから？予約開始日【%d年】| Yamatch' % (name, YEAR)
+        title = '%sの予約・空き状況｜予約はいつから？予約開始日【%d年】| Yamatch' % (name, booking_year(x['start']))
     else:
         title = '%sの予約・空き状況の確認方法｜予約方法・営業期間【%d年】| Yamatch' % (name, YEAR)
     if len(title) > 48:
@@ -1122,7 +1141,7 @@ for h in H:
         for o in sum(huts_of(i), []):
             if o['id'] != h['id'] and o not in sib:
                 sib.append(o)
-    _t = '%s｜%s（%d年）' % (E(name), '予約不要・利用方法' if x['none'] else '予約・空き状況・予約開始日', YEAR)
+    _t = '%s｜%s（%d年）' % (E(name), '予約不要・利用方法' if x['none'] else '予約・空き状況・予約開始日', YEAR if x['none'] else booking_year(x['start']))
     _c = COORDS.get(name)
     _fm = h['mountainIds'][0] if h['mountainIds'] else None
     _sub = ('標高 %sm' % format(hut_ele(h), ',')) if hut_ele(h) else ''
@@ -1141,7 +1160,7 @@ for h in H:
         _hero + '<nav class="bc" aria-label="パンくず"><a href="/">Yamatch</a> › <a href="/huts/">山小屋まとめ</a>%s › %s</nav>\n' % (
             (' › <a href="/huts/%s/">%sの山小屋</a>' % (E(h['mountainIds'][0]), E(M[h['mountainIds'][0]]['name']))) if h['mountainIds'] else '', E(name))
         + '<div class="fact" style="background:#e9efe0;margin-bottom:12px"><div class="fl">%s</div>%s</div>\n' % ('予約' if x['none'] else '予約はいつから？', ans)
-        + '<p class="upd">最終確認：<time datetime="%s">%s</time></p>\n' % (h.get('lastVerified') or VERIFIED, VERIFIED_JA)
+        + '<p class="upd">最終確認：<time datetime="%s">%s</time></p>\n' % (PAGE_VERIFIED[h['id']], date_ja(PAGE_VERIFIED[h['id']]))
         + avail_block(h, x)
         + (('<p class="lead">%sは、%s%s</p>\n' % (E(name), ('「%s」にあります。' % E(x['place'][0])) if x['place'][0] else '', E(x['place'][1]) + '。')) if x.get('place') else '')
         + '<div id="list">\n%s\n</div>\n' % own
@@ -1192,7 +1211,7 @@ sm = open(sp, encoding='utf-8').read()
 sm, n_old = re.subn(r'<url><loc>https://tozan-navi\.com/huts/[^<]*</loc>.*?</url>\n?', '', sm, flags=re.S)
 urls = ['<url><loc>%s/huts/</loc><lastmod>%s</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>' % (BASE, VERIFIED)]
 urls += ['<url><loc>%s/huts/%s/</loc><lastmod>%s</lastmod><changefreq>monthly</changefreq><priority>%s</priority></url>' % (
-    BASE, k, VERIFIED, '0.7' if k in M else '0.6') for k in sorted(x for x in made if not x.startswith('!'))]
+    BASE, k, PAGE_VERIFIED[k], '0.7' if k in M else '0.6') for k in sorted(x for x in made if not x.startswith('!'))]
 assert sm.count('</urlset>') == 1
 open(sp, 'w', encoding='utf-8').write(sm.replace('</urlset>', '\n'.join(urls) + '\n</urlset>'))
 print('山ごと %d ページ／山小屋ごと %d ページ（うち検索に出さない %d）／sitemap %d 件' % (len(count), len(H), noindex, len(urls)))
