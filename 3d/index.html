@@ -281,7 +281,7 @@
   }
   function seaFlat(c, mask) { // 海を、近くの航空写真と同じ海の色（44,79,95）に、写真の細かい明暗だけを残してそろえる。mask があればその画素（z13 で埋めた所）、無ければ衛星写真のはっきり青い所（2026-12-10。iPhone で、細かさの違う写真の境が海の上に横の線になっていた。鋸山）
     var x = c.getContext('2d', { willReadFrequently: true }), W = c.width, H = c.height, n = W * H, im = x.getImageData(0, 0, W, H), d = im.data, S = new Uint8Array(n), hit = false, i, k;
-    for (i = 0; i < n; i++) { k = i * 4; var r = d[k], g = d[k + 1], b = d[k + 2], l = 0.3 * r + 0.59 * g + 0.11 * b; if (d[k + 3] > 200 && (mask ? mask[i] && b >= r && l < 170 : b >= g * 1.25 && b >= r * 1.6 && l < 140)) { S[i] = 1; hit = true; } }
+    for (i = 0; i < n; i++) { k = i * 4; var r = d[k], g = d[k + 1], b = d[k + 2], l = 0.3 * r + 0.59 * g + 0.11 * b; if (!mask && c.__sea && c.__sea[i]) { S[i] = 1; hit = true; } else if (d[k + 3] > 200 && (mask || !c.__wm || c.__wm[i] !== 0) && (mask ? mask[i] && b >= r && l < 170 : b >= g * 1.25 && b >= r * 1.6 && l < 140)) { S[i] = 1; hit = true; } }
     if (!hit) { return c; } var lm = seaMean(d, W, H); if (!c.__wm) { c.__wm = new Uint8Array(n).fill(2); }
     for (i = 0; i < n; i++) { if (!S[i]) { continue; } k = i * 4; var rl = Math.max(0.96, Math.min(1.04, (0.3 * d[k] + 0.59 * d[k + 1] + 0.11 * d[k + 2] + 6) / (lm[i] + 6))); d[k] = 44 * rl; d[k + 1] = 79 * rl; d[k + 2] = 95 * rl; c.__wm[i] = 3; }
     x.putImageData(im, 0, 0); return c;
@@ -325,7 +325,7 @@
   function tone(c, lv) {
     var x = c.getContext('2d'), im = x.getImageData(0, 0, c.width, c.height), d = im.data, i, r, g, b, l, far = lv <= 8, mid = lv > 8 && lv < 13; var nb = 0; for (i = 0; i < d.length; i += 64) { if (d[i] < 12 && d[i + 1] < 12 && d[i + 2] < 12) { nb++; } } var blk = nb > d.length / 64 * 0.05, anyB = false; for (i = 0; i < d.length; i += 4) { if (d[i + 2] > d[i + 1] * 0.95 && d[i + 2] > d[i] * 1.1 && !(c.__wm && c.__wm[i >> 2] === 0)) { anyB = true; break; } } var tx5 = anyB ? texMap(d, c.width, c.height) : null; // 水の候補（青く、斜面でない）が無ければ模様は調べない // 海の上の航空写真（z14〜）はデータの無い所が真っ黒。黒の多い画像だけ海の色に置き換える（陸の影は残す）
     for (i = 0; i < d.length; i += 4) {
-      if (c.__wm && c.__wm[i >> 2] === 3) { continue; } /* 海の色にそろえた所（evenPart） */ r = d[i]; g = d[i + 1]; b = d[i + 2]; if (blk && r < 12 && g < 12 && b < 12) { d[i] = 46; d[i + 1] = 80; d[i + 2] = 96; continue; } /* 沖の海で写真の中が真っ黒（データなし）の所は海の色に（鋸山で黒い帯。2026-12-07） */ l = 0.3 * r + 0.59 * g + 0.11 * b; if (tx5 && l < 170 && tx5[i >> 2] < 4.5 && (lv >= 13 ? !(c.__wm && c.__wm[i >> 2] === 0) && b > g * 0.95 && b > r * 1.1 : b > g * 1.25 && b > r * 1.6)) { /* 近くは岸の近くの浅い青緑の海も水に（緑と青がほぼ同じで当たらず、灰色の板になっていた。鋸山の金谷の沖・2026-12-08） */ /* 水とみなすのは、なめらかで平らな所（近く）・海のようにはっきり青い所（遠くの衛星写真）だけ。前は青く写った森も水とみなし、森の青みを消す処理が外れて山が青く見えた（2026-12-08） */ if (lv >= 13) { d[i] = r * 0.62; d[i + 1] = g * 0.8; d[i + 2] = b * 0.86; } continue; } // 海・湖のはっきり青い所は、森の青かぶりを消す処理を通さない（2026-12-07。鋸山で東京湾が緑になった）
+      if (c.__wm && c.__wm[i >> 2] === 3) { continue; } /* 海の色にそろえた所（evenPart） */ r = d[i]; g = d[i + 1]; b = d[i + 2]; if (blk && r < 12 && g < 12 && b < 12) { d[i] = 46; d[i + 1] = 80; d[i + 2] = 96; continue; } /* 沖の海で写真の中が真っ黒（データなし）の所は海の色に（鋸山で黒い帯。2026-12-07） */ l = 0.3 * r + 0.59 * g + 0.11 * b; if (tx5 && l < 170 && tx5[i >> 2] < 4.5 && !(c.__wm && c.__wm[i >> 2] === 0) && (lv >= 13 ? b > g * 0.95 && b > r * 1.1 : b > g * 1.25 && b > r * 1.6)) { /* 近くは岸の近くの浅い青緑の海も水に（緑と青がほぼ同じで当たらず、灰色の板になっていた。鋸山の金谷の沖・2026-12-08） */ /* 水とみなすのは、なめらかで平らな所（近く）・海のようにはっきり青い所（遠くの衛星写真）だけ。前は青く写った森も水とみなし、森の青みを消す処理が外れて山が青く見えた（2026-12-08） */ if (lv >= 13) { d[i] = r * 0.62; d[i + 1] = g * 0.8; d[i + 2] = b * 0.86; } continue; } // 海・湖のはっきり青い所は、森の青かぶりを消す処理を通さない（2026-12-07。鋸山で東京湾が緑になった）
       if (lv <= 12) { var wc = Math.max(0, Math.min(1, (l - 165) / 50)) * Math.max(0, 1 - (Math.max(r, g, b) - Math.min(r, g, b)) / 70); r += (104 - r) * wc; g += (112 - g) * wc; b += (86 - b) * wc; if (lv >= 9) { r = Math.max(r, g * 0.72); b = Math.min(b, Math.max(g * 0.80, r * 0.95)); } } // 雲・雪の白、衛星写真の青緑かぶり
       if (far) { r = Math.pow(r / 255, 0.72) * 235; g = Math.pow(g / 255, 0.74) * 225; b = Math.pow(b / 255, 0.76) * 225; l = 0.3 * r + 0.59 * g + 0.11 * b; r = l + (r - l) * 0.75; g = l + (g - l) * 0.75; b = l + (b - l) * 0.75; }
       else if (mid) { r = l + (r - l) * 0.68 + 2; g = l + (g - l) * 0.68 + 3; b = l + (b - l) * 0.68; }
@@ -335,6 +335,7 @@
         var cy = Math.min(g, b) - r, wt = Math.max(0, Math.min(1, (cy - 26) / 16)) * Math.max(0, Math.min(1, (l - 62) / 30)); // wt＝火口湖などの水らしさ（強い青緑で明るい）
         if (cy > 0) { r += cy * 0.55 * (1 - wt); b -= cy * 0.4 * (1 - wt); }          // 青緑のかぶり
         if (wt > 0) { g *= 1 + 0.06 * wt; b *= 1 + 0.06 * wt; }
+        if (g < r && g < b) { var mg = Math.min(r, b); g += (mg - g) * 0.9; b = Math.min(b, mg); } // 紫がかった岩（写真の色の偏り。北岳の山頂）は灰色に（2026-12-13）
         l = 0.3 * r + 0.59 * g + 0.11 * b;
         var vg = Math.max(0, Math.min(1, (g - (r + b) * 0.5 - 1) / 14)) * Math.max(0, Math.min(1, (205 - l) / 60)) * (1 - wt); // 植物らしさ
         var dk = 1 - 0.3 * vg; r = (l + (r - l) * 1.12) * dk * (1 - 0.05 * vg); g = (l + (g - l) * 1.18) * dk; b = (l + (b - l) * 1.1) * dk * (1 - 0.1 * vg);
@@ -345,7 +346,62 @@
   }
   var prov = new C.UrlTemplateImageryProvider({ url: B + 'seamlessphoto/{z}/{x}/{y}.jpg', minimumLevel: 5, maximumLevel: small ? 18 : 19, rectangle: C.Rectangle.fromDegrees(135.2, 33.8, 142.6, 40.8), credit: new C.Credit('<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル（写真・標高・水域）をもとに作成</a>｜植生：環境省「現存植生図2024」を加工｜建物・水 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>', true) });
   var pbusy = 0;
-  function cloudy(x, y) { var lo = x / 4096 * 360 - 180, la = Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + 0.5) / 4096))) / rad; return la > 35.27 && la < 35.42 && lo > 138.66 && lo < 138.86; } // 衛星写真に雲が写っている所（z12 のタイル。富士山の南東）
+  // 遠くの写真（z7〜12）の標高（64〜256画素）。斜面を __wm=0（水ではない）と印し、青く写った山を海・湖と取り違えないようにする（2026-12-13。高尾山・大山から見た山並みが海の色に塗られていた）
+  function farLand(c, L, x, y) {
+    var zz = L >= 10 ? 10 : L >= 8 ? 8 : 6, n = Math.pow(2, L - zz), up = n < 1, X = up ? x * 2 : Math.floor(x / n), Y = up ? y * 2 : Math.floor(y / n), w = 256 / n;
+    if (up) { return Promise.resolve(null); }
+    return dem('dem_png/' + zz + '/' + X + '/' + Y).then(function (H) {
+      if (!H) { return null; } var W = c.width, o = new Float32Array(W * W), i, j, px = 40075016 * Math.cos(Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + 0.5) / Math.pow(2, L))))) / Math.pow(2, zz) / 256, g = function (a, b) { var v = H[Math.max(0, Math.min(255, b)) * 256 + Math.max(0, Math.min(255, a))]; return isNaN(v) ? 0 : v; };
+      c.__wm = new Uint8Array(W * W).fill(2); c.__sea = new Uint8Array(W * W);
+      for (j = 0; j < W; j++) { var fy = (y - Y * n) * w + (j + 0.5) / W * w - 0.5, iy = Math.floor(fy), ty = fy - iy; for (i = 0; i < W; i++) {
+        var fx = (x - X * n) * w + (i + 0.5) / W * w - 0.5, ix = Math.floor(fx), tx = fx - ix, a = g(ix, iy), b = g(ix + 1, iy), d = g(ix, iy + 1), e = g(ix + 1, iy + 1), h = (a * (1 - tx) + b * tx) * (1 - ty) + (d * (1 - tx) + e * tx) * ty; o[j * W + i] = h; if (h < 0.3) { c.__sea[j * W + i] = 1; }
+        if (h >= 1 && (L < 10 || Math.hypot(b - a + e - d, d - a + e - b) / 2 / px > 0.035)) { c.__wm[j * W + i] = 0; }
+      } }
+      return o;
+    }).catch(function () { return null; });
+  }
+  // 富士山の上のほうは、夏は赤茶〜灰色の砂れき。衛星写真の青かぶりを消すと緑に見えるので、標高で地肌の色にする（2026-12-13。運営者から「富士山てこんな緑だっけ」。御殿場側＝南東は、砂れきが低い所まで続く）
+  // 植生図で「岩や砂れきの裸地」（自然裸地・火山荒原・硫気孔・岩壁など）と分かる所は、緑にせず地肌の色にする（2026-12-13。運営者から「火山灰で赤っぽく見えるのに緑だったり、岩で灰色に見えるはずなのに緑だったり」。浅間山の火口・草津白根山の湯釜・蔵王山の御釜などが緑だった）
+  // [赤, 緑, 青の割合, 明るさの足し, 強さ]：地肌の色の目安（イメージ）
+  var BARE = { _: [1.03, 1, 0.94, 0, 0.75], _v: [1.07, 0.99, 0.91, 4, 0.85], fuji: [1.11, 0.98, 0.89, 0, 0.85], asama: [1.06, 0.99, 0.93, 0, 0.9], shirane_gunma: [1.02, 1, 0.94, 34, 0.9], adatara: [1.03, 1, 0.92, 22, 0.9], zaosan: [1.1, 0.98, 0.88, 8, 0.9], nasu: [1.06, 0.99, 0.92, 6, 0.9], bandai: [1.12, 0.97, 0.86, 4, 0.85] };
+  var WIDE = { azuma: 1, nantaisan: 1, myoko: 1 }; // 茶色・紅葉色の季節の写真が広く続く山は、植生図の範囲の外も約9kmまで森とみなす
+  function vegBare(c, L, x, y) {
+    var n = Math.pow(2, L); return vegNear((x + 0.5) / n, (y + 0.5) / n, 1).then(function (V) {
+      if (!V) { return c; } var G = 33, W = c.width, o = new Float32Array(G * G), fo = new Float32Array(G * G), any = false, i, j, a, b, lo0 = x / n * 360 - 180, dl = 360 / n, la0 = Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) / rad, la1 = Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + 1) / n))) / rad, st = Math.max(14, 40075016 * Math.cos(la0 * rad) / n / 32 * 0.5) / 111320;
+      for (j = 0; j < G; j++) { for (i = 0; i < G; i++) { var la = la0 + (la1 - la0) * j / 32, lo = lo0 + dl * i / 32, t = 0, t2 = 0, dm = Math.hypot((la - V.m.la) * 111320, (lo - V.m.lo) * 111320 * Math.cos(la * rad)), wd = WIDE[V.m.id], fd = Math.max(0, Math.min(1, ((wd ? 9000 : 2550) - dm) / (wd ? 2500 : 900))); for (a = -1; a <= 1; a++) { for (b = -1; b <= 1; b++) { var k9 = V.at(la + a * st, lo + b * st * 1.23); t += k9 === 14 ? 1 : k9 === 13 && V.m.vo ? 0.45 : 0; t2 += (k9 >= 1 && k9 <= 12) || (wd && (!k9 || k9 > 15 && k9 < 18)) ? 1 : 0; } } o[j * G + i] = t / 9; fo[j * G + i] = t2 / 9 * fd; if (t || t2) { any = true; } } }
+      if (!any) { return c; } var q = BARE[V.m.id] || (V.m.vo ? BARE._v : BARE._), g = c.getContext('2d', { willReadFrequently: true }), im = g.getImageData(0, 0, W, W), d = im.data;
+      for (j = 0; j < W; j++) { var fy = j / W * 32, iy = fy | 0, ty = fy - iy; for (i = 0; i < W; i++) {
+        var fx = i / W * 32, ix = fx | 0, tx = fx - ix, w = (o[iy * G + ix] * (1 - tx) + o[iy * G + ix + 1] * tx) * (1 - ty) + (o[(iy + 1) * G + ix] * (1 - tx) + o[(iy + 1) * G + ix + 1] * tx) * ty; 
+        var k = (j * W + i) * 4, w2 = (fo[iy * G + ix] * (1 - tx) + fo[iy * G + ix + 1] * tx) * (1 - ty) + (fo[(iy + 1) * G + ix] * (1 - tx) + fo[(iy + 1) * G + ix + 1] * tx) * ty;
+        if (w2 > 0.02) { // 森と分かる所が茶色・紅葉色（春先や秋の写真）なら、夏の緑へ
+          var l2 = 0.3 * d[k] + 0.59 * d[k + 1] + 0.11 * d[k + 2], br = Math.max(0, Math.min(1, (d[k] / Math.max(1, d[k + 1]) - 0.86) / 0.16)) * Math.max(0, Math.min(1, (165 - l2) / 45)) * w2 * 0.85;
+          if (br > 0) { l2 *= 0.94; d[k] += (l2 * 0.84 - d[k]) * br; d[k + 1] += (l2 * 1.12 - d[k + 1]) * br; d[k + 2] += (l2 * 0.68 - d[k + 2]) * br; }
+        }
+        if (w < 0.02) { continue; }
+        var  l = 0.3 * d[k] + 0.59 * d[k + 1] + 0.11 * d[k + 2]; if (d[k + 2] > d[k] * 1.25 && d[k + 2] > d[k + 1] * 0.95) { continue; } // 青い水面は残す
+        w *= q[4]; l += q[3] * Math.min(1, l / 70); if (l < 60) { l += (60 - l) * 0.45; } d[k] += (l * q[0] - d[k]) * w; d[k + 1] += (l * q[1] - d[k + 1]) * w; d[k + 2] += (l * q[2] - d[k + 2]) * w;
+      } }
+      g.putImageData(im, 0, 0); return c;
+    }).catch(function () { return c; });
+  }
+  var fujiSnow = true;
+  function fujiRock(c, L, x, y, o) {
+    if (!o) { return c; } var N2 = Math.pow(2, L), W = c.width, k1 = 111320 * Math.cos(35.3606 * rad), la0 = Math.atan(Math.sinh(Math.PI * (1 - 2 * y / N2))) / rad, la1 = Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + 1) / N2))) / rad, lo0 = x / N2 * 360 - 180, lo1 = (x + 1) / N2 * 360 - 180;
+    if (la0 < 35.26 || la1 > 35.46 || lo1 < 138.61 || lo0 > 138.85) { return c; }
+    var g = c.getContext('2d', { willReadFrequently: true }), im = g.getImageData(0, 0, W, W), d = im.data, i, j;
+    for (j = 0; j < W; j++) { var dy = (la0 + (la1 - la0) * (j + 0.5) / W - 35.3606) * 111320; for (i = 0; i < W; i++) {
+      var dx = (lo0 + (lo1 - lo0) * (i + 0.5) / W - 138.7274) * k1, R = Math.hypot(dx, dy); if (R > 9000) { continue; }
+      var q = (j * W + i) * 4, se = Math.max(0, Math.cos(Math.atan2(dx, dy) - 118 * rad)), l = 0.3 * d[q] + 0.59 * d[q + 1] + 0.11 * d[q + 2], low = 2420 - 800 * Math.pow(se, 4), t = Math.max(0, Math.min(1, (o[j * W + i] + (l - 90) * 3 - low + 170) / 340)); t = t * t * (3 - 2 * t); if (!t) { continue; }
+      var l2 = 98 + Math.max(-40, Math.min(40, l - 98)) * (0.55 - 0.3 * se), /* 南東の斜面は、衛星写真に雲と雲の影が写っているので、明暗を弱める */ hi = Math.max(0, Math.min(1, (o[j * W + i] - 2500) / 900));
+      d[q] += (l2 * (1.13 - 0.03 * hi) - d[q]) * t; d[q + 1] += (l2 * 0.97 - d[q + 1]) * t; d[q + 2] += (l2 * (0.86 + 0.05 * hi) - d[q + 2]) * t;
+      if (fujiSnow) { // ほかの山から見る富士山は、雪をかぶった初夏の姿（5〜6月。運営者「富士山って青で頂上付近が白ではないの？」2026-12-13）。雪の下の端は、沢すじに沿って長く残る
+        var az = Math.atan2(dx, dy), gl9 = 0.5 + 0.22 * Math.sin(az * 23 + 1.3) + 0.16 * Math.sin(az * 41 + 4.1 + Math.sin(az * 7)) + 0.12 * Math.sin(az * 79 + 2.2), nb = 60 * Math.sin(dx / 130 + Math.sin(dy / 210)) * Math.sin(dy / 110), sn = Math.max(0, Math.min(1, (o[j * W + i] + nb - (3080 - 620 * gl9)) / 130)); sn = sn * sn * (3 - 2 * sn);
+        d[q] += (l2 * 0.92 - d[q]) * t * 0.8; d[q + 1] += (l2 * 0.97 - d[q + 1]) * t * 0.8; d[q + 2] += (l2 * 1.08 - d[q + 2]) * t * 0.8; // 雪の下の岩は、かすみに合う青みの灰色
+        var wl = 1 + (l2 - 98) / 260; d[q] += (222 * wl - d[q]) * sn; d[q + 1] += (228 * wl - d[q + 1]) * sn; d[q + 2] += (236 * wl - d[q + 2]) * sn;
+      }
+    } }
+    g.putImageData(im, 0, 0); return c;
+  }
   prov.requestImage = function (x, y, L) {
     if (pbusy >= 18) { return undefined; } pbusy++;
     var c = canvas(256), g = c.getContext('2d', { willReadFrequently: true }), job;
@@ -362,13 +418,12 @@
         var a = b2.map(function (q) { return q[0]; });
         if (!a.some(Boolean)) { return img(13, x, y).then(function (b) { g.drawImage(b, 0, 0); seaFlat(c, null); return tone(c, 12); }); } /* 沖で航空写真が無いタイルも、海の色をそろえる（浜石岳の駿河湾に濃い青の帯が出ていた。2026-12-11） */
         var nb13 = 0; // 海などで z14 が欠けた所は z13 で埋める（黒い筋になっていた）
-        a.forEach(function (b, i) { if (b) { g.drawImage(b, (i & 1) * 128, (i >> 1) * 128, 128, 128); nb13 += clearBlack(c, (i & 1) * 128, (i >> 1) * 128, 128); evenPart(c, (i & 1) * 128, (i >> 1) * 128, 128, b2[i][1], 0, 0, 1); } }); var al13 = g.getImageData(0, 0, 256, 256).data, mk13 = new Uint8Array(65536), q13; for (q13 = 0; q13 < 65536; q13++) { mk13[q13] = al13[q13 * 4 + 3] < 200 ? 1 : 0; } return (nb13 || !a.every(Boolean) ? seaUnder(c, 13, x, y).then(function () { return seaFlat(c, mk13); }) : Promise.resolve(c)).then(function () { return tone(c, 14); }); // 海などで z14 が欠けた・黒い所は z13 で埋める
+        a.forEach(function (b, i) { if (b) { g.drawImage(b, (i & 1) * 128, (i >> 1) * 128, 128, 128); nb13 += clearBlack(c, (i & 1) * 128, (i >> 1) * 128, 128); evenPart(c, (i & 1) * 128, (i >> 1) * 128, 128, b2[i][1], 0, 0, 1); } }); var al13 = g.getImageData(0, 0, 256, 256).data, mk13 = new Uint8Array(65536), q13; for (q13 = 0; q13 < 65536; q13++) { mk13[q13] = al13[q13 * 4 + 3] < 200 ? 1 : 0; } return (nb13 || !a.every(Boolean) ? seaUnder(c, 13, x, y).then(function () { return seaFlat(c, mk13); }) : Promise.resolve(c)).then(function () { tone(c, 14); var N13 = 8192, fx13 = (138.7274 + 180) / 360 * N13, fy13 = mv(35.3606 * rad) * N13; if (Math.hypot(x + 0.5 - fx13, y + 0.5 - fy13) > 3.4) { return c; } return farLand(c, 13, x, y).then(function (o) { return fujiSnow ? fujiRock(c, 13, x, y, o) : c; }); }); // 海などで z14 が欠けた・黒い所は z13 で埋める
       });
-    } else if (L === 12 && cloudy(x, y)) { // 富士山の南東の斜面は、衛星写真（z11〜13）に雲と雲の影が写っている。ここだけ z14 の航空写真16枚から作る（2026-12-12。金時山から見た富士山に青い斑が出ていた）
-      job = Promise.all([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map(function (i) { return big('14/' + (x * 4 + (i & 3)) + '/' + (y * 4 + (i >> 2))); })).then(function (a) { if (!a.some(Boolean)) { throw new Error('none'); } g.imageSmoothingQuality = 'high'; a.forEach(function (b, i) { if (b) { g.drawImage(b, (i & 3) * 64, (i >> 2) * 64, 64, 64); } }); return tone(c, 12); });
     } else if (L >= 7 && L <= 12) {
-      job = big((L - 1) + '/' + (x >> 1) + '/' + (y >> 1)).then(function (b) { if (!b) { throw new Error('none'); } /* 沖の海で写真が無い所は海の色に（黒い帯になっていた） */ g.imageSmoothingQuality = 'high'; g.drawImage(b, (x & 1) * 128, (y & 1) * 128, 128, 128, 0, 0, 256, 256); seaFlat(c, null); return tone(c, L === 9 ? 8 : L); });
+      job = big((L - 1) + '/' + (x >> 1) + '/' + (y >> 1)).then(function (b) { if (!b) { throw new Error('none'); } /* 沖の海で写真が無い所は海の色に（黒い帯になっていた） */ g.imageSmoothingQuality = 'high'; g.drawImage(b, (x & 1) * 128, (y & 1) * 128, 128, 128, 0, 0, 256, 256); return farLand(c, L, x, y).then(function (o) { seaFlat(c, null); tone(c, L === 9 ? 8 : L); return fujiRock(c, L, x, y, o); }); });
     } else { job = img(L, x, y).then(function (b) { g.drawImage(b, 0, 0); if (L < 14) { return c; } return (clearBlack(c, 0, 0, 256) ? seaUnder(c, L, x, y) : Promise.resolve(c)).then(function () { return even(c, L, x, y); }); }).then(function () { return tone(c, L); }); }
+    if (L >= 13) { job = job.then(function (r) { return vegBare(r, L, x, y); }); }
     return job.then(function (r) { pbusy--; return r; }, function (e) { pbusy--; if (e && e.message === 'none') { g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, 256, 256); if (L >= 13) { return seaUnder(c, L, x, y).then(function () { return tone(c, 14); }); } g.fillStyle = '#2e5060'; g.fillRect(0, 0, 256, 256); return c; } throw e; }); // 写真の無い沖の海（404）は海の色に（失敗のままだと黒く抜けた。2026-12-07）
   };
   var viewer = new C.Viewer('v', { scene3DOnly: true, /* 3D だけ（2D 用の座標の計算を省く。岩・木・建物を作るたびの計算の約3割。2026-12-08） */ terrainProvider: terrain, baseLayer: new C.ImageryLayer(prov), animation: false, timeline: false, baseLayerPicker: false, geocoder: false, homeButton: false, sceneModePicker: false, navigationHelpButton: false, fullscreenButton: false, infoBox: false, selectionIndicator: false, msaaSamples: 1, requestRenderMode: true, maximumRenderTimeChange: Infinity });
@@ -416,21 +471,22 @@
     'float a=clamp(abs(sh),0.,.66);vec3 sc=sh>0.?vec3(.98,.97,.86):vec3(.03,.05,.05);float sa=sh>0.?a*.42:a;',
     'o.diffuse=mix(tint,sc,sa/(sa+ta*(1.-sa)+1e-4));o.alpha=clamp(sa+ta*(1.-sa),0.,.9);o.diffuse*=1.;return o;}'].join('\n') } });
   gl.atmosphereLightIntensity = 8; gl.atmosphereSaturationShift = -0.1;
-  sc.fog.enabled = true; sc.fog.density = 0.0005; sc.fog.visualDensityScalar = 0.42; sc.fog.screenSpaceErrorFactor = small ? 9 : 6; // 遠くは粗いまま（見た目のかすみは前と同じ） sc.fog.minimumBrightness = 0.35; sc.highDynamicRange = false; sc.sun.show = true; sc.moon.show = false;
+  sc.fog.enabled = true; sc.fog.density = 0.0005; sc.fog.visualDensityScalar = 0.02; /* 見た目のかすみは fin（水色）だけ。標準のかすみは紺色で、50km先の富士山の雪や山並みが紺の影になっていた。遠くを粗くする働きだけ使う（2026-12-13） */ sc.fog.screenSpaceErrorFactor = small ? 9 : 6; /* 遠くは粗いまま */
+  sc.fog.minimumBrightness = 0.35; sc.highDynamicRange = false; sc.sun.show = true; sc.moon.show = false;
   viewer.clock.shouldAnimate = false;
   viewer.cesiumWidget.screenSpaceEventHandler.removeInputAction(C.ScreenSpaceEventType.LEFT_DOUBLE_CLICK);
   sc.screenSpaceCameraController.minimumZoomDistance = FLOOR;
   var fin = new C.PostProcessStage({ uniforms: { N: small ? 8 : 12, hz: new C.Cartesian4(0.7, 0.8, 0.9, 0), gr: new C.Cartesian4(1, 1, 1, 1), cv: new C.Cartesian4(0.12, 0.3, 0.3, 0), lg: 0 }, fragmentShader: [
     'uniform sampler2D colorTexture;uniform sampler2D depthTexture;uniform float N;uniform vec4 hz;uniform vec4 gr;uniform vec4 cv;uniform float lg;in vec2 v_textureCoordinates;',
     'vec3 eye(vec2 uv,float d){vec4 e=czm_windowToEyeCoordinates(vec4(uv*czm_viewport.zw,d,1.));return e.xyz/e.w;}',
-    'void main(){vec2 uv=v_textureCoordinates;vec4 c=texture(colorTexture,uv);float d=czm_readDepth(depthTexture,uv);float zz=d<1.?length(eye(uv,d)):1e9;bool sky=d>=1.||zz>3e6||(lg>.5&&d*czm_log2FarDepthFromNearPlusOne>19.);',
+    'void main(){vec2 uv=v_textureCoordinates;vec4 c=texture(colorTexture,uv);float d=czm_readDepth(depthTexture,uv);float zz=d<1.?length(eye(uv,d)):1e9;float dr=czm_unpackDepth(texture(depthTexture,uv));float zd=lg>.5?exp2(dr*czm_log2FarDepthFromNearPlusOne):zz;bool sky=lg>.5?(dr>=1.||dr<=0.||zd>524288.):(d>=1.||zz>3e6);',
     'if(!sky){vec3 p=eye(uv,d);float z=length(p);if(z<9000.){vec2 t=1./czm_viewport.zw;',
     'vec3 px1=eye(uv+vec2(t.x,0.),czm_readDepth(depthTexture,uv+vec2(t.x,0.)))-p,px2=p-eye(uv-vec2(t.x,0.),czm_readDepth(depthTexture,uv-vec2(t.x,0.)));vec3 py1=eye(uv+vec2(0.,t.y),czm_readDepth(depthTexture,uv+vec2(0.,t.y)))-p,py2=p-eye(uv-vec2(0.,t.y),czm_readDepth(depthTexture,uv-vec2(0.,t.y)));',
     'vec3 n=normalize(cross(abs(px1.z)<abs(px2.z)?px1:px2,abs(py1.z)<abs(py2.z)?py1:py2));',
     'float rw=z<40.?mix(.18,3.,smoothstep(2.,40.,z)):mix(3.,110.,smoothstep(40.,4000.,z));float rp=clamp(rw/z*czm_viewport.w*.9,5.,90.);float rn=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832;float oc=0.;',
     'for(float i=0.;i<12.;i++){if(i>=N)break;float a=i*2.39996+rn,q=sqrt((i+.5)/N);vec2 u2=uv+vec2(cos(a),sin(a))*q*rp*t;float d2=czm_readDepth(depthTexture,u2);if(d2>=1.)continue;vec3 v=eye(u2,d2)-p;float l=length(v)+1e-3;oc+=max(0.,dot(n,v)/l-.12)/(1.+(l*l)/(rw*rw*2.5));}',
     'float ao=clamp(1.-oc/N*1.35,.45,1.);ao=mix(ao,1.,smoothstep(5000.,9000.,z));ao=mix(1.,ao,smoothstep(4.,16.,z));c.rgb*=mix(vec3(ao),vec3(1.),.12+.25*smoothstep(.75,1.,dot(c.rgb,vec3(.333))));}}',
-    'if(!sky){c.rgb*=gr.rgb;c.rgb=mix(c.rgb,hz.rgb,(1.-exp(-zz*hz.w))*.86);}','if(sky){c.rgb=mix(c.rgb,c.rgb*vec3(.70,.83,1.06),smoothstep(.3,1.,uv.y)*cv.y);}vec3 x=c.rgb*mix(1.,gr.w,.6);float l=dot(x,vec3(.3,.59,.11));x=mix(x,x*x*(3.-2.*x),.22+.14*cv.z);x=mix(vec3(l),x,.96+.06*cv.z);float l2=dot(x,vec3(.3,.59,.11));x=mix(x,x*vec3(.95,1.,1.07),(1.-smoothstep(0.,.42,l2))*cv.z);x=mix(x,x*vec3(1.05,1.01,.93),smoothstep(.5,1.,l2)*cv.z*.8);vec2 vg=(uv-.5)*vec2(1.,.82);x*=1.-cv.x*pow(clamp(length(vg)*1.32,0.,1.),2.4);out_FragColor=vec4(x,1.);}'].join('\n') });
+    'if(!sky){c.rgb*=gr.rgb;c.rgb=mix(c.rgb,hz.rgb,(1.-exp(-zd*hz.w*vec3(1.,1.3,1.95)))*.86);}' /* 青い光ほど早く散るので、遠い山並みは青くなる（2026-12-13） */,'if(sky){c.rgb=mix(c.rgb,c.rgb*vec3(.70,.83,1.06),smoothstep(.3,1.,uv.y)*cv.y);}vec3 x=c.rgb*mix(1.,gr.w,.6);float l=dot(x,vec3(.3,.59,.11));x=mix(x,x*x*(3.-2.*x),.22+.14*cv.z);x=mix(vec3(l),x,.96+.06*cv.z);float l2=dot(x,vec3(.3,.59,.11));x=mix(x,x*vec3(.95,1.,1.07),(1.-smoothstep(0.,.42,l2))*cv.z);x=mix(x,x*vec3(1.05,1.01,.93),smoothstep(.5,1.,l2)*cv.z*.8);vec2 vg=(uv-.5)*vec2(1.,.82);x*=1.-cv.x*pow(clamp(length(vg)*1.32,0.,1.),2.4);out_FragColor=vec4(x,1.);}'].join('\n') });
   // 空の球（半径9,000km）が奥行きの記録に残るコマがあり、空を遠い地面と取り違えて1コマごとに色が変わっていた（2026-12-02）。距離に直す計算は遠い所ほど誤差が大きく、スマホなどでは空が近く出て、空にかすみがかかり（曇って見える）点滅した（2026-12-03）。奥行きを対数のまま比べる（約50万mより遠ければ空）
   sc.postProcessStages.add(fin); sc.postProcessStages.fxaa.enabled = true;
   // 時刻の光：朝は低い光と白いかすみ、昼は強い光と澄んだ空気、夕方は赤い光
@@ -440,7 +496,7 @@
     var us = sc.context.uniformState.sunDirectionWC, n = C.Cartesian3.normalize(viewer.camera.positionWC, new C.Cartesian3()), se = C.Cartesian3.dot(us, n), k = 0, i, t, a, b; if (Math.abs(se - lkOld) < 0.002) { return; } lkOld = se;
     while (k < LK.length - 2 && se > LK[k + 1][0]) { k++; } a = LK[k]; b = LK[k + 1]; t = Math.max(0, Math.min(1, (se - a[0]) / (b[0] - a[0]))); var L = function (x, y) { return x + (y - x) * t; }, pm = C.Cartesian3.dot(us, C.Cartesian3.cross(C.Cartesian3.UNIT_Z, n, new C.Cartesian3())) < 0 ? Math.max(0, 1 - Math.abs(se - 0.1) / 0.2) : 0; // pm＝夕方らしさ
     sc.light.color = new C.Color(1, L(a[1][1], b[1][1]) * (1 - 0.10 * pm), L(a[1][2], b[1][2]) * (1 - 0.18 * pm)); gl.lambertDiffuseMultiplier = L(a[2], b[2]); gl.vertexShadowDarkness = L(a[3], b[3]);
-    fin.uniforms.hz = new C.Cartesian4(L(a[4][0], b[4][0]) * (1 + 0.12 * pm), L(a[4][1], b[4][1]) * (1 - 0.10 * pm), L(a[4][2], b[4][2]) * (1 - 0.18 * pm), L(a[5], b[5]) * (mode === 'tour' ? 0.6 : 1)); fin.uniforms.gr = new C.Cartesian4(L(a[6][0], b[6][0]), L(a[6][1], b[6][1]), L(a[6][2], b[6][2]), L(a[7], b[7])); var cin = mode === 'tour'; fin.uniforms.lg = sc.frameState.useLogDepth ? 1 : 0; fin.uniforms.cv = new C.Cartesian4(cin ? 0.16 : 0.1, Math.max(0, Math.min(1, (se - 0.02) / 0.3)) * (cin ? 0.3 : 0.2), cin ? 0.85 : 0.4, 0);
+    fin.uniforms.hz = new C.Cartesian4(L(a[4][0], b[4][0]) * (1 + 0.12 * pm), L(a[4][1], b[4][1]) * (1 - 0.10 * pm), L(a[4][2], b[4][2]) * (1 - 0.18 * pm), L(a[5], b[5]) * (mode === 'tour' ? 0.8 : 1)); fin.uniforms.gr = new C.Cartesian4(L(a[6][0], b[6][0]), L(a[6][1], b[6][1]), L(a[6][2], b[6][2]), L(a[7], b[7])); var cin = mode === 'tour'; fin.uniforms.lg = sc.frameState.useLogDepth ? 1 : 0; fin.uniforms.cv = new C.Cartesian4(cin ? 0.16 : 0.1, Math.max(0, Math.min(1, (se - 0.02) / 0.3)) * (cin ? 0.3 : 0.2), cin ? 0.85 : 0.4, 0);
   });
   /* ================= 木：写真の色・地形から置く（位置は目安） ================= */
   var treeMiss = 0, trees = new C.PrimitiveCollection(), cells = new Map(), treeOn = true, queue = [], working = 0, treeHold = 0, seatN = 0;
@@ -470,7 +526,7 @@
     if (vegP[m.id]) { return vegP[m.id]; } var b = window.VEG[m.id]; if (!b) { return (vegP[m.id] = Promise.resolve(null)); }
     return (vegP[m.id] = new Promise(function (ok) { var im = new Image(); im.onload = function () { var x = canvas(208).getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); var d = x.getImageData(0, 0, 208, 208).data, o = new Uint8Array(43264), i; for (i = 0; i < 43264; i++) { o[i] = Math.round(d[i * 4] / 10); } var ola = m.oa ? m.oa[0] : m.la, olo = m.oa ? m.oa[1] : m.lo, k = Math.cos(ola * rad); ok({ m: m, o: o, at: function (la, lo) { var X = Math.floor(((lo - olo) * 111320 * k / 5200 + 0.5) * 208), Y = Math.floor(((ola - la) * 111320 / 5200 + 0.5) * 208); return X < 0 || Y < 0 || X > 207 || Y > 207 ? 0 : o[Y * 208 + X]; } }); }; im.onerror = function () { ok(null); }; im.src = 'data:image/png;base64,' + b; }));
   }
-  function vegNear(u, v) { var best = null; window.MTS.forEach(function (m) { var d = Math.hypot(((m.lo + 180) / 360 - u), mv(m.la * rad) - v) * 40075016 * Math.cos(m.la * rad); if (d < 2900 && window.VEG[m.id] && (!best || d < best[0])) { best = [d, m]; } }); return best ? vegLoad(best[1]) : Promise.resolve(null); }
+  function vegNear(u, v, wide) { var best = null; window.MTS.forEach(function (m) { var d = Math.hypot(((m.lo + 180) / 360 - u), mv(m.la * rad) - v) * 40075016 * Math.cos(m.la * rad); if (d < (wide && WIDE[m.id] ? 9500 : 2900) && window.VEG[m.id] && (!best || d < best[0])) { best = [d, m]; } }); return best ? vegLoad(best[1]) : Promise.resolve(null); }
   function setBare(m, h) { // h＝緑の上限。分からなければ null
     bareH = h ? { u: (m.lo + 180) / 360, v: mv(m.la * rad), h: h } : null; var c = C.Cartesian3.fromDegrees(m.lo, m.la, Number(m.e) || 0); gl.material.uniforms.spot = new C.Cartesian4(c.x, c.y, c.z, h || 2420); gl.material.uniforms.rk = m.rt || 0; gl.material.uniforms.gw = m.gw ? 1 : 0; gl.material.uniforms.rf = m.rf ? 1 : 0;
   }
@@ -1198,7 +1254,7 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
         var tex = function (d) { var t = new C.Texture({ context: sc.context, source: { width: W, height: H, arrayBufferView: d }, flipY: false, sampler: new C.Sampler({ minificationFilter: C.TextureMinificationFilter.LINEAR_MIPMAP_LINEAR, magnificationFilter: C.TextureMagnificationFilter.LINEAR, maximumAnisotropy: 4 }) }); t.generateMipmap(); return t; };
         var ext = g.getExtension('WEBGL_lose_context'); if (ext) { ext.loseContext(); }
         iapp = new C.Appearance({ translucent: false, closed: false, vertexShaderSource: IVS, fragmentShaderSource: IFS, renderState: { depthTest: { enabled: true }, cull: { enabled: false }, depthMask: true, blending: C.BlendingState.DISABLED } });
-        iapp.material = new C.Material({ fabric: { type: 'YmTree', uniforms: { albedo: C.Material.DefaultImageId, nrmao: C.Material.DefaultImageId }, source: 'vec4 ymA(vec2 u,vec2 x,vec2 y){return textureGrad(albedo,u,x,y);}vec4 ymN(vec2 u,vec2 x,vec2 y){return textureGrad(nrmao,u,x,y);}czm_material czm_getMaterial(czm_materialInput m){return czm_getDefaultMaterial(m);}' } });
+        iapp.material = new C.Material({ translucent: false, /* 指定しないと半透明の扱いになり、奥行きに書かれず、かすみが背後の遠い地形の距離でかかって木が水色に透けた（2026-12-14） */ fabric: { type: 'YmTree', uniforms: { albedo: C.Material.DefaultImageId, nrmao: C.Material.DefaultImageId }, source: 'vec4 ymA(vec2 u,vec2 x,vec2 y){return textureGrad(albedo,u,x,y);}vec4 ymN(vec2 u,vec2 x,vec2 y){return textureGrad(nrmao,u,x,y);}czm_material czm_getMaterial(czm_materialInput m){return czm_getDefaultMaterial(m);}' } });
         iapp.material.uniforms.albedo = tex(A); iapp.material.uniforms.nrmao = tex(B9);
         window.__atlas = [A, W, H]; ok(iapp);
       };
@@ -1207,10 +1263,11 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
     return atlasP;
   }
   // 遠くの木は、高さを縮めず細かい点で溶け込ませて出す（v_k）。前は約210〜570m先で高さを0にして、近づくと地面から伸び上がり、カメラの進む先で木が下から生えてくるように見えた（2026-12-06。運営者から）
-  var IVS = 'in vec3 position3DHigh;in vec3 position3DLow;in vec2 st;in vec3 normal;in vec3 tangent;in vec4 color;in float batchId;out vec2 v_st;out vec4 v_c;out vec3 v_R,v_U,v_V,v_up;out float v_d,v_az,v_el,v_kind,v_s,v_h,v_k;void main(){vec4 p=czm_computePosition();vec4 e=czm_modelViewRelativeToEye*p;vec3 up=normalize(czm_viewRotation*normal);float W=tangent.x,H=tangent.y;float d0=length(e.xyz),lim=560.+color.a*260.;float k0=1.-smoothstep(lim-220.,lim,d0);v_k=clamp((k0-fract(tangent.z)*.85)/.15,0.,1.);if(v_k<.02){gl_Position=vec4(2.,2.,2.,1.);v_st=st;v_c=color;v_R=v_U=v_V=v_up=up;v_d=d0;v_az=v_el=v_kind=v_s=v_h=0.;return;}vec3 c=e.xyz+up*H*.5;float d=length(c);vec3 V=-c/d,R=normalize(cross(up,V)),U=cross(V,R);vec3 E=normalize(cross(czm_viewRotation*vec3(0.,0.,1.),up)),N=cross(up,E);float sd=fract(tangent.z);v_kind=floor(tangent.z);v_s=sd;v_az=atan(dot(V,N),dot(V,E))/6.28318+sd*7.+1.;v_el=degrees(asin(clamp(dot(up,V),-1.,1.)));v_R=R;v_U=U;v_V=V;v_up=up;v_c=color;float lo=mix(-.03,-.28,smoothstep(10.,18.,v_el)),hi=mix(1.01,.96,smoothstep(27.,34.,v_el)),yy=mix(lo,hi,st.y);v_st=vec2(st.x,(yy+.28)/1.36);v_d=d;v_h=H;vec3 q=e.xyz+R*(st.x*2.-1.)*W+U*yy*H;q*=1.-min(.35,(W*.9*max(0.,dot(up,V))+.1)/d);gl_Position=czm_projection*vec4(q,1.);}';
+  var IVS = 'in vec3 position3DHigh;in vec3 position3DLow;in vec2 st;in vec3 normal;in vec3 tangent;in vec4 color;in float batchId;out vec2 v_st;out vec4 v_c;out vec3 v_R,v_U,v_V,v_up;out float v_d,v_az,v_el,v_kind,v_s,v_h,v_k;void main(){vec4 p=czm_computePosition();vec4 e=czm_modelViewRelativeToEye*p;vec3 up=normalize(czm_viewRotation*normal);float W=tangent.x,H=tangent.y;float d0=length(e.xyz),lim=560.+color.a*260.;float k0=1.-smoothstep(lim-220.,lim,d0);v_k=clamp((k0-fract(tangent.z)*.96)/.04,0.,1.);if(v_k<.02){gl_Position=vec4(2.,2.,2.,1.);v_st=st;v_c=color;v_R=v_U=v_V=v_up=up;v_d=d0;v_az=v_el=v_kind=v_s=v_h=0.;return;}vec3 c=e.xyz+up*H*.5;float d=length(c);vec3 V=-c/d,R=normalize(cross(up,V)),U=cross(V,R);vec3 E=normalize(cross(czm_viewRotation*vec3(0.,0.,1.),up)),N=cross(up,E);float sd=fract(tangent.z);v_kind=floor(tangent.z);v_s=sd;v_az=atan(dot(V,N),dot(V,E))/6.28318+sd*7.+1.;v_el=degrees(asin(clamp(dot(up,V),-1.,1.)));v_R=R;v_U=U;v_V=V;v_up=up;v_c=color;float lo=mix(-.03,-.28,smoothstep(10.,18.,v_el)),hi=mix(1.01,.96,smoothstep(27.,34.,v_el)),yy=mix(lo,hi,st.y);v_st=vec2(st.x,(yy+.28)/1.36);v_d=d;v_h=H;vec3 q=e.xyz+R*(st.x*2.-1.)*W+U*yy*H;q*=1.-min(.35,(W*.9*max(0.,dot(up,V))+.1)/d);gl_Position=czm_projection*vec4(q,1.);}';
   var IFS = 'in vec2 v_st;in vec4 v_c;in vec3 v_R,v_U,v_V,v_up;in float v_d,v_az,v_el,v_kind,v_s,v_h,v_k;void main(){if(v_d<24.&&v_h>2.5)discard;float dz=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),dz2=fract(dz*7.13+.31);if(fract(dz*3.71+.57)>v_k)discard;'
     + 'float a=fract(v_az)*8.,fa=fract(a);float i=mod(floor(a)+step(dz2,smoothstep(.44,.56,fa)),8.);float el=step(dz,smoothstep(19.,27.,v_el));vec2 uv=clamp(v_st,.012,.988);vec2 sz=vec2(1./16.,1./10.);vec2 gx=dFdx(v_st)*sz,gy=dFdy(v_st)*sz;vec2 u=(vec2(i+el*8.,v_kind)+uv)*sz;vec4 T=ymA(u,gx*.8,gy*.8);if(T.a<mix(.45,.36,smoothstep(60.,320.,v_d)))discard;vec4 M=ymN(u,gx,gy);'
     + 'vec3 n=M.xyz*2.-1.;vec3 N=normalize(v_R*n.x+v_U*n.y+v_V*n.z);vec3 L=czm_lightDirectionEC;float df=dot(N,L),sky=dot(normalize(v_up),L);float day=smoothstep(-.06,.28,sky);float lit=smoothstep(-.30,1.,df);float ao=pow(M.a,1.35);vec3 sun=mix(vec3(1.15,.60,.32),vec3(1.12,1.04,.92),smoothstep(.05,.45,sky));vec3 amb=mix(vec3(.10,.12,.18),vec3(.38,.45,.52),day)*(.75+.35*dot(N,normalize(v_up)));vec3 b=v_c.rgb*pow(T.rgb*2.16,vec3(1.15))*(.76+.34*fract(v_s*91.7));vec3 c=b*(amb*ao+sun*lit*.98*day*mix(.45,1.,ao));float bk=pow(max(0.,dot(-v_V,L)),3.);c+=b*vec3(.9,.85,.3)*bk*.10*day*ao;'
+    + 'float l8=dot(c,vec3(.3,.59,.11));c=mix(c,l8*vec3(.86,1.10,.70),.45);c*=mix(1.5,.80,smoothstep(.06,.42,l8));' // 暗い針葉樹と明るい広葉樹の差・黄みを抑える（2026-12-14）
     + 'float f=1.-exp(-v_d*.00006);c=mix(c,mix(vec3(.45,.38,.38),vec3(.66,.75,.84),day)*max(day,.25),f);out_FragColor=vec4(c,1.);}';
   function kindRow(ty, w3) { return ty >= 175 && ty < 190 ? 0 : ty >= 195 && ty < 201 ? 1 : ty >= 215 && ty < 230 ? 2 : ty >= 235 ? 3 : ty < 3 ? 4 : ty < 10 ? 5 : ty < 20 ? 6 : ty >= 25 && ty < 40 ? 7 : ty >= 55 && ty < 70 ? 8 : ty >= 40 && ty < 50 ? 9 : -1; }
   function impPrim(list) {
@@ -1442,7 +1499,7 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
   function sunAt(la, lo, hm) { var n = 232, dc = 23.44 * Math.sin(2 * Math.PI * (284 + n) / 365) * rad, p = hm.split(':'), mn = Number(p[0]) * 60 + Number(p[1]) + (lo - 135) * 4 - 3.5, H = (mn / 60 - 12) * 15 * rad, f = la * rad, el = Math.asin(Math.sin(f) * Math.sin(dc) + Math.cos(f) * Math.cos(dc) * Math.cos(H)), az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(f) - Math.tan(dc) * Math.cos(f)) + Math.PI; return [az, el]; }
   function bestTime(hd, m) { // 斜め後ろから横の光（正面から当たる平らな光と、こちら向きの斜面が日陰になる逆光を避ける）
     var b = null; ['06:40', '07:20', '08:00', '08:40', '15:20', '16:00', '16:40'].forEach(function (t) { var q = sunAt(m.la, m.lo, t), d = q[0] - hd, sc9 = Math.abs(Math.sin(d)) - 0.35 * Math.cos(d) - Math.abs(q[1] / rad - 28) / 40; if (!b || sc9 > b[0]) { b = [sc9, t]; } }); return b[1]; }
-  var LIT = { line: 1, far: 1, climb: 1, ridge: 1, rock: 1, flat: 1, crater: 1, spot: 1, close: 1, build: 1, chain: 1 }, FOVK = { hero: 0.87, far: 0.6, climb: 0.82, spot: 0.86, crater: 0.86, rock: 0.9, ridge: 1.05, pair: 0.38, pano: 1.25 };
+  var LIT = { line: 1, far: 1, climb: 1, ridge: 1, rock: 1, flat: 1, crater: 1, spot: 1, close: 1, build: 1, chain: 1, pair: 1 }, FOVK = { hero: 0.87, far: 0.6, climb: 0.82, spot: 0.86, crater: 0.86, rock: 0.9, ridge: 1.05, pair: 0.38, pano: 1.25 };
   var xf = document.createElement('canvas'); xf.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;opacity:0'; document.body.appendChild(xf); var xfA = 0;
   function xfade(black) { // 場面のつなぎ：前の画をゆっくり溶かす
     var cvs = viewer.canvas; xf.width = cvs.width; xf.height = cvs.height; var x = xf.getContext('2d'); if (black) { x.fillStyle = '#000'; x.fillRect(0, 0, xf.width, xf.height); } else { try { viewer.render(); x.drawImage(cvs, 0, 0); } catch (e) { x.fillStyle = '#000'; x.fillRect(0, 0, xf.width, xf.height); } } xfA = 1; xf.style.opacity = '1';
@@ -1637,7 +1694,7 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
     if (pl && (hf || pl.d < 1500) && !out.some(function (z) { return z.at && z.at.n === pl.n; })) { if (hf && !(pl.named || (pl.d < 260 && /山頂/.test(hf[1] + hf[2])))) { hf = null; } if (hf) { used[hf[1]] = 1; } var ht9 = hf ? hf[1] + hf[2] : ''; out.push({ k: 'build', s: 10, t: hf ? hf[1] : '山小屋・避難小屋', x: (hf ? hf[2] : pl.n + '。営業の有無や期間は山小屋のページで確かめてください') + '（建物の形はイメージ）', at: pl, hut: 1, tm: /夕/.test(ht9) && !m.dt ? '17:40' : /日の出|ご来光|朝焼け/.test(ht9) && !m.dt ? '05:35' : m.dt || /茶屋|売店|食堂/.test(ht9) ? '11:40' : '15:30' }); } // 日帰りの山・茶屋は昼どき
     f = m.ov && m.ov.k === 'wood' && m.ov.why === 'text' ? (feat(m, ['forest', 'quiet', 'view']).filter(function (x) { return /眺め|木に囲/.test(x[2]); })[0] || null) : NO_TOP[m.id] ? null : feat(m, ['view']).filter(function (x) { var t9 = x[1] + x[2]; return /山頂|頂上|頂から|頂は|360/.test(t9) || !/下社|見晴台|小屋|山荘|峠|途中|登山道|尾根から|稜線から|稜線では|展望台|ロープウェイ|神社|寺|コースの|道から|沢|池|湖畔|岩から|見晴らし台|歩きながら/.test(t9); })[0] || null; var ovt = !m.ov ? '' : m.ov.k === 'wood' ? (m.ov.why === 'text' ? '' : '植生図では、山頂は森です。木のあいだからの眺めになります。') : '（木のすき間から見える方角だけが開けている想定です）';
     // 山頂の向こうに重なる名峰を、見える山の順から選ぶ（2026-12-11。運営者の指示「もっと絶景の映像を」）
-    if (!NO_TOP[m.id] && !(m.ov && m.ov.k === 'wood')) {
+    if (!NO_TOP[m.id] && m.id !== 'yari' /* 穂先が手前で丸い塊に見える */ && !(m.ov && m.ov.k === 'wood')) {
       var v = sf.filter(function (v) { return v.m.id !== m.id && v.d >= 12 && v.d <= 90 /* 90kmより遠いと望遠でも小さすぎる（燕岳から富士山148km。2026-12-12） */ && v.m.e != null && String(v.m.e).trim() !== '' && isFinite(Number(v.m.e)) && Number(v.m.e) > Number(m.e) - 300; })[0];
       if (v) { out.push({ k: 'pair', s: 10, t: v.m.n + 'を望む', x: '山頂の向こう、' + dir(v.az) + 'に' + v.m.n + '（約' + Math.round(v.d) + 'km）が重なります。', pv: v, tm: '08:30' }); }
     }
@@ -1707,7 +1764,7 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
   function endTour() { reel = null; xfHold = 0; xfA = 0; xf.style.opacity = '0'; showSea(sel, false); viewer.camera.frustum.near = 0.5; if (spotLab) { viewer.entities.remove(spotLab); spotLab = null; } tour.tk = null; T = null; steam(); clearBed(); T = null; document.body.className = ''; $('cap').style.display = 'none'; time('06:40'); go('free'); }
   var loaded = {};
   // 山ごとのデータ（植生・水・建物・見える山）は、その山を開くときに読む
-  function ready(m, fn) { if (window.M3D_BASE === undefined || loaded[m.id] === 1) { fn(); return; } if (loaded[m.id]) { loaded[m.id].push(fn); return; } loaded[m.id] = [fn]; var done = function () { var q = loaded[m.id]; loaded[m.id] = 1; q.forEach(function (f9) { f9(); }); }; fn = done; fetch(window.M3D_BASE + m.id + '.json').then(function (r) { return r.json(); }).then(function (j) { if (j.v) { window.VEG[m.id] = j.v; } if (j.w) { window.WAT[m.id] = j.w; } if (j.p) { window.PLC[m.id] = j.p; } if (j.s) { window.SPOT[m.id] = j.s; } if (j.f) { window.FAM[m.id] = j.f; } if (j.st) { window.STP[m.id] = j.st; } if (j.tl) { window.TRL = window.TRL || {}; window.TRL[m.id] = j.tl; } if (j.rp) { window.RPT = window.RPT || {}; window.RPT[m.id] = j.rp; } if (j.hc) { window.HC[m.id] = j.hc; } if (j.ch) { window.CHN = window.CHN || {}; window.CHN[m.id] = j.ch; } if (j.bw) { window.BWK = window.BWK || {}; window.BWK[m.id] = j.bw; } if (j.cb) { window.CBL = window.CBL || {}; window.CBL[m.id] = j.cb; } if (j.vis) { window.VIS[m.id] = j.vis; } fn(); }, function () { fn(); }); }
+  function ready(m, fn) { fujiLook(); if (window.M3D_BASE === undefined || loaded[m.id] === 1) { fn(); return; } if (loaded[m.id]) { loaded[m.id].push(fn); return; } loaded[m.id] = [fn]; var done = function () { var q = loaded[m.id]; loaded[m.id] = 1; q.forEach(function (f9) { f9(); }); }; fn = done; fetch(window.M3D_BASE + m.id + '.json').then(function (r) { return r.json(); }).then(function (j) { if (j.v) { window.VEG[m.id] = j.v; } if (j.w) { window.WAT[m.id] = j.w; } if (j.p) { window.PLC[m.id] = j.p; } if (j.s) { window.SPOT[m.id] = j.s; } if (j.f) { window.FAM[m.id] = j.f; } if (j.st) { window.STP[m.id] = j.st; } if (j.tl) { window.TRL = window.TRL || {}; window.TRL[m.id] = j.tl; } if (j.rp) { window.RPT = window.RPT || {}; window.RPT[m.id] = j.rp; } if (j.hc) { window.HC[m.id] = j.hc; } if (j.ch) { window.CHN = window.CHN || {}; window.CHN[m.id] = j.ch; } if (j.bw) { window.BWK = window.BWK || {}; window.BWK[m.id] = j.bw; } if (j.cb) { window.CBL = window.CBL || {}; window.CBL[m.id] = j.cb; } if (j.vis) { window.VIS[m.id] = j.vis; } fn(); }, function () { fn(); }); }
   function finish() {
     var m = sel, c = $('cap'), bt = c.querySelector('.btn'), w = []; T = null; showSea(m, false); mode = 'orbit'; zoomReset(); look = { h: 1.4, p: 0 }; time('16:40');
     c.querySelector('h2').textContent = m.st === 'restricted' ? m.n + 'は、いま規制中です' : m.n + '、行ってみたくなりましたか？'; steam(); if (m.tr) { w.push('電車・バスで ' + hm(m.tr)); } if (m.dr) { w.push('車で ' + hm(m.dr)); }
@@ -1751,6 +1808,8 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
     if (window.gtag) { window.gtag('event', 'm3d_reel', { theme: th[0] }); }
     reel = { th: th, l: l, i: 0 }; reelSel(); tour();
   }
+  // 富士山そのものを見るときは夏の地肌、ほかの山から見るときは雪の姿。切り替わるときは写真の層を作り直す
+  function fujiLook() { var w = sel.id !== 'fuji'; if (w === fujiSnow) { return; } fujiSnow = w; var ls = viewer.imageryLayers, old = ls.get(0); ls.add(new C.ImageryLayer(prov), 0); ls.remove(old, true); }
   function reelSel() { var m = reel.l[reel.i]; if (sel !== m) { setBare(sel, null); } sel = m; $('sel').value = m.id; try { history.replaceState(null, '', location.pathname + '?m=' + m.id); } catch (e) { sel = m; } reelInfo(m); if (window.gtag) { window.gtag('event', 'm3d_reel_view', { mountain_id: m.id, theme: reel.th[0], n: reel.i + 1 }); } }
   function reelGo(d) {
     if (!reel) { return; } var j = reel.i + d; if (j < 0) { return; } if (j >= reel.l.length) { j = 0; }
