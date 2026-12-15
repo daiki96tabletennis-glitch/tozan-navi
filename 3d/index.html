@@ -484,6 +484,10 @@
     'float str=sin(dot(p,up)*.55+w*.9+ym_n(p/33.)*7.);sh+=rock*steep*str*.07*(1.-smoothstep(1.,3.,px));}',
     // 高い所の急な岩壁は、遠くの粗い写真でも岩の灰色に（槍の穂先が緑に見えたため）
     'float rg=rock*steep*smoothstep(tl+80.,tl+450.,h)*.6;if(rg>.01){vec3 rc=mix(vec3(.33,.32,.30),vec3(.49,.48,.45),ym_n(p/40.));tint=mix(tint,rc,rg/(rg+ta+1e-3));ta=max(ta,rg);}',
+    // 森林限界より上の帯を分ける（MUSE のレビュー・2026-12-16。高山帯まで緑のベルベットに見え、岩場や急な沢が草地のように歩けそうに見えた）：急な所（約30度より急）は緑を抜いて岩と砂れきの灰色、ゆるい所（約15度よりゆるい）は草地・笹の明るい黄緑、そのあいだはハイマツの低く暗い緑のまだら。境はにじませる。色・境はイメージ
+    'float az=smoothstep(tl-40.,tl+160.,h);if(az>.01){float gn=ym_n(p/26.)*.6+ym_n(p/9.)*.4;float stp=1.-smoothstep(.74,.84,fl+(gn-.5)*.10);float mead=smoothstep(.955,.985,fl)*(1.-stp);float hm=(1.-stp)*(1.-mead)*smoothstep(.40,.56,gn);vec3 ac=mix(vec3(.42,.41,.38),vec3(.56,.55,.51),ym_n(p/17.));ac=mix(ac,vec3(.075,.12,.065)*(.8+.4*ym_n(p/4.)),hm);ac=mix(ac,vec3(.44,.50,.25)*(.85+.3*ym_n(p/30.)),mead);float aa=az*(stp*.42+hm*.18+mead*.26);tint=mix(tint,ac,aa/(aa+ta+1e-3));ta=max(ta,aa);'+
+    // 高山の草地の花畑：夏（7〜8月）の姿として、近くの草地に黄・白・ピンクの小さな花の斑（場所・色・量はイメージ）
+    'float fk=az*mead*smoothstep(.55,.72,ym_n(p/38.+4.))*(1.-smoothstep(500.,1600.,dist));if(fk>.01){float sp=smoothstep(.58,.70,ym_n(p/2.4)*.7+ym_n(p/.9)*.3);float hc=ym_n(p/70.+13.);vec3 fc=hc<.4?vec3(.86,.78,.26):hc<.7?vec3(.88,.87,.82):vec3(.82,.50,.62);float fa=fk*sp*.75;tint=mix(tint,fc,fa/(fa+ta+1e-3));ta=max(ta,fa);}}',
     // 崖（約60度より急な斜面）：写真が縦に引きのばされてぼやけるので、岩の色に、縦の割れ目・横の段（層）・岩のでこぼこを重ねる。標高に関係なく（鋸山の石切場・妙義山など。2026-12-07）
     'float clf=(1.-smoothstep(.34,.55,fl+(edge-.5)*.12))*(1.-smoothstep(1800.,4500.,dist));if(clf>.01){float hz0=dot(p,up);vec3 ph=p-up*hz0;float wv=ym_n(p/9.)*4.;float ck=abs(ym_n(ph/2.6+vec3(0.,0.,hz0/26.)+wv*.1)-.5)*2.,ck2=abs(ym_n(ph/.9+vec3(0.,0.,hz0/9.))-.5)*2.;float ld=sin(hz0*1.1+wv*1.4+ym_n(p/20.)*5.);float bu=ym_n(p/3.3)-ym_n((p+Lt*1.2)/3.3),bu2=ym_n(p/1.1)-ym_n((p+Lt*.4)/1.1);float nd=1.-smoothstep(1.5,4.,px);sh+=clf*(bu*.95+bu2*.6*nd-(1.-smoothstep(0.,.14,ck))*.42-(1.-smoothstep(0.,.1,ck2))*.25*nd+smoothstep(.55,.95,ld)*.16-smoothstep(.75,1.,-ld)*.12);vec3 rc=mix(vec3(.36,.345,.32),vec3(.52,.50,.46),ym_n(p/14.)*.6+ym_n(p/3.)*.4);rc=mix(rc,vec3(.26,.30,.20),smoothstep(.62,.85,ym_n(p/7.+4.))*.45);float kc=clf*.66;tint=mix(tint,rc,kc/(kc+ta+1e-3));ta=max(ta,kc);}',
     // 近くの地面：草・落ち葉・小石
@@ -556,7 +560,9 @@
     return (vegP[m.id] = new Promise(function (ok) { var im = new Image(); im.onload = function () { var x = canvas(208).getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); var d = x.getImageData(0, 0, 208, 208).data, o = new Uint8Array(43264), i; for (i = 0; i < 43264; i++) { o[i] = Math.round(d[i * 4] / 10); } var ola = m.oa ? m.oa[0] : m.la, olo = m.oa ? m.oa[1] : m.lo, k = Math.cos(ola * rad); ok({ m: m, o: o, at: function (la, lo) { var X = Math.floor(((lo - olo) * 111320 * k / 5200 + 0.5) * 208), Y = Math.floor(((ola - la) * 111320 / 5200 + 0.5) * 208); return X < 0 || Y < 0 || X > 207 || Y > 207 ? 0 : o[Y * 208 + X]; } }); }; im.onerror = function () { ok(null); }; im.src = 'data:image/png;base64,' + b; }));
   }
   function vegNear(u, v, wide) { var best = null; window.MTS.forEach(function (m) { var d = Math.hypot(((m.lo + 180) / 360 - u), mv(m.la * rad) - v) * 40075016 * Math.cos(m.la * rad); if (d < (wide && WIDE[m.id] ? 9500 : 2900) && window.VEG[m.id] && (!best || d < best[0])) { best = [d, m]; } }); return best ? vegLoad(best[1]) : Promise.resolve(null); }
+  var TLH = { shibutsu: 1950 }; // 森林限界がとくに低い山（至仏山は蛇紋岩の草原と岩。目安。MUSE のレビュー・2026-12-16）
   function setBare(m, h) { // h＝緑の上限。分からなければ null
+    if (m && TLH[m.id]) { h = Math.min(h || 9999, TLH[m.id]); }
     bareH = h ? { u: (m.lo + 180) / 360, v: mv(m.la * rad), h: h } : null; var c = C.Cartesian3.fromDegrees(m.lo, m.la, Number(m.e) || 0); gl.material.uniforms.spot = new C.Cartesian4(c.x, c.y, c.z, h || 2420); gl.material.uniforms.rk = m.rt || 0; gl.material.uniforms.gw = m.gw ? 1 : 0; gl.material.uniforms.rf = m.rf ? 1 : 0;
   }
   function cellTrees(cx, cy, near) {
@@ -607,7 +613,7 @@
         if (sp) {
           if (vk === 18 || vk === 12 || vk === 13 || sp[6] <= 0 || rnd() > sp[6] * 1.05) { if (window.__rj && near) { window.__rj.push([u, v, 0, vk]); } return; }
           if (sl < 0.07 && (sdv < 9 || green < 2 || l > 125)) { if (window.__rj && near) { window.__rj.push([u, v, 1, vk]); } return; } // 平らで木らしくない所（広場・駐車場・道）
-          if (vk === 18 || vk === 12 || vk === 13) { if (l > 150 || green < -6 || sdv < 6) { return; } } else if (l > 192 || (sdv < 3 && l > 95) || green < -20) { if (window.__rj && near) { window.__rj.push([u, v, 2, vk]); } return; }
+          if (vk === 18 || vk === 12 || vk === 13) { if (l > 150 || green < -6 || sdv < 6) { return; } } else if (l > 192 || (sdv < 3 && l > 95) || green < -20 || (green < 4 && l > 78)) { /* 写真で灰色の岩・砂れき・雪の所には立てない（運営者の指摘「岩肌が見えるのに植栽」・2026-12-16） */ if (window.__rj && near) { window.__rj.push([u, v, 2, vk]); } return; }
           // 尾根すじ・風あたりの強い所は低く：森林限界に近いほど小さい
           var ex = bareH && (vk === 4 || vk === 10) ? Math.max(0.35, Math.min(1, (bareH.h + 60 - h) / 260)) : 1, ag8 = n2(u * 4.1e5 + 11, v * 4.1e5 + 5), hg8 = (sp[1] + (sp[2] - sp[1]) * Math.min(1, ag8 * 0.75 + Math.pow(rnd(), 1.4) * 0.5)) * ex * cd[3] * (rnd() < 0.16 ? 0.45 + rnd() * 0.3 : rnd() < 0.07 ? 1.12 + rnd() * 0.16 : 1), ty = sp[4], rf = sp[5];
           // 混ざる木：自然林は別の種類が少し混じる
@@ -1075,6 +1081,12 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
     if (townOf === m.id) { return; } townOf = m.id;
     if (town) { sc.primitives.remove(town); } townLab.forEach(function (e) { viewer.entities.remove(e); }); townLab = []; blocks = []; town = sc.primitives.add(new C.PrimitiveCollection()); var tq9 = topSpot(m); if (tq9 !== (m.tp || null) && (tq9[0] !== m.la || tq9[1] !== m.lo)) { blocks.push([(tq9[1] + 180) / 360, mv(tq9[0] * rad), 16 / 40075016 / Math.cos(m.la * rad), 1]); } // 山頂の眺めのカメラのまわりは木を立てない
     var mine = town, seenB = {};
+    // 登山道と山小屋のまわりを、緑の上に見せる（MUSE のレビュー・2026-12-16。道や小屋のまわりが緑に埋もれ、人の入る山に見えなかった）：国土地理院の徒歩道からたどった登山道（TRL・RPT）を土の色の細い線で、小屋の下は土と踏み跡の色の広場で。幅・広さは目安
+    (function () { var L9 = [], add = function (P) { if (!P || P.length < 2) { return; } var pos = P.map(function (q) { return C.Cartesian3.fromDegrees(q[1], q[0]); }); L9.push(new C.GeometryInstance({ geometry: new C.GroundPolylineGeometry({ positions: pos, width: small ? 2.2 : 2.6 }), attributes: { color: C.ColorGeometryInstanceAttribute.fromColor(new C.Color(0.62, 0.55, 0.43, 0.78)), distanceDisplayCondition: new C.DistanceDisplayConditionGeometryInstanceAttribute(0, 4500) } })); };
+      add(window.TRL && window.TRL[m.id]); ((window.RPT && window.RPT[m.id]) || []).forEach(add);
+      if (L9.length) { mine.add(new C.GroundPolylinePrimitive({ geometryInstances: L9, appearance: new C.PolylineColorAppearance({ translucent: true }), asynchronous: true })); }
+      var H9 = (window.PLC[m.id] || []).filter(function (q) { return q[0] === 'h'; }).map(function (q) { return new C.GeometryInstance({ geometry: new C.EllipseGeometry({ center: C.Cartesian3.fromDegrees(q[3], q[2]), semiMajorAxis: Math.max(q[4] || 8, q[5] || 8) * 0.5 + 14, semiMinorAxis: Math.max(q[4] || 8, q[5] || 8) * 0.5 + 14 }), attributes: { color: C.ColorGeometryInstanceAttribute.fromColor(new C.Color(0.58, 0.55, 0.45, 0.55)) } }); });
+      if (H9.length) { mine.add(new C.GroundPrimitive({ geometryInstances: H9, appearance: new C.PerInstanceColorAppearance({ flat: true, translucent: true }), asynchronous: true })); } })();
     (window.PLC[m.id] || []).forEach(function (q) {
       if (q[0] === 'm' || seenB[q[2] + '_' + q[3]]) { return; } seenB[q[2] + '_' + q[3]] = 1; // 石碑・像・剣などは建物を立てない
       if (q[0] === 'h') { hutBuild(q, mine); return; }
@@ -1572,7 +1584,7 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
     b.querySelector('.det').onclick = function () { if (window.gtag) { window.gtag('event', 'm3d_free_detail', { mountain_id: sel.id }); } };
     b.querySelector('.nx').onclick = function () { seenT[sel.id] = 1; var n = nextMt(sel); if (!n) { seenT = {}; seenT[sel.id] = 1; n = nextMt(sel); } if (!n) { return; } if (window.gtag) { window.gtag('event', 'm3d_next', { mountain_id: n.id }); } $('sel').value = n.id; $('sel').onchange(); };
   })();
-  function go(m) { marks(sel, $('mk')); ownUi(sel); ready(sel, function () { tags(sel); go2(m); }); }
+  function go(m) { if (TLH[sel.id] && m !== 'tour') { setBare(sel, null); } marks(sel, $('mk')); ownUi(sel); ready(sel, function () { tags(sel); go2(m); }); }
   function go2(m) {
     buildTown(sel); buildSummitMark(sel); buildWater(sel); buildSteps(sel); buildChains(sel); buildBoard(sel); buildCable(sel); buildClouds(sel);
     showLabels(m === 'top' ? seenFrom(sel) : null); chips(m === 'top' ? seenFrom(sel) : null); turn = null;
@@ -2181,7 +2193,7 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
   window.__reel = { start: function (k, nc) { reelStart(THEMES.filter(function (t) { return t[0] === k; })[0] || THEMES[0], nc); }, go: reelGo, end: reelEnd, sheet: reelSheet, R: function () { return reel; } };
   if (window.M3D_REEL || new URLSearchParams(location.search).get('reel')) { setTimeout(reelSheet, 300); }
   window.__st = { chn: function () { return chn ? chn.length : -1; }, scenes: scenes, find: find, tour: tour, T: function () { return T; }, seen: function () { return seenFrom(sel).length; }, go: go, time: time, landAt: function (la, lo, hd) { landAt(C.Cartographic.fromDegrees(lo, la, 0)); look.h = hd || 0; }, look: function () { return look; }, step: step, trees: function () { var n = 0, c = 0; cells.forEach(function (v) { if (v && v.count) { n += v.count; c++; } }); return [c, n, working]; }, zoom: function () { return zoom; }, set: function (m) { sel = find(m); $('sel').value = m; } };
-  var seen = 0, hide = function () { if (window.__shown) { return; } window.__shown = performance.now(); $('msg').style.display = 'none'; setTimeout(function () { if (mode === 'free' && !window.__nofly) { var s9 = sel; ready(s9, function () { if (sel === s9) { tags(s9); buildTown(s9); buildWater(s9); buildSteps(s9); buildClouds(s9); } }); flyTo(sel, 6); hud('1本指で移動・2本指で寄り引きと傾き（PCはControl＋ホイール）。山名を押すと飛びます'); } }, 700); };
+  var seen = 0, hide = function () { if (window.__shown) { return; } window.__shown = performance.now(); $('msg').style.display = 'none'; setTimeout(function () { if (mode === 'free' && !window.__nofly) { var s9 = sel; if (TLH[s9.id]) { setBare(s9, null); } ready(s9, function () { if (sel === s9) { tags(s9); buildTown(s9); buildWater(s9); buildSteps(s9); buildClouds(s9); } }); flyTo(sel, 6); hud('1本指で移動・2本指で寄り引きと傾き（PCはControl＋ホイール）。山名を押すと飛びます'); } }, 700); };
   gl.tileLoadProgressEvent.addEventListener(function (n) { if (n > 5) { seen = 1; } if (seen && n < 3) { hide(); } }); setTimeout(hide, 9000);
 })();
 </script>
