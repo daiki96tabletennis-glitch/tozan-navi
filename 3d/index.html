@@ -1096,7 +1096,21 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
       if (H9.length) { mine.add(new C.GroundPrimitive({ geometryInstances: H9, appearance: new C.PerInstanceColorAppearance({ flat: true, translucent: true }), asynchronous: true })); } })();
     (window.PLC[m.id] || []).forEach(function (q) {
       if (q[0] === 'm' || seenB[q[2] + '_' + q[3]]) { return; } seenB[q[2] + '_' + q[3]] = 1; // 石碑・像・剣などは建物を立てない
-      if (q[0] === 'h' || q[0] === 'g') { hutBuild(q, mine); return; } // g：山頂のそばの山小屋以外の建物（ホテル・電波塔の局舎など。OpenStreetMap の輪郭。2026-12-16。美ヶ原の王ヶ頭で、航空写真の屋根が平らな模様に見えていた）
+      if (q[0] === 'h' || q[0] === 'g') { hutBuild(q, mine); return; }
+      if (q[0] === 'a') { // 電波塔（OpenStreetMap の位置。高さは記録があればその値、無ければ目安の30m前後。形・色はイメージ：60m以上は航空障害の赤白、ほかは灰色の鉄骨。2026-12-16。美ヶ原の王ヶ頭）
+        var la5 = q[2], lo5 = q[3], u5 = (lo5 + 180) / 360, v5 = mv(la5 * rad), km5 = 1 / 40075016 / Math.cos(la5 * rad), hs5 = Math.abs(Math.round(la5 * 1e5) + Math.round(lo5 * 1e5)) % 7, hg5 = q[4] > 4 ? Math.min(q[4], 150) : 26 + hs5 * 2.5, ms5 = q[5] === 1;
+        blocks.push([u5, v5, 7 * km5]);
+        sampler(MAXL, u5 - 8 * km5, v5 - 8 * km5, u5 + 8 * km5, v5 + 8 * km5).then(function (f) {
+          if (town !== mine) { return; } var z = f(u5, v5), M = new Mesh(), rw = hg5 >= 60, grey = [138, 141, 146, 255], seg = ms5 ? 10 : 7, i;
+          for (i = 0; i < seg; i++) { var a0 = i / seg, a1 = (i + 1) / seg, z0 = hg5 * a0, z1 = hg5 * a1, cl = rw ? (i % 2 ? [182, 58, 44, 255] : [228, 226, 220, 255]) : grey;
+            if (ms5) { M.box(-0.35, -0.35, z0, 0.35, 0.35, z1, cl); continue; }
+            var w0 = 2.6 - 1.9 * a0, w1 = 2.6 - 1.9 * a1, wm = (w0 + w1) / 2, t = 0.16;
+            [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (p) { M.box(p[0] * wm - t, p[1] * wm - t, z0, p[0] * wm + t, p[1] * wm + t, z1, cl); });
+            M.box(-w1, -w1, z1 - 0.12, w1, -w1 + 0.14, z1, cl); M.box(-w1, w1 - 0.14, z1 - 0.12, w1, w1, z1, cl); M.box(-w1, -w1, z1 - 0.12, -w1 + 0.14, w1, z1, cl); M.box(w1 - 0.14, -w1, z1 - 0.12, w1, w1, z1, cl); }
+          if (!ms5) { M.box(-1.0, -1.0, hg5 * 0.78, 1.0, 1.0, hg5 * 0.86, [204, 204, 200, 255]); M.box(-0.12, -0.12, hg5, 0.12, 0.12, hg5 + 4, grey); } // 上のほうのアンテナの箱と避雷針
+          mine.add(M.prim(la5, lo5, z - 0.4, (hs5 / 7) * 1.5)); });
+        return;
+      } // g：山頂のそばの山小屋以外の建物（ホテル・電波塔の局舎など。OpenStreetMap の輪郭。2026-12-16。美ヶ原の王ヶ頭で、航空写真の屋根が平らな模様に見えていた）
       var k = q[0], nm = q[1], la = q[2], lo = q[3], w = q[4], l = q[5], rot = q[6], u = (lo + 180) / 360, v = mv(la * rad), e9 = Math.max(6, w, l) / 40075016 / Math.cos(la * rad);
       blocks.push([u, v, (Math.max(w, l, 3) * 0.62 + (k === 'c' ? 12 : k === 's' || k === 'b' ? 7 : 4)) / 40075016 / Math.cos(la * rad)]); // 茶屋・寺社のまわりは広場（木を立てない）
       Promise.all([sampler(MAXL, u - e9, v - e9, u + e9, v + e9), k === 't' || k === 'z' ? null : roofColor(la, lo, Math.max(3, Math.min(w || 6, l || 6)))]).then(function (g) {
