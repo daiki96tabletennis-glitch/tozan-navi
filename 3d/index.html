@@ -1096,7 +1096,7 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
       if (H9.length) { mine.add(new C.GroundPrimitive({ geometryInstances: H9, appearance: new C.PerInstanceColorAppearance({ flat: true, translucent: true }), asynchronous: true })); } })();
     (window.PLC[m.id] || []).forEach(function (q) {
       if (q[0] === 'm' || seenB[q[2] + '_' + q[3]]) { return; } seenB[q[2] + '_' + q[3]] = 1; // 石碑・像・剣などは建物を立てない
-      if (q[0] === 'h') { hutBuild(q, mine); return; }
+      if (q[0] === 'h' || q[0] === 'g') { hutBuild(q, mine); return; } // g：山頂のそばの山小屋以外の建物（ホテル・電波塔の局舎など。OpenStreetMap の輪郭。2026-12-16。美ヶ原の王ヶ頭で、航空写真の屋根が平らな模様に見えていた）
       var k = q[0], nm = q[1], la = q[2], lo = q[3], w = q[4], l = q[5], rot = q[6], u = (lo + 180) / 360, v = mv(la * rad), e9 = Math.max(6, w, l) / 40075016 / Math.cos(la * rad);
       blocks.push([u, v, (Math.max(w, l, 3) * 0.62 + (k === 'c' ? 12 : k === 's' || k === 'b' ? 7 : 4)) / 40075016 / Math.cos(la * rad)]); // 茶屋・寺社のまわりは広場（木を立てない）
       Promise.all([sampler(MAXL, u - e9, v - e9, u + e9, v + e9), k === 't' || k === 'z' ? null : roofColor(la, lo, Math.max(3, Math.min(w || 6, l || 6)))]).then(function (g) {
@@ -1118,7 +1118,7 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
   }
   var HPAL = [[128, 94, 64], [96, 70, 52], [118, 108, 96], [150, 120, 88], [104, 82, 62]]; // 見た目の表に無い小屋の壁（木の色・こげ茶・灰色がかった板・明るい板）
   function hutBuild(q, mine) { // 山小屋：OpenStreetMap の建物の輪郭（まわりの別棟も）を、見た目の表（hut_style.json。写真を見て書いた色・屋根・階数）で組む
-    var nm = q[1], la = q[2], lo = q[3], st = q[8] || null, cl = q[7] && q[7].length ? q[7] : null, ck = Math.cos(la * rad), km = 1 / 40075016 / ck, u = (lo + 180) / 360, v = mv(la * rad), Rr = 10, hs = 0, i;
+    var nm = q[1], la = q[2], lo = q[3], st = q[8] || (q[0] === 'g' ? { w: [182, 180, 174], rs: 'low' } : null), /* g（山小屋以外の建物）は、くすんだ白の壁とゆるい屋根（色・形はイメージ。屋根の色は写真から） */ cl = q[7] && q[7].length ? q[7] : null, ck = Math.cos(la * rad), km = 1 / 40075016 / ck, u = (lo + 180) / 360, v = mv(la * rad), Rr = 10, hs = 0, i;
     for (i = 0; i < nm.length; i++) { hs = (hs * 31 + nm.charCodeAt(i)) % 9973; }
     if (!cl) { var w0 = q[4] || 13, l0 = q[5] || 8, c0 = Math.cos(q[6]), s0 = Math.sin(q[6]); cl = [[0, '', [[-1, -1], [1, -1], [1, 1], [-1, 1]].reduce(function (a, p) { var x = p[0] * w0 / 2, y = p[1] * l0 / 2; return a.concat([x * c0 - y * s0, x * s0 + y * c0]); }, [])]]; }
     cl.forEach(function (b) { for (var j = 0; j < b[2].length; j += 2) { Rr = Math.max(Rr, Math.hypot(b[2][j], b[2][j + 1]) + 5); } });
@@ -1838,7 +1838,7 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
     return Math.atan2(g.reduce(function (t, x) { return t + Math.sin(x * rad); }, 0), g.reduce(function (t, x) { return t + Math.cos(x * rad); }, 0));
   }
   function standSpot(m, az) { // 「山頂に立つ」の足元：建物の中に入らず、はじめに見る向きの40m先までに建物が無い所（山頂から45mまで。2026-12-15。景信山で茶屋の中に立っていた）
-    var t = m.tp || [m.la, m.lo], k = Math.cos(t[0] * rad), B = (window.PLC[m.id] || []).filter(function (q) { return /[hcsb]/.test(q[0]); }), r, a, B2 = [];
+    var t = m.tp || [m.la, m.lo], k = Math.cos(t[0] * rad), B = (window.PLC[m.id] || []).filter(function (q) { return /[hcsbg]/.test(q[0]); }), r, a, B2 = [];
     B.forEach(function (q) { // 棟の分かれた小屋は、棟ごとに（金時山の茶屋は5棟）
       if (!Array.isArray(q[7]) || !q[7].length) { B2.push([q[2], q[3], Math.hypot(q[4] || 6, q[5] || 6) / 2]); return; }
       q[7].forEach(function (g) { var c = g[2]; if (!Array.isArray(c)) { return; } var n = c.length / 2, x = 0, y = 0, w = 0, i; for (i = 0; i < n; i++) { x += c[i * 2] / n; y += c[i * 2 + 1] / n; } for (i = 0; i < n; i++) { w = Math.max(w, Math.hypot(c[i * 2] - x, c[i * 2 + 1] - y)); } B2.push([q[2] + y / 111320, q[3] + x / (111320 * k), w]); });
@@ -1848,7 +1848,7 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
     if (!B.length) { return t; } for (r = 0; r <= 45; r += 5) { for (a = 0; a < 12; a++) { var h = az + (a % 2 ? 1 : -1) * Math.ceil(a / 2) * 0.5236, la = t[0] + Math.cos(h) * r / 111320, lo = t[1] + Math.sin(h) * r / (111320 * k); if (ok(la, lo) && open(la, lo)) { return [la, lo]; } if (!r) { break; } } } return [t[0], t[1], 9]; // 空いている所が無ければ、屋根より上から
   }
   function topSpot(m) { // 山頂の眺めのカメラが、山頂の茶屋・小屋の屋根の中に入らない所（2026-12-07。高尾山で屋根が画面をふさいだ）
-    var t0 = m.tp || [m.la, m.lo], k0 = Math.cos(t0[0] * rad), B = (window.PLC[m.id] || []).filter(function (q) { return /[hcsb]/.test(q[0]); }), best = null, r, a;
+    var t0 = m.tp || [m.la, m.lo], k0 = Math.cos(t0[0] * rad), B = (window.PLC[m.id] || []).filter(function (q) { return /[hcsbg]/.test(q[0]); }), best = null, r, a;
     var clr = function (la, lo) { var d = 1e9; B.forEach(function (q) { var w = Math.max(q[4] || 0, q[5] || 0, 6) / 2; d = Math.min(d, Math.hypot((q[2] - la) * 111320, (q[3] - lo) * 111320 * k0) - w); }); return d; };
     var ov = m.ov && m.ov.k === 'part' && m.ov.a; if (ov && B.length) { // 一部だけ開けた山頂は、開けた方角の側に立ち、前に建物が無い所から（2026-12-07。高尾山で茶屋が画面の真ん中をふさいだ）
       var am = openAz(m), ahead = function (la, lo) { return B.some(function (q) { var dy = (q[2] - la) * 111320, dx = (q[3] - lo) * 111320 * k0, d = Math.hypot(dx, dy), w = Math.max(q[4] || 0, q[5] || 0, 6) / 2; if (d > 60) { return false; } var da = Math.abs(((Math.atan2(dx, dy) - am) / rad + 540) % 360 - 180); return da < 35 + Math.atan2(w, Math.max(1, d)) / rad; }); };
@@ -2116,7 +2116,7 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
       var pairPitch = (Math.atan((Number(pv.m.e) - h) / (pv.d * 1000 + r)) + Math.atan((e - h) / r)) / 2 - 0.01;
       T.cam = h; view(la, lo, h, pairAz + look.h, pairPitch);
     }
-    else if (z.k === 'top') { if (!z.tpc) { z.lo7 = !sel.ov && !sel.rt && !(window.PLC[sel.id] || []).some(function (q) { var t7 = sel.tp || [sel.la, sel.lo]; return /[hcsbt]/.test(q[0]) && Math.hypot((q[2] - t7[0]) * 111320, (q[3] - t7[1]) * 111320 * Math.cos(sel.la * rad)) < 45; }); /* 開けた山頂は、立った目の高さに近い7mから（45m以内に建物のある山・岩の山頂は前のまま24m。2026-12-09） */ z.tpc = sel.rf ? [sel.la, sel.lo - 30 / (111320 * Math.cos(sel.la * rad)), 0] : topSpot(sel); } var tp5 = z.tpc; h = gh(tp5[0], tp5[1], e) + (sel.rf ? 5 : z.lo7 ? 7 : 24) + (tp5[2] || 0); /* 山頂の少し上から（2026-12-07。地面・木・建物の寄りを映さない） */ T.cam = h; var ov5 = sel.ov && sel.ov.k === 'part' && sel.ov.a; if (ov5) { if (z.am5 === undefined) { z.am5 = openAz(sel); } hd = z.am5 - 0.4 + s * 0.8 + look.h; } else { hd = T.h0 - 0.35 + s * Math.PI * 2 + look.h; } view(tp5[0], tp5[1], h, hd, sel.rf ? -0.09 : z.lo7 ? -0.05 : -0.02); } // 一部だけ開けた山頂は、開けた方角だけを見る（2026-12-07。高尾山で木の中を一周していた）
+    else if (z.k === 'top') { if (!z.tpc) { z.lo7 = !sel.ov && !sel.rt && !(window.PLC[sel.id] || []).some(function (q) { var t7 = sel.tp || [sel.la, sel.lo]; return /[hcsbtg]/.test(q[0]) && Math.hypot((q[2] - t7[0]) * 111320, (q[3] - t7[1]) * 111320 * Math.cos(sel.la * rad)) < 45; }); /* 開けた山頂は、立った目の高さに近い7mから（45m以内に建物のある山・岩の山頂は前のまま24m。2026-12-09） */ z.tpc = sel.rf ? [sel.la, sel.lo - 30 / (111320 * Math.cos(sel.la * rad)), 0] : topSpot(sel); } var tp5 = z.tpc; h = gh(tp5[0], tp5[1], e) + (sel.rf ? 5 : z.lo7 ? 7 : 24) + (tp5[2] || 0); /* 山頂の少し上から（2026-12-07。地面・木・建物の寄りを映さない） */ T.cam = h; var ov5 = sel.ov && sel.ov.k === 'part' && sel.ov.a; if (ov5) { if (z.am5 === undefined) { z.am5 = openAz(sel); } hd = z.am5 - 0.4 + s * 0.8 + look.h; } else { hd = T.h0 - 0.35 + s * Math.PI * 2 + look.h; } view(tp5[0], tp5[1], h, hd, sel.rf ? -0.09 : z.lo7 ? -0.05 : -0.02); } // 一部だけ開けた山頂は、開けた方角だけを見る（2026-12-07。高尾山で木の中を一周していた）
     // 山頂の少し上から、開けている方角を広角でゆっくり見回す（2026-12-11。運営者の指示「もっと絶景の映像を」）
     else if (z.k === 'pano') {
       var panoTp = sel.tp || [sel.la, sel.lo], part = sel.ov && sel.ov.k === 'part';
