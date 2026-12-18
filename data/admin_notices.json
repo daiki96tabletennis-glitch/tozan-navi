@@ -145,25 +145,25 @@
    "url": "https://github.com/daiki96tabletennis-glitch/tozan-navi/actions/runs/46680057639"
   },
   {
-   "id": "huts-2026-12-16-7afda2262f",
+   "id": "huts-2026-12-18-ccbf92411f",
    "kind": "huts",
    "title": "山小屋の定期更新",
-   "date": "2026-12-16",
+   "date": "2026-12-18",
    "needsAction": true,
-   "digest": "7afda2262f",
+   "digest": "ccbf92411f",
    "sections": [
     {
      "heading": "",
      "lines": [
-      "集中して見に行った小屋：みくりが池温泉、剱澤小屋、徳沢ロッヂ、雷鳥沢ヒュッテ、頂上富士館",
+      "集中して見に行った小屋：剱澤小屋、徳沢ロッヂ、雷鳥沢ヒュッテ、頂上富士館",
       "予約サイトの「予約開始のお知らせ」が 2026 年度のまま。2027 年度のお知らせが出ていたら data/huts_sources.json の yamatanNews.url を差し替える",
       "徳沢ロッヂ：公式ページから「予約の開始」を読み取れませんでした（言い回しが変わった可能性。https://www.m-kamikouchi.jp/tokuzawalodge/）",
-      "みくりが池温泉：2027年の予約開始らしい日付が複数あり、決められませんでした（自動では反映していません） ／ ●2027年1月5日（火）AM10:00～：【公式ホームページからのご予約（個人）】の受付開始 ／ ●2027年1月8日（金）AM10:00～：【楽天・じゃらん・るるぶトラベル】の受付開始 ／ ●2027年1月11日（月）AM9:00～：【電話予約】受付開始"
+      "徳沢ロッヂ：予約の開始らしい記載が見つかりました（未登録の小屋。自動では反映していません。確かめて登録してください） ／ ※要予約。ご予約は、宿泊日の1ヶ月前より承ります。｜http://www.m-kamikouchi.jp/tokuzawalodge/"
      ]
     }
    ],
    "next": "候補や変更のあった小屋を公式サイトで確かめ、Claude のアプリで反映を頼んでください。",
-   "url": "https://github.com/daiki96tabletennis-glitch/tozan-navi/actions/runs/49573987095"
+   "url": "https://github.com/daiki96tabletennis-glitch/tozan-navi/actions/runs/50190690086"
   },
   {
    "id": "insta-2026-12-16-51b69d344f",
@@ -207,5 +207,5 @@
    "url": "https://github.com/daiki96tabletennis-glitch/tozan-navi/actions/runs/39520018231"
   }
  ],
- "updatedAt": "2026-12-17"
+ "updatedAt": "2026-12-18"
 }
