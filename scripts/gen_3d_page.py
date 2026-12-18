@@ -55,19 +55,20 @@ SRC = '''<ul>
 <li>遠くの写真：Images on 世界衛星モザイク画像 obtained from site https://lpdaac.usgs.gov/data_access maintained by the NASA Land Processes Distributed Active Archive Center (LP DAAC), USGS/Earth Resources Observation and Science (EROS) Center, Sioux Falls, South Dakota, (Year). Source of image data product.</li>
 <li>木の種類：環境省「1/25,000 現存植生図（2024年）」を加工（<a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener">CC BY 4.0</a>）</li>
 <li>山小屋・神社などの位置と形、滝の位置：© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>（ODbL）</li>
+<li>噴火警報：<a href="https://www.jma.go.jp/bosai/volcano/" target="_blank" rel="noopener">気象庁</a>（ページを開いたときの発表）</li>
 <li>3Dの表示：<a href="https://cesium.com/platform/cesiumjs/" target="_blank" rel="noopener">CesiumJS</a></li>
 </ul>'''
 
 NOTE = '''<h2>ご利用の前に</h2><ul>
 <li>山の形・写真・山の見える方角は、実際のデータから作っています。木や花、岩、階段、建物の細かい形と、雲・天気はイメージです。</li>
-<li>写真は撮影した日や季節が場所ごとに違い、今の道や雪のようすとは異なります。道をたどる・危険な場所を判断するためには使わないでください。</li>
+<li><b>どの山も夏の姿で表示しています。</b>今の雪や、いま登れるかどうかを示すものではありません。写真は撮影した日や季節が場所ごとに違い、今の道のようすとも異なります。道をたどる・危険な場所を判断するためには使わないでください。</li>
 <li>試験中の機能です。端末によっては重い・表示されないことがあります。</li></ul>'''
 
 INTRO = '''<div id="in"><header><a href="/"><svg width="24" height="24" viewBox="0 0 36 36"><polygon points="18,4 34,30 2,30" fill="#405830"/><polygon points="18,10 30,30 6,30" fill="#789858"/><polygon points="10,30 17,17 24,30" fill="#2c4020"/></svg><span style="font-family:Georgia,serif;font-size:20px;font-weight:700;color:#fff;line-height:1">Yamatch</span></a></header>
 <main><h1>山を3Dで見る<small>β版</small></h1>
 <p>どんな山を登るのか、山頂から何が見えるのか。行く前に、空から、山頂から、のぞいてみてください。</p>
 <label for="insel">山を選ぶ</label><select id="insel"></select>
-<button id="go">3Dで見る</button><button id="go2">いろんな山を次々に見る</button><p class="net">1つの山で15〜20MBほど通信します（Wi-Fi がおすすめ）</p>
+<button id="go">3Dで見る</button><button id="go2">いろんな山を次々に見る</button><p class="net">夏の姿で表示します。今の雪や、登れるかどうかではありません<br>1つの山で15〜20MBほど通信します（Wi-Fi がおすすめ）</p>
 <div class="box">__NOTE__</div><div class="box" style="margin-top:12px"><h2>出典</h2>__SRC__</div></main></div>
 <button id="src" aria-label="出典を見る"><span>出典</span></button><div id="srcp" role="dialog" aria-label="出典"><div><h2>出典</h2>__SRC__<button>閉じる</button></div></div>'''
 
@@ -83,6 +84,7 @@ BOOT = '''<script>
     var t = document.createElement('canvas'); if (!t.getContext('webgl2')) { alert('お使いの端末・ブラウザでは3Dを表示できません。ブラウザを新しくして開き直してください。'); return; }
     b.disabled = true; b.textContent = '準備しています…'; ev(window.M3D_REEL ? 'm3d_start_reel' : 'm3d_start', s.value);
     var u = new URL(location.href); u.searchParams.set('m', s.value); history.replaceState(null, '', u);
+    var v = document.createElement('script'); v.src = '/assets/js/volcano-status.js?v=20261010a'; document.head.appendChild(v); // 噴火警報（気象庁）
     var c = document.createElement('script'); c.src = 'https://cdn.jsdelivr.net/npm/cesium@1.147.0/Build/Cesium/Cesium.js';
     c.onload = function () { $('in').style.display = 'none'; $('src').style.display = 'block'; var a = document.createElement('script'); a.textContent = $('app').textContent; document.body.appendChild(a); };
     c.onerror = function () { b.disabled = false; b2.disabled = false; window.M3D_REEL = 0; b.textContent = '3Dで見る'; alert('3Dの部品を読み込めませんでした。通信を確かめて、もう一度押してください。'); };

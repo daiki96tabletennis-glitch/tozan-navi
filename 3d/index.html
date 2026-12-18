@@ -1594,13 +1594,13 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
   }
   function score(v) { return (v.m.id === 'fuji' ? 100 : 0) + (v.m.c === '百名山' ? 6 : v.m.c === '二百名山' ? 2 : 0) + (Number(v.m.e) || 0) / 600 - v.d / 22; }
   function dir(az) { return ['北', '北東', '東', '南東', '南', '南西', '西', '北西'][Math.round(az / 45) % 8]; }
-  function showLabels(only) { // only＝山頂から見える山。重なる名前は大事な山を優先する
+  function showLabels(only, lmOn) { // lmOn＝街の建物の名前も出す（山頂の眺め・街の場面だけ） // only＝山頂から見える山。重なる名前は大事な山を優先する
     var ok = {}, used = [];
     if (only) { only.forEach(function (v) { if (used.length < 46 && used.every(function (a) { return Math.abs(((v.az - a[0] + 540) % 360) - 180) > 3.2; })) { used.push([v.az]); ok[v.m.id] = 1; } else { ok[v.m.id] = ok[v.m.id] || 0; } }); }
     if (only && !only.length) { ok[sel.id] = 1; }
     var tp9 = sel && (sel.tp || [sel.la, sel.lo]); townLab.forEach(function (e) { e.show = $('b-name').getAttribute('aria-pressed') === 'true' && !(only && tp9 && e.ll && e.k9 !== 'h' && Math.hypot((e.ll[0] - tp9[0]) * 111320, (e.ll[1] - tp9[1]) * 111320 * Math.cos(tp9[0] * rad)) > 350); }); // 山頂の眺めでは、ふもとの店・神社などの名前を出さない（日和田山でコンビニの名前が並んだ。2026-12-09）
     tagLab.forEach(function (e) { e.show = !only && $('b-name').getAttribute('aria-pressed') === 'true'; });
-    lmLab.forEach(function (e) { e.show = !!only && $('b-name').getAttribute('aria-pressed') === 'true'; }); // 街の建物の名前は山頂の眺めのときだけ
+    lmLab.forEach(function (e) { e.show = !!lmOn && $('b-name').getAttribute('aria-pressed') === 'true'; }); // 街の建物の名前は山頂の眺めのときだけ
     labels.forEach(function (e) {
       var on = $('b-name').getAttribute('aria-pressed') === 'true';
       e.show = on && (!only || ok[e.mt.id] === 1);
@@ -1661,7 +1661,7 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
   function go(m) { if (TLH[sel.id] && m !== 'tour') { setBare(sel, null); } marks(sel, $('mk')); ownUi(sel); ready(sel, function () { tags(sel); go2(m); }); }
   function go2(m) {
     buildTown(sel); buildSummitMark(sel); buildWater(sel); buildSteps(sel); buildChains(sel); buildBoard(sel); buildCable(sel); buildClouds(sel); buildLand(sel);
-    showLabels(m === 'top' ? seenFrom(sel) : null); chips(m === 'top' ? seenFrom(sel) : null); turn = null;
+    showLabels(m === 'top' ? seenFrom(sel) : null, m === 'top'); chips(m === 'top' ? seenFrom(sel) : null); turn = null;
     viewer.camera.cancelFlight(); landing = false; zoomReset();
     if (m === 'land') { mode = 'free'; landing = true; press(); hud('立ちたい場所を押してください'); return; }
     mode = m; look = { h: m === 'orbit' ? 4.2 : 0.6, p: 0 };
@@ -1681,7 +1681,7 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
   gl.tileLoadProgressEvent.addEventListener(function (n) { if (!LD.m) { return; } LD.mq = Math.max(LD.mq, n); if (n > 5) { LD.seen = 1; } var el = $('ld').querySelector('.pb b'); el.style.width = (LD.seen ? Math.max(6, Math.round((1 - n / LD.mq) * 100)) : 6) + '%'; var t = performance.now() - LD.t0; if ((LD.seen && n < 3 && t > 900) || (!LD.seen && n < 3 && t > 2500)) { ldHide(); } });
   $('sel').onchange = function () { ldShow(find(this.value)); setBare(sel, null); sel = find(this.value); urlSel(); mode = 'free'; go('free'); };
   $('b-tree').onclick = function () { treeOn = !treeOn; this.setAttribute('aria-pressed', String(treeOn)); treeUpdate(); };
-  $('b-name').onclick = function () { var on = this.getAttribute('aria-pressed') !== 'true'; this.setAttribute('aria-pressed', String(on)); showLabels(mode === 'top' ? seenFrom(sel) : null); };
+  $('b-name').onclick = function () { var on = this.getAttribute('aria-pressed') !== 'true'; this.setAttribute('aria-pressed', String(on)); showLabels(mode === 'top' ? seenFrom(sel) : null, mode === 'top'); };
   function time(t) { litDay = t >= '08:00' && t <= '15:30'; litH = null; viewer.clock.currentTime = C.JulianDate.fromIso8601('2026-08-20T' + t + ':00+09:00'); Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-t') === t)); }); }
   Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (b) { b.onclick = function () { time(b.getAttribute('data-t')); }; });
   var TEN = '10:00'; // 予告編・鑑賞モードは、どの場面も午前10時の光と空にする（運営者の指示・2026-12-14）。自由に見るときのはじめも同じ（朝の低い光では山が暗い塊に見えた）
@@ -1823,7 +1823,7 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
     var hs = null, pl = null; feat(m, ['historic']).some(function (x) { if (used[x[1]] || !/神社|宮|祠|社|寺|院|堂|権現|不動|鳥居/.test(x[1] + x[2])) { return false; } pl = placeFor(m, 's', x[1] + x[2]); if (pl) { hs = x; used[x[1]] = 1; } return !!pl; });
     var famN = 0; (window.FAM[m.id] || []).forEach(function (q) { // 名所の地形（場所と見る向きを確かめたもの）
       var ft = (m.f || []).filter(function (x) { return x[1] === q[0]; })[0]; if (!ft || famN >= 2 || used[ft[1]]) { return; } used[ft[1]] = 1; famN++;
-      out.push({ k: 'spot', s: 11, t: ft[1], x: ft[2], tm: q[8] || '10:00', place: [q[1], q[2], q[3], 331], R: q[4], hd: q[5] * rad, el: q[6] });
+      out.push({ k: 'spot', s: 11, t: ft[1], x: ft[2], tm: q[8] || '10:00', place: [q[1], q[2], q[3], 331], R: q[4], hd: q[5] * rad, el: q[6], fam: 1 });
     });
     var cb9 = (window.CBL || {})[m.id], cf9 = cb9 && (m.f || []).filter(function (x) { return !used[x[1]] && /ケーブルカー|ロープウェイ|ゴンドラ/.test(x[1] + x[2]) && !(BEST[m.id] || []).some(function (l) { return l === x[1]; }) && !(/茶屋|食堂|売店/.test(x[2]) && !/ケーブル|ロープ|ゴンドラ/.test(x[1])); })[0]; if (cf9) { var ln9 = cb9.filter(function (l) { return /ケーブル/.test(cf9[1] + cf9[2]) ? l[0] === 'f' : l[0] === 'r'; })[0] || cb9[0], mp9 = ln9[2][Math.floor((ln9[2].length - 1) * 0.58)]; used[cf9[1]] = 1; if (ln9[0] === 'f') { var tl9c = lineLen(ln9[2]); out.push({ k: 'line', s: 10, t: cf9[1], x: cf9[2] + '（車両の形はイメージ）', tm: '10:00', lq: { p: ln9[2], car: [tl9c * 0.42, tl9c * 0.58], ht: 6, tz: 1.6 } }); } else { out.push({ k: 'spot', s: 10, t: cf9[1], x: cf9[2] + '（車両・鉄塔の形はイメージ）', tm: '10:00', place: [cf9[1], mp9[0], mp9[1], 312], R: 42, el: 0.16 }); } } // ケーブルカー・ロープウェイ（2026-12-07）
     var ch9 = (window.CHN || {})[m.id]; if (ch9 && ch9.r.length) { var lr9 = ch9.r.slice().sort(function (a, b) { return b.length - a.length; })[0], mq9 = lr9[Math.floor(lr9.length / 2)], a9c = lr9[0], b9c = lr9[lr9.length - 1]; out.push({ k: 'chain', s: 9, t: '鎖場', x: ch9.t + '。鎖を頼りに岩を登る区間です（鎖の位置と形は目安）。', tm: '10:00', cq: { la: mq9[0], lo: mq9[1], az: Math.atan2((b9c[1] - a9c[1]) * Math.cos(m.la * rad), b9c[0] - a9c[0]), a: a9c, b: b9c } }); } // 鎖場（2026-12-07）
@@ -1931,19 +1931,22 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
   var CUT9 = { // 山ごとの予告編の場面と並び（2026-12-17。運営者の指示「山の特徴が予告編の映像で見られるように。登山道→山頂付近→山頂からの景色の定型パターンでなく。山頂が木に囲まれた山は見せなくてよい」）。「種類」か「種類:見出し」。ここに無い山は今までどおり
     oyama: ['far', 'line', 'spot:下社からの眺め', 'steps', 'top', 'city'], // 山頂の眺めに富士山も入る
     takao: ['far', 'steps', 'top', 'city', 'pair'],
+    tsukuba: ['far', 'close=2つの頂', 'top', 'city', 'pano'], // 登るは森の上を飛ぶだけで、説明の巨岩が映らない。男体山（81km）は遠すぎる
+    nokogiriyama_chiba: ['far', 'spot:地獄のぞき', 'climb=石切場の跡', 'ridge=のこぎりの歯の稜線'], // 山頂は木に囲まれているので入れない
+    jinba: ['far', 'spot:白馬の像と茶屋', 'spot:広い草原の山頂', 'city', 'pair'], // 登る・山頂のまわりは森と山頂を上から見るだけなので外す
     mitakesan: ['far', 'line', 'steps', 'build', 'city'] // 山頂は武蔵御嶽神社の境内で、眺めは東だけなので山頂の眺めは入れない
   };
   var KEEP9 = { oyama: 1, mitakesan: 1, takao: 1 }; // 石段・参道・社寺そのものが名物の低い山は、社寺・石段・ケーブルカーの場面を残す（2026-12-17。運営者から「大山の石段や阿夫利神社も特徴」）
   function strong9(out, m) { // 実データで本物らしく見える場面に絞る（2026-12-07。運営者の指示「強い場面に絞る」）：森・花・階段の寄りはやめ、建物・滝・鎖場・ケーブルカー・木道・岩は上空から地形ごと見せる
     var r = [], low = Number(m.e) < 2000; out.forEach(function (z) {
       if (z.k === 'wood' || z.k === 'flower' || (z.k === 'steps' && !KEEP9[m.id])) { return; }
-      if (low && !(KEEP9[m.id] && (z.k === 'steps' || /神社|寺|院|ケーブル/.test(String(z.t)))) && (z.k === 'build' || (z.k === 'line' && z.lq.car) || (z.k === 'spot' && /神社|寺|院|大仏|茶屋|ケーブル|ロープウェ|ゴンドラ/.test(String(z.t))))) { return; } // 森の中の建物・乗り物は、上空からだと小さな屋根にしか見えず、その山だと分からない（YAMAP の記録の写真と見比べて。2026-12-07）
+      if (low && !z.fam && !(KEEP9[m.id] && (z.k === 'steps' || /神社|寺|院|ケーブル/.test(String(z.t)))) && (z.k === 'build' || (z.k === 'line' && z.lq.car) || (z.k === 'spot' && /神社|寺|院|大仏|茶屋|ケーブル|ロープウェ|ゴンドラ/.test(String(z.t))))) { return; } // 森の中の建物・乗り物は、上空からだと小さな屋根にしか見えず、その山だと分からない（YAMAP の記録の写真と見比べて。2026-12-07）
       if (z.k === 'water') { if (z.at.fall) { return; } r.push(Object.assign({}, z, { k: 'spot', place: [z.t, z.at.la, z.at.lo, 312], R: Math.max(260, (z.at.w || 0) * 2.2), el: 0.45, at: null })); return; }
       if (z.k === 'chain') { r.push(Object.assign({}, z, { k: 'spot', place: [z.t, z.cq.la, z.cq.lo, 312], R: 230, el: 0.42, x: String(z.x).replace('（鎖の位置と形は目安）', '') })); return; }
       if (z.k === 'line' && z.lq.car && KEEP9[m.id]) { r.push(z); return; } // 社寺が名物の山のケーブルカーは、線路の上から車両を見る（上空からでは森の中で見えなかった。大山）
       if (z.k === 'line') { var p9 = z.lq.p, mq = p9[Math.floor((p9.length - 1) / 2)]; r.push(Object.assign({}, z, { k: 'spot', place: [z.t, mq[0], mq[1], 312], R: z.lq.car ? 320 : 260, el: 0.45 })); return; }
       if (z.k === 'build') { r.push(Object.assign({}, z, { far: 1 })); return; }
-      if (z.k === 'spot' && z.R !== undefined && z.R < 160) { r.push(Object.assign({}, z, { R: 160, el: Math.max(z.el || 0, 0.32) })); return; }
+      if (z.k === 'spot' && !z.fam && z.R !== undefined && z.R < 160) { r.push(Object.assign({}, z, { R: 160, el: Math.max(z.el || 0, 0.32) })); return; }
       r.push(z);
     });
     return r;
@@ -1958,7 +1961,7 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
     out = strong9(out, m);
     var cl9 = out.filter(function (z) { return z.k === 'climb'; })[0]; if (cl9) { var tx9 = out.map(function (z) { return String(z.t) + String(z.x); }).join('|'), ff9 = (m.f || []).filter(function (x) { return cap9(x) && tx9.indexOf(cap9(x).slice(0, 12)) < 0 && tx9.indexOf(x[1]) < 0 && !/円|時間|分|km|料金|駐車|バス|電車|アクセス/.test(x[2]) && !/^(river|historic|casual)$/.test(x[0]) && !/号路|コース|ルート|橋|茶屋|小屋|山荘|神社|寺|院|滝|沢|池|湖/.test(x[1]); }); /* 特定の道・場所の文（高尾山の6号路など）は、映っている道と違うので使わない（2026-12-11） */ cl9.x = ff9.length ? cap9(ff9[0]) : (m.d2 || ''); } // 運営者の指示・2026-12-10「コースの形式的な数値はいらない。その山の魅力が伝わる説明のみ」
     var hd9 = out.filter(function (z) { return z.k === 'hero' || z.k === 'far' || z.k === 'climb'; }), tl9 = out.filter(function (z) { return /^(pair|city|top|pano|dawn)$/.test(z.k); }).sort(function (a, b) { return ['pair', 'top', 'pano', 'dawn'].indexOf(a.k) - ['pair', 'top', 'pano', 'dawn'].indexOf(b.k); }), md9 = out.filter(function (z) { return hd9.indexOf(z) < 0 && tl9.indexOf(z) < 0; }).map(function (z, i) { return [z, i]; }).sort(function (a, b) { return a[0].tm < b[0].tm ? -1 : a[0].tm > b[0].tm ? 1 : a[1] - b[1]; }).map(function (x) { return x[0]; }); out = hd9.concat(md9, tl9); // 途中の場面は、登る人が出会う時刻の順に（2026-12-07）
-    var cu9 = CUT9[m.id]; if (cu9) { var pk9 = []; cu9.forEach(function (key) { var z = out.filter(function (q) { return pk9.indexOf(q) < 0 && (q.k === key || q.k + ':' + q.t === key); })[0]; if (z) { pk9.push(z); } }); if (pk9.length >= 3) { out = pk9; } } // 山ごとの場面の並び（その山の特徴を映す。決まった流れにしない）
+    var cu9 = CUT9[m.id]; if (cu9) { var pk9 = []; cu9.forEach(function (key) { var kl = key.split('='), z = out.filter(function (q) { return pk9.indexOf(q) < 0 && (q.k === kl[0] || q.k + ':' + q.t === kl[0]); })[0], f9 = kl[1] && (m.f || []).filter(function (x) { return x[1] === kl[1]; })[0]; if (z) { if (f9) { z = Object.assign({}, z, { t: f9[1], x: cap9(f9) }); } pk9.push(z); } }); /* 「種類=特徴の見出し」なら、その特徴の見出しと説明にする */ if (pk9.length >= 3) { out = pk9; } } // 山ごとの場面の並び（その山の特徴を映す。決まった流れにしない）
     if (m.st === 'restricted' || (m.st && m.vo)) { out.forEach(function (z) { if (/^(pair|top|pano|dawn|crater)$/.test(z.k)) { z.x = String(z.x || '') + ' 立入規制などで、実際には近づけない場所を含むことがあります。'; } }); }
     return out;
   }
@@ -2063,7 +2066,7 @@ function rocky(u, v) { var b = 0; window.MTS.forEach(function (m) { if (m.rk && 
   }
   function next() {
     if (xfHold) { xfHold = 0; } else { xfade(T.i < 0); } T.i++; litH = null; T.t = 0; T.tw = 0; T.hw = 0; T.lit = 0; T.lv = null; look = { h: 0, p: 0 }; zoomReset(); if (T.i >= T.l.length) { if (reel) { reelGo(1); } else { finish(); } return; }
-    var z = T.l[T.i]; time(TEN); T.base = viewer.clock.currentTime.clone(); card(z, T.i, T.l.length); showLabels(z.k === 'city' ? [] : z.k === 'pair' ? [z.pv] : /^(top|pano|dawn)$/.test(z.k) ? seenFrom(sel) : []);
+    var z = T.l[T.i]; time(TEN); T.base = viewer.clock.currentTime.clone(); card(z, T.i, T.l.length); showLabels(z.k === 'city' ? [] : z.k === 'pair' ? [z.pv] : /^(top|pano|dawn)$/.test(z.k) ? seenFrom(sel) : [], /^(city|top|pano)$/.test(z.k)); // 遠景などで街の建物の名前が山に重なっていた（2026-12-18）
     var sf = seenFrom(sel), p = sel.p || [sel.la - 0.03, sel.lo];
     T.back = Math.atan2((sel.lo - p[1]) * Math.cos(sel.la * rad), sel.la - p[0]); T.h0 = sf.length ? sf[0].az * rad : 0; if (z.k === 'top') { var hit8 = sf.filter(function (v) { return String(z.x + z.t).indexOf(v.m.n.replace(/（.*/, '')) >= 0; })[0]; if (hit8) { T.h0 = hit8.az * rad; } } T.cam = null; here = { h: null }; clearBed(); showSea(sel, z.k === 'dawn' && (Number(sel.e) || 0) > 1500); plant.tok = null; if (spotLab) { viewer.entities.remove(spotLab); spotLab = null; }
     if (z.place) { spotLab = viewer.entities.add({ position: C.Cartesian3.fromDegrees(z.place[2], z.place[1], gh(z.place[1], z.place[2], Number(sel.e) || 0) + 14), label: { text: z.place[0], font: '700 14px ' + LFN, fillColor: C.Color.WHITE, outlineColor: C.Color.fromCssColorString('#27401f'), outlineWidth: 4, style: C.LabelStyle.FILL_AND_OUTLINE, disableDepthTestDistance: 5000 } }); }
