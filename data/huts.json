@@ -5772,6 +5772,10 @@
       "capacityRef": 150,
       "capacityRefUrl": "https://www.yamakei-online.com/lodge/detail.php?id=625",
       "auto": {
+        "capacity": {
+          "value": 150,
+          "source": "https://www.yamatan.net/hut/chojofujikan"
+        },
         "season": {
           "value": "2027年7月10日～9月9日",
           "source": "https://www.yamatan.net/hut/chojofujikan"
@@ -5786,6 +5790,16 @@
           "year": 2026,
           "month": 1,
           "day": 14,
+          "time": "12:00"
+        },
+        "bookingStartDate": {
+          "value": "1月13日 12:00から（2027年）",
+          "source": "http://www.fujisanchou.com/",
+          "year": 2027,
+          "month": 1,
+          "day": 13,
+          "by": "pattern",
+          "line": "1月13日（水）正午12:00［日本時間］受付開始",
           "time": "12:00"
         }
       }
