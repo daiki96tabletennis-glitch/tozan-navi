@@ -44,7 +44,7 @@ CSS = '''
 #in main{max-width:560px;margin:0 auto;padding:22px 18px 40px}
 #in h1{font-size:24px;line-height:1.4;margin:0 0 8px}#in h1 small{font-size:12px;font-weight:700;color:#fff;background:#4e6535;border-radius:10px;padding:2px 10px;margin-left:8px;vertical-align:middle}
 #in p{margin:0 0 14px;font-size:14px;line-height:1.85}
-#in label{display:block;font-size:13px;font-weight:700;margin:0 0 4px}#in select{width:100%;font:inherit;font-size:16px;font-weight:700;min-height:50px;padding:6px 12px;border:1px solid #b9c2a8;border-radius:12px;background:#fff;color:#2c331f}
+#in label{display:block;font-size:13px;font-weight:700;margin:0 0 4px}#in .pkb{width:100%;font-size:16px;min-height:54px;padding:6px 14px;border:2px solid #4e6535;background:#fff}#in .pkn{flex:1}
 #go{display:block;width:100%;margin:14px 0 8px;min-height:54px;border:0;border-radius:27px;background:#4e6535;color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
 #go2{display:block;width:100%;margin:0 0 8px;min-height:50px;border:2px solid #4e6535;border-radius:25px;background:#fff;color:#4e6535;font:inherit;font-size:16px;font-weight:700;cursor:pointer}#go:disabled,#go2:disabled{opacity:.6}#in .net{font-size:12.5px;color:#5a6148;text-align:center;margin:0 0 20px}
 #in .box{background:#fff;border:1px solid #e0dbd4;border-radius:14px;padding:14px 16px;font-size:13px;line-height:1.8}#in .box ul{margin:0;padding-left:1.2em}#in .box a{color:#4e6535}
@@ -67,7 +67,7 @@ NOTE = '''<h2>ご利用の前に</h2><ul>
 INTRO = '''<div id="in"><header><a href="/"><svg width="24" height="24" viewBox="0 0 36 36"><polygon points="18,4 34,30 2,30" fill="#405830"/><polygon points="18,10 30,30 6,30" fill="#789858"/><polygon points="10,30 17,17 24,30" fill="#2c4020"/></svg><span style="font-family:Georgia,serif;font-size:20px;font-weight:700;color:#fff;line-height:1">Yamatch</span></a></header>
 <main><h1>山を3Dで見る<small>β版</small></h1>
 <p>どんな山を登るのか、山頂から何が見えるのか。行く前に、空から、山頂から、のぞいてみてください。</p>
-<label for="insel">山を選ぶ</label><select id="insel"></select>
+<label id="inlb">山を選ぶ</label><select id="insel"></select>
 <button id="go">3Dで見る</button><button id="go2">いろんな山を次々に見る</button><p class="net">夏の姿で表示します。今の雪や、登れるかどうかではありません<br>1つの山で15〜20MBほど通信します（Wi-Fi がおすすめ）</p>
 <div class="box">__NOTE__</div><div class="box" style="margin-top:12px"><h2>出典</h2>__SRC__</div></main></div>
 <button id="src" aria-label="出典を見る"><span>出典</span></button><div id="srcp" role="dialog" aria-label="出典"><div><h2>出典</h2>__SRC__<button>閉じる</button></div></div>'''
@@ -76,6 +76,7 @@ BOOT = '''<script>
 (function () {
   var $ = function (i) { return document.getElementById(i); }, q = new URLSearchParams(location.search), s = $('insel');
   window.MTS.forEach(function (m) { var o = document.createElement('option'); o.value = m.id; o.textContent = m.n + (m.e ? '　' + m.e + 'm' : ''); s.appendChild(o); });
+  window.YMPick.attach(s);
   s.value = q.get('m') && window.MTS.some(function (m) { return m.id === q.get('m'); }) ? q.get('m') : 'tsubakurodake';
   function ev(n, id) { if (window.gtag) { gtag('event', n, { mountain_id: id }); } }
   var b = $('go'), b2 = $('go2');
@@ -120,7 +121,7 @@ def main():
     open(os.path.join(O, 'index.html'), 'w', encoding='utf-8').write(s)
     ids = set(m['id'] for m in json.loads(re.search(r'window\.MTS=(\[.*?\]);window\.', s, re.S).group(1)))
     have = set(os.path.basename(f)[:-5] for f in glob.glob(os.path.join(O, 'data', '*.json')))
-    print('3d/index.html', len(s), '山', len(ids), 'データなし', sorted(ids - have), '余分', sorted(have - ids))
+    print('3d/index.html', len(s), '山', len(ids), 'データなし', sorted(ids - have), '余分', sorted(x for x in have - ids if x != 'skyline-city'))
 
 
 main()
