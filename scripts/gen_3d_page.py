@@ -32,7 +32,7 @@ HEAD = '''<meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.ico">'''
 
 CSS = '''
-.cesium-widget,.cesium-widget canvas{width:100%;height:100%;touch-action:none}.cesium-widget{display:block;position:relative;overflow:hidden}
+.cesium-viewer,.cesium-viewer-cesiumWidgetContainer{width:100%;height:100%;position:relative;overflow:hidden}.cesium-widget,.cesium-widget canvas{width:100%;height:100%;touch-action:none}.cesium-widget{display:block;position:relative;overflow:hidden}
 .cesium-widget-errorPanel{position:absolute;inset:0;background:rgba(0,0,0,.7);color:#fff;z-index:99;padding:20vh 24px;overflow:auto}
 .cesium-widget-credits,.cesium-viewer-bottom{display:none!important}
 #src{position:fixed;right:max(8px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));z-index:8;min-width:44px;min-height:44px;border:0;background:none;padding:0;font:inherit;cursor:pointer;display:none}
