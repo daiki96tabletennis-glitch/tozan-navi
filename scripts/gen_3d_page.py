@@ -32,6 +32,8 @@ HEAD = '''<meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.ico">'''
 
 CSS = '''
+.cesium-widget,.cesium-widget canvas{width:100%;height:100%;touch-action:none}.cesium-widget{display:block;position:relative;overflow:hidden}
+.cesium-widget-errorPanel{position:absolute;inset:0;background:rgba(0,0,0,.7);color:#fff;z-index:99;padding:20vh 24px;overflow:auto}
 .cesium-widget-credits,.cesium-viewer-bottom{display:none!important}
 #src{position:fixed;right:max(8px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));z-index:8;min-width:44px;min-height:44px;border:0;background:none;padding:0;font:inherit;cursor:pointer;display:none}
 #src span{display:inline-block;font-size:11px;color:#fff;opacity:.72;text-shadow:0 1px 3px rgba(0,0,0,.8);border-bottom:1px solid rgba(255,255,255,.5)}
@@ -68,7 +70,7 @@ INTRO = '''<div id="in"><header><a href="/"><svg width="24" height="24" viewBox=
 <main><h1>山を3Dで見る<small>β版</small></h1>
 <p>どんな山を登るのか、山頂から何が見えるのか。行く前に、空から、山頂から、のぞいてみてください。</p>
 <label id="inlb">山を選ぶ</label><select id="insel"></select>
-<button id="go">3Dで見る</button><button id="go2">いろんな山を次々に見る</button><p class="net">夏の姿で表示します。今の雪や、登れるかどうかではありません<br>1つの山で15〜20MBほど通信します（Wi-Fi がおすすめ）</p>
+<button id="go">3Dで見る</button><button id="go2">いろんな山を次々に見る</button><p class="net">夏の姿で表示します。今の雪や、登れるかどうかではありません<br>1つの山で6〜8MBほど通信します（Wi-Fi がおすすめ）</p>
 <div class="box">__NOTE__</div><div class="box" style="margin-top:12px"><h2>出典</h2>__SRC__</div></main></div>
 <button id="src" aria-label="出典を見る"><span>出典</span></button><div id="srcp" role="dialog" aria-label="出典"><div><h2>出典</h2>__SRC__<button>閉じる</button></div></div>'''
 
@@ -86,9 +88,11 @@ BOOT = '''<script>
     b.disabled = true; b.textContent = '準備しています…'; ev(window.M3D_REEL ? 'm3d_start_reel' : 'm3d_start', s.value);
     var u = new URL(location.href); u.searchParams.set('m', s.value); history.replaceState(null, '', u);
     var v = document.createElement('script'); v.src = '/assets/js/volcano-status.js?v=20261010a'; document.head.appendChild(v); // 噴火警報（気象庁）
-    var c = document.createElement('script'); c.src = 'https://cdn.jsdelivr.net/npm/cesium@1.147.0/Build/Cesium/Cesium.js';
-    c.onload = function () { $('in').style.display = 'none'; $('src').style.display = 'block'; var a = document.createElement('script'); a.textContent = $('app').textContent; document.body.appendChild(a); };
-    c.onerror = function () { b.disabled = false; b2.disabled = false; window.M3D_REEL = 0; b.textContent = '3Dで見る'; alert('3Dの部品を読み込めませんでした。通信を確かめて、もう一度押してください。'); };
+    window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.147.0/Build/Cesium/'; // 裏側のスレッドの部品の置き場所
+    var c = document.createElement('script'), full = 0; c.src = '__CZ__'; // 使う部品だけにまとめた版（圧縮後 約0.5MB。元は約1.7MB。.claude/prototypes/mountain3d/cesium_slim）
+    var up = function () { if (!window.Cesium || !window.Cesium.Viewer) { c.onerror(); return; } $('in').style.display = 'none'; $('src').style.display = 'block'; var a = document.createElement('script'); a.textContent = $('app').textContent; document.body.appendChild(a); };
+    c.onload = up;
+    c.onerror = function () { if (!full) { full = 1; var c2 = document.createElement('script'); c2.src = window.CESIUM_BASE_URL + 'Cesium.js'; c2.onload = up; c2.onerror = c.onerror; document.head.appendChild(c2); return; } /* まとめた版が読めないときは元の版 */ b.disabled = false; b2.disabled = false; window.M3D_REEL = 0; b.textContent = '3Dで見る'; alert('3Dの部品を読み込めませんでした。通信を確かめて、もう一度押してください。'); };
     document.head.appendChild(c);
   };
   $('b-tour').addEventListener('click', function () { ev('m3d_tour', $('sel').value); });
@@ -127,13 +131,17 @@ def main():
     rep(r'<div class="top"><select', '<div class="top"><a class="back" href="/">‹ 戻る</a><select')
     rep(r'<div id="msg">', INTRO.replace('__NOTE__', NOTE).replace('__SRC__', SRC) + '<div id="msg">')
     rep(r'<script src="https://cdn\.jsdelivr\.net/npm/cesium@[\d.]+/Build/Cesium/Cesium\.js"></script>\n', '')
+    rep(r'<link href="https://cdn\.jsdelivr\.net/npm/cesium@[\d.]+/Build/Cesium/Widgets/widgets\.css" rel="stylesheet">', '')
     rep(r'<script>\n\(function \(\) \{\n  \'use strict\';', '<script type="text/plain" id="app">\n(function () {\n  \'use strict\';')
-    rep(r'</script></body></html>', '</script>\n' + BOOT + '</body></html>')
+    rep(r'</script></body></html>', '</script>\n' + BOOT.replace('__CZ__', '/3d/lib/' + open(os.path.join(P, 'cesium_slim', 'file.txt')).read().strip()) + '</body></html>')
     assert s.count('"app"') == 1
     s = slim(s)
     os.makedirs(os.path.join(O, 'data'), exist_ok=True)
     for f in glob.glob(os.path.join(P, 'm3d', 'data', '*.json')):
         shutil.copyfile(f, os.path.join(O, 'data', os.path.basename(f)))
+    os.makedirs(os.path.join(O, 'data', 'near'), exist_ok=True)
+    for f in glob.glob(os.path.join(P, 'near', '*.bin')):  # 山の近くの街（near_town.py）
+        shutil.copyfile(f, os.path.join(O, 'data', 'near', os.path.basename(f)))
     shutil.copyfile(os.path.join(P, 'm3d', 'data', 'veg-far.png'), os.path.join(O, 'data', 'veg-far.png'))  # ほかの山から見たときの岩肌と森の色
     open(os.path.join(O, 'index.html'), 'w', encoding='utf-8').write(s)
     ids = set(m['id'] for m in json.loads(re.search(r'window\.MTS=(\[.*?\]);window\.', s, re.S).group(1)))
