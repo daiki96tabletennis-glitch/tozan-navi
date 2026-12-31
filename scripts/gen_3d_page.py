@@ -97,6 +97,21 @@ BOOT = '''<script>
 </script>'''
 
 
+def slim(s):
+    """プログラム本体から余白と注釈だけを外す（転送量を約25%減らす。2026-12-31）。
+    名前は変えない：裏側のスレッドに関数の文字列を渡していて、名前が変わると動かなくなるため。
+    esbuild は npx の置き場にあるものを使う。無ければそのまま出す"""
+    es = sorted(glob.glob(os.path.expanduser('~/.npm/_npx/*/node_modules/esbuild/bin/esbuild')))
+    if not es:
+        print('注意：esbuild が無いので、プログラムを縮めずに出しました')
+        return s
+    m = re.search(r'(<script type="text/plain" id="app">)(.*?)(</script>)', s, re.S)
+    p = subprocess.run([es[0], '--loader=js', '--charset=utf8', '--minify-whitespace'], input=m.group(2).encode(), stdout=subprocess.PIPE, check=True)
+    js = p.stdout.decode()
+    assert '</script' not in js and len(js) > len(m.group(2)) * 0.5
+    return s[:m.start(2)] + js + s[m.end(2):]
+
+
 def main():
     if '--no-build' not in sys.argv:
         subprocess.check_call([sys.executable, os.path.join(P, 'build_real.py')])
@@ -115,9 +130,11 @@ def main():
     rep(r'<script>\n\(function \(\) \{\n  \'use strict\';', '<script type="text/plain" id="app">\n(function () {\n  \'use strict\';')
     rep(r'</script></body></html>', '</script>\n' + BOOT + '</body></html>')
     assert s.count('"app"') == 1
+    s = slim(s)
     os.makedirs(os.path.join(O, 'data'), exist_ok=True)
     for f in glob.glob(os.path.join(P, 'm3d', 'data', '*.json')):
         shutil.copyfile(f, os.path.join(O, 'data', os.path.basename(f)))
+    shutil.copyfile(os.path.join(P, 'm3d', 'data', 'veg-far.png'), os.path.join(O, 'data', 'veg-far.png'))  # ほかの山から見たときの岩肌と森の色
     open(os.path.join(O, 'index.html'), 'w', encoding='utf-8').write(s)
     ids = set(m['id'] for m in json.loads(re.search(r'window\.MTS=(\[.*?\]);window\.', s, re.S).group(1)))
     have = set(os.path.basename(f)[:-5] for f in glob.glob(os.path.join(O, 'data', '*.json')))
