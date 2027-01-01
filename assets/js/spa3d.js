@@ -63,11 +63,31 @@
       gl.uniform4f(uc, yaw, pit, t[0], t[1]);
       gl.uniform1f(uk, fade);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      // 印：位置は小さな丸。文字は画面の端で切れないように寄せ、ほかの印・下のボタンと重なるときはたたむ
+      var W = cv.clientWidth, H = cv.clientHeight, used = [], list = [];
       marks.forEach(function (m) {
         var a = m.az - yaw, x = Math.cos(m.al) * Math.sin(a), y = Math.cos(m.al) * Math.cos(a), z = Math.sin(m.al), s = Math.sin(pit), c = Math.cos(pit);
-        var f = y * c + z * s, u = z * c - y * s, px = x / f / t[0], py = u / f / t[1], on = f > 0.05 && Math.abs(px) < 1.1 && Math.abs(py) < 0.97;
+        var f = y * c + z * s, u = z * c - y * s, px = x / f / t[0], py = u / f / t[1], on = f > 0.05 && Math.abs(px) < 0.97 && Math.abs(py) < 0.96;
         m.e.style.display = on ? '' : 'none';
-        if (on) m.e.style.transform = 'translate(' + ((px + 1) / 2 * cv.clientWidth).toFixed(1) + 'px,' + ((1 - py) / 2 * cv.clientHeight).toFixed(1) + 'px) translate(-50%,-50%)';
+        if (!on) return;
+        m.x = (px + 1) / 2 * W; m.y = (1 - py) / 2 * H;
+        m.e.style.transform = 'translate(' + m.x.toFixed(1) + 'px,' + m.y.toFixed(1) + 'px)';
+        used.push([m.x - m.r, m.y - m.r, m.x + m.r, m.y + m.r, m]);
+        list.push(m);
+      });
+      [big, hint].forEach(function (b) { if (b.offsetWidth) used.push([b.offsetLeft, b.offsetTop, b.offsetLeft + b.offsetWidth, b.offsetTop + b.offsetHeight, null]); });
+      list.forEach(function (m) {
+        if (!m.w) { m.w = m.l.offsetWidth; m.h = m.l.offsetHeight; }
+        var lx = Math.max(6, Math.min(W - 6 - m.w, m.x - m.w / 2)), tops = [m.y - m.r - 3 - m.h, m.y + m.r + 3], k, ly, hit;
+        for (k = 0; k < 2; k++) {
+          ly = tops[k];
+          hit = ly < 2 || ly + m.h > H - 2 || used.some(function (q) { return q[4] !== m && lx < q[2] + 3 && lx + m.w > q[0] - 3 && ly < q[3] + 2 && ly + m.h > q[1] - 2; });
+          if (!hit) break;
+        }
+        m.l.style.visibility = hit ? 'hidden' : 'visible';
+        if (hit) return;
+        m.l.style.transform = 'translate(' + (lx - m.x).toFixed(1) + 'px,' + (ly - m.y).toFixed(1) + 'px)';
+        used.push([lx, ly, lx + m.w, ly + m.h, m]);
       });
     }
     function ask() { if (!req) req = requestAnimationFrame(draw); }
@@ -94,11 +114,14 @@
         cur = s; fade = 0; born = Date.now(); yaw = (s.view - s.yaw) * RAD; pit = (s.pitch || 0) * RAD; fov = s.fov || 75;
         gl.bindTexture(gl.TEXTURE_2D, tex[s.key]);
         (s.spots || []).forEach(function (p) {
-          var d = [p.at[0] - s.cam[0], p.at[1] - s.cam[1], p.at[2] - s.cam[2]], e = el(p.to ? 'button' : 'span', p.to ? 's3-go' : 's3-tag', p.text);
-          if (p.to) { e.type = 'button'; e.addEventListener('click', function () { pick(p.to); }); }
+          var d = [p.at[0] - s.cam[0], p.at[1] - s.cam[1], p.at[2] - s.cam[2]], e = el(p.to ? 'button' : 'span', p.to ? 's3-go' : 's3-tag'), l = el('span', 's3-lb', p.text);
+          e.appendChild(l);
+          e.style.display = 'none';      // 位置が決まるまで出さない
+          if (p.to) { e.type = 'button'; e.setAttribute('aria-label', p.text); e.addEventListener('click', function () { pick(p.to); }); }
           layer.appendChild(e);
-          marks.push({ e: e, az: Math.atan2(d[0], d[1]) - s.yaw * RAD, al: Math.atan2(d[2], Math.hypot(d[0], d[1])) });
+          marks.push({ e: e, l: l, r: p.to ? 12 : 4, to: !!p.to, az: Math.atan2(d[0], d[1]) - s.yaw * RAD, al: Math.atan2(d[2], Math.hypot(d[0], d[1])) });
         });
+        marks.sort(function (a, b) { return (b.to ? 1 : 0) - (a.to ? 1 : 0); });      // 行き先の文字を先に置く
         ask();
       }
       if (tex[s.key]) { go(); return; }

@@ -6,7 +6,7 @@ import json
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VER = '20270101'
+VER = '20270102'
 CSS = '<link rel="stylesheet" href="/assets/css/spa3d.css?v=%s">' % VER
 JS = '<script src="/assets/js/spa3d.js?v=%s" defer></script>' % VER
 
@@ -21,5 +21,5 @@ def block(key):
             raise SystemExit('3Dの画像が無い: ' + src)
     return ('<div class="spa3d" data-spa3d="/data/spa3d/%s.json?v=%s"><button class="s3-open" type="button">'
             '<img class="s3-poster" src="%s" width="1200" height="800" loading="lazy" alt="%s"><span>3Dで中を見る</span></button></div>\n'
-            '    <p class="s3-note">公開されている写真を参考に Yamatch が作ったイメージの3Dで、施設の公式のものではありません。大きさ・配置・小物は目安で、実物と違うところがあります。</p>\n    ') % (
+            '    <p class="s3-note">写真を参考に Yamatch が作ったイメージの3Dで、施設の公式のものではありません。実物と違うところがあります。</p>\n    ') % (
                 key, VER, d['poster'], html.escape(d['alt'], quote=True))
