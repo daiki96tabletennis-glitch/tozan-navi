@@ -3,6 +3,7 @@
 
 - 中身：data/saunachelin_hiking.json（受賞年・日帰り利用・位置・山と車の時間）と mountains.json（コース・難易度・地図ボタンの行き先）
 - 地図：assets/js/sauna-map.js（Leaflet＋地理院タイル）。サウナと、山の登山口・駐車場（地図ボタンの行き先）を点線で結ぶ
+- 施設の3D：data/spa3d/<key>.json がある施設だけ、説明の下に出す（spa3d.py）
 - 見た目は冬の特集記事の部品（gen_winter_specials.py）。手で編集しない
   python3 scripts/gen_sauna_article.py          書く
   python3 scripts/gen_sauna_article.py --check  同じかを見る
@@ -15,10 +16,11 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 import gen_winter_specials as W  # noqa: E402
+import spa3d  # noqa: E402
 import ym_icons  # noqa: E402
 
 SLUG = 'saunachelin-hiking'
-UPDATED = '2026-11-16'
+UPDATED = '2027-01-01'
 BANNER = 'hero_saunachelin_hiking.jpg?v=20261116b'
 esc = W.esc
 CSS_EXTRA = ('<style>'
@@ -80,14 +82,14 @@ def build():
             '<div class="mountain-card" id="s-%s">\n  <div class="mountain-card-header">\n'
             '    <h2 class="mountain-card-title" style="margin:0;padding:0;border:none;font-size:18px;line-height:1.4">%d. %s</h2>\n'
             '    <div class="mountain-card-sub">%s・%s</div>\n  </div>\n  <div class="mountain-card-body">\n'
-            '    <div>%s</div>\n    <p style="margin:6px 0 8px">%s</p>\n    %s%s\n'
+            '    <div>%s</div>\n    <p style="margin:6px 0 8px">%s</p>\n    %s%s%s\n'
             '    <div class="smap" data-smap="%s" role="img" aria-label="%sと近くの山の登山口の位置"></div>\n'
             '    <p class="sc-legend"><span class="sc-dot" style="background:#c8650a"></span>サウナ<span class="sc-dot" style="background:#4e6535"></span>山の登山口・駐車場（点線は直線で結んだもの。道のりではありません）</p>\n'
             '    <h3 style="font-size:15px;margin:12px 0 2px;color:#2a3e2a">近くの山</h3>\n    %s\n'
             '    <div class="sc-links">%s</div>\n  </div>\n</div>' % (
                 s['key'], n, esc(s['name']), esc(s['area']), esc(s['kind']),
                 ''.join('<span class="sc-award">サウナシュラン%s 受賞</span>' % esc(a) for a in s['awards']),
-                esc(s['text']), W.row('日帰り利用', esc(s['dayuse'])), '',
+                esc(s['text']), spa3d.block(s['key']), W.row('日帰り利用', esc(s['dayuse'])), '',
                 esc(json.dumps(pt, ensure_ascii=False, separators=(',', ':'))), esc(s['name']), ''.join(mts), links(s)))
     nm = len(rows)
     body = '\n'.join([
@@ -133,9 +135,9 @@ def build():
     page = W.page(SLUG, title,
                   '登山のあとにサウナへ。サウナシュランに選ばれたサウナのうち、登山口から車で30分ほどで行けて日帰りで使える%d施設と、近くの%d山を地図で紹介（神奈川・山梨・千葉・埼玉・長野）。受賞年・車の時間の目安つき。' % (len(D['saunas']), nm),
                   '登山とサウナ<br>サウナシュラン受賞サウナに寄れる山%d選' % nm, 'サウナ', ['地図つき', '日帰り'], body, faq, 'サウナシュラン受賞サウナに寄れる山', BANNER)
-    page = page.replace('</head>', CSS_EXTRA + '\n</head>', 1)
+    page = page.replace('</head>', CSS_EXTRA + '\n' + spa3d.CSS + '\n</head>', 1)
     page = page.replace('<script src="/assets/js/card-photo-credits.js?v=20261124" defer></script>',
-                        '<script src="/assets/js/sauna-map.js?v=20261116" defer></script>', 1)
+                        '<script src="/assets/js/sauna-map.js?v=20261116" defer></script>\n' + spa3d.JS, 1)
     return ym_icons.emoji_to_icons(page)
 
 

@@ -1,0 +1,26 @@
+.spa3d{margin:12px 0;border-radius:12px;background:#f0ede5;padding:10px}
+.spa3d img.s3-poster{display:block;width:100%;height:auto;border-radius:8px}
+.spa3d .s3-open{display:block;position:relative;width:100%;padding:0;border:0;background:none;cursor:pointer;font-family:inherit}
+.spa3d .s3-open span{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#4e6535;color:#fff;font-size:15px;font-weight:700;padding:11px 20px;border-radius:24px;white-space:nowrap}
+.s3-note{font-size:12px;line-height:1.6;color:#666;margin:-4px 2px 12px}
+.s3-tabs{display:flex;gap:5px;padding-bottom:8px}
+.s3-tabs button{flex:1 1 0;min-height:44px;padding:0 2px;white-space:nowrap;border:1px solid #c9c4b4;border-radius:8px;background:#fff;color:#2a3e2a;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer}
+.s3-tabs.s3-many{flex-wrap:wrap}
+.s3-tabs.s3-many button{flex:1 1 30%}
+.s3-tabs button[aria-pressed=true]{background:#4e6535;border-color:#4e6535;color:#fff}
+.s3-stage{position:relative;aspect-ratio:4/3;border-radius:8px;overflow:hidden;background:#1d1a16}
+.s3-cv{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;outline-offset:-3px}
+.s3-plan{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#e9e5da}
+.s3-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.s3-tag,.s3-go{position:absolute;left:0;top:0;white-space:nowrap;border-radius:14px;font-family:inherit}
+.s3-tag{background:rgba(20,18,14,.66);color:#fff;font-size:12px;line-height:1.3;padding:4px 9px}
+.s3-go{pointer-events:auto;min-height:40px;border:0;background:#fff;color:#2a3e2a;font-size:13px;font-weight:700;padding:0 14px;border-radius:20px;cursor:pointer}
+.s3-go::after{content:" ›"}
+.s3-wait,.s3-hint{position:absolute;left:50%;transform:translateX(-50%);color:#fff;font-size:13px;pointer-events:none;white-space:nowrap}
+.s3-wait{top:46%}
+.s3-hint{left:8px;transform:none;bottom:12px;background:rgba(20,18,14,.66);padding:6px 12px;border-radius:16px}
+.s3-big{position:absolute;right:8px;bottom:8px;min-height:40px;padding:0 13px;border:0;border-radius:20px;background:rgba(20,18,14,.66);color:#fff;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer}
+.s3-cap{font-size:14px;line-height:1.7;margin:8px 2px 0;color:#333;min-height:3.4em}
+.spa3d.s3-full{position:fixed;inset:0;z-index:9999;margin:0;border-radius:0;display:flex;flex-direction:column;padding:10px 10px calc(10px + env(safe-area-inset-bottom))}
+.s3-full .s3-stage{flex:1;aspect-ratio:auto}
+.s3-full .s3-cv{touch-action:none}
